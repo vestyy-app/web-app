@@ -15,13 +15,14 @@ export default function NotificationsDrawer() {
 function Drawer() {
   const t = useTranslations("notifications")
   const { closeNotifications } = useNotificationsPanel()
-  const { unreadCount, markAllRead, saving, refresh } =
-    useRealtimeNotifications()
+  const { unreadCount, markAllRead, saving } = useRealtimeNotifications()
   const dialogRef = useRef<HTMLDialogElement>(null)
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const [closing, setClosing] = useState(false)
   const titleId = useId()
-  useEffect(() => refresh(), [refresh])
+  useEffect(() => {
+    void markAllRead()
+  }, [markAllRead])
 
   useEffect(() => {
     const dialog = dialogRef.current

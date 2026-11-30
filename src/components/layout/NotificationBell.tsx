@@ -12,8 +12,7 @@ import { headerActionClassName } from "./header-styles"
 export default function NotificationBell({ onOpen }: { onOpen?: () => void }) {
   const t = useTranslations("notifications")
   const { openNotifications } = useNotificationsPanel()
-  const { unreadCount, markAllRead, refresh, saving } =
-    useRealtimeNotifications()
+  const { unreadCount, markAllRead, saving } = useRealtimeNotifications()
   const [open, setOpen] = useState(false)
   const root = useRef<HTMLDivElement>(null)
   const trigger = useRef<HTMLButtonElement>(null)
@@ -52,7 +51,7 @@ export default function NotificationBell({ onOpen }: { onOpen?: () => void }) {
         onClick={() => {
           if (!open) {
             onOpen?.()
-            refresh()
+            void markAllRead()
           }
           setOpen(!open)
         }}
