@@ -5,7 +5,7 @@ import { setupAuthenticatedSession } from "../../helpers/api-mock"
 
 const api = process.env.MOCK_API_URL || "http://localhost:8081"
 
-test("saved history, pagination, read controls, and AppSync reconnect stay synchronized", async ({
+test("saved history, automatic reading, pagination, and AppSync reconnect stay synchronized", async ({
   page,
   request,
 }) => {
@@ -51,7 +51,12 @@ test("saved history, pagination, read controls, and AppSync reconnect stay synch
       }
     })
   })
-  const inbox = page.getByRole("region", { name: "Notifications", exact: true })
+  const drawer = page.getByRole("dialog", {
+    name: "Notifications",
+    exact: true,
+  })
+  // Live toasts also mount inside the dialog; assert against the saved feed.
+  const inbox = drawer.locator("[aria-busy]")
   const notification = (title: string, index = 0) => ({
     id: randomUUID(),
     userId,
@@ -90,14 +95,43 @@ test("saved history, pagination, read controls, and AppSync reconnect stay synch
   await page.goto("/")
   const bell = (count: number) =>
     page
+      .locator(
+        `[data-notifications-trigger][aria-label="Notifications, ${count} non lues"]`,
+      )
+      .filter({ visible: true })
+  const openInbox = async (count: number) => {
+    await bell(count).click()
+    await expect(bell(0)).toBeVisible()
+    await page
       .getByRole("button", {
-        name: `Notifications, ${count} non lues`,
+        name: "Voir toutes les notifications",
         exact: true,
       })
-      .filter({ visible: true })
+      .click()
+    await expect(drawer).toBeVisible()
+    await expect
+      .poll(async () =>
+        (await all()).every(
+          (item: { readAt: string | null }) => item.readAt !== null,
+        ),
+      )
+      .toBe(true)
+  }
+  const reloadInbox = async () => {
+    await drawer
+      .getByRole("button", { name: "Fermer les notifications", exact: true })
+      .click()
+    await expect(drawer).toHaveCount(0)
+    const previous = subscriptions
+    await page.reload()
+    await expect
+      .poll(() => subscriptions, { timeout: 15000 })
+      .toBeGreaterThan(previous)
+    await openInbox(0)
+  }
   await expect(bell(21)).toBeVisible()
   await expect.poll(() => subscription, { timeout: 15000 }).toBeDefined()
-  await bell(21).click()
+  await openInbox(21)
   await expect(
     inbox.getByText(
       "Votre article « Saved shirt 0 » est en attente. Nous préparons ses photos.",
@@ -109,15 +143,7 @@ test("saved history, pagination, read controls, and AppSync reconnect stay synch
       "Votre article « Saved shirt 20 » est en attente. Nous préparons ses photos.",
     ),
   ).toBeVisible()
-  await page
-    .getByRole("listitem")
-    .filter({ hasText: "« Saved shirt 0 »" })
-    .getByRole("button", { name: "Marquer comme lue", exact: true })
-    .click()
-  await expect(bell(20)).toBeVisible()
-  await page.reload()
-  await expect(bell(20)).toBeVisible()
-  await bell(20).click()
+  await reloadInbox()
   await expect(
     page
       .getByRole("listitem")
@@ -142,7 +168,7 @@ test("saved history, pagination, read controls, and AppSync reconnect stay synch
       }),
     )
   emit()
-  await expect(bell(21)).toBeVisible()
+  await expect(bell(1)).toBeVisible()
   await expect(
     inbox.getByText("Votre article « Live shirt » est prêt et en ligne."),
   ).toBeVisible()
@@ -161,9 +187,7 @@ test("saved history, pagination, read controls, and AppSync reconnect stay synch
   expect(
     (await all()).every((item: { readAt: string | null }) => item.readAt),
   ).toBeTruthy()
-  await page.reload()
-  await expect(bell(0)).toBeVisible()
-  await bell(0).click()
+  await reloadInbox()
   await expect(
     inbox.getByText("Votre article « Live shirt » est prêt et en ligne."),
   ).toBeVisible()
@@ -197,8 +221,8 @@ test("saved history, pagination, read controls, and AppSync reconnect stay synch
     "Vous avez reçu une offre de 125,50 DH de la part de Sara Benali pour « Veste en jean »."
   await expect(inbox.getByText(offerMessage, { exact: true })).toBeVisible()
   await expect(
-    inbox.getByRole("link", { name: "Voir l’offre", exact: true }),
-  ).toHaveAttribute("href", "/offers/received")
+    inbox.getByRole("button", { name: "Voir l’offre", exact: true }),
+  ).toBeVisible()
   emitOffer()
   await expect(inbox.getByText(offerMessage, { exact: true })).toHaveCount(1)
   await page
@@ -207,9 +231,7 @@ test("saved history, pagination, read controls, and AppSync reconnect stay synch
     .getByRole("button", { name: "Marquer comme lue", exact: true })
     .click()
   await expect(bell(0)).toBeVisible()
-  await page.reload()
-  await expect(bell(0)).toBeVisible()
-  await bell(0).click()
+  await reloadInbox()
   await expect(inbox.getByText(offerMessage, { exact: true })).toBeVisible()
 
   const accepted = {
@@ -253,19 +275,18 @@ test("saved history, pagination, read controls, and AppSync reconnect stay synch
     .getByRole("listitem")
     .filter({ hasText: acceptedMessage })
   await expect(
-    acceptedRow.getByRole("link", {
+    acceptedRow.getByRole("button", {
       name: "Ouvrir la conversation",
       exact: true,
     }),
-  ).toHaveAttribute("href", `/chats/${accepted.payload.chatId}`)
+  ).toBeVisible()
   emitAccepted()
   await expect(inbox.getByText(acceptedMessage, { exact: true })).toHaveCount(1)
   await acceptedRow
     .getByRole("button", { name: "Marquer comme lue", exact: true })
     .click()
   await expect(bell(0)).toBeVisible()
-  await page.reload()
-  await bell(0).click()
+  await reloadInbox()
   await expect(inbox.getByText(acceptedMessage, { exact: true })).toBeVisible()
 
   const missed = notification("Offline shirt")
@@ -281,8 +302,13 @@ test("saved history, pagination, read controls, and AppSync reconnect stay synch
       "Votre article « Offline shirt » est en attente. Nous préparons ses photos.",
     ),
   ).toBeVisible()
+  await page
+    .getByRole("button", { name: "Fermer les notifications", exact: true })
+    .click()
   await page.setViewportSize({ width: 390, height: 844 })
+  await page.locator("#header-mobile-toggle").click()
   await bell(1).click()
+  await expect(bell(0)).toBeVisible()
   await page.screenshot({ path: "/tmp/vestio-notification-history.png" })
   await page.context().clearCookies()
   await page.evaluate(() =>
@@ -840,7 +866,16 @@ for (const locale of ["fr", "ar"] as const) {
         body: '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="150"><rect width="120" height="150" fill="#c4cddd"/><path d="m38 35-20 22 16 18 8-9v65h38V66l8 9 16-18-20-22-14 9H52Z" fill="#3f6689"/></svg>',
       })
     })
-    await page.goto(`/chats/${chat.id}`)
+    await page.goto("/")
+    const backgroundUrl = page.url()
+    await page.locator("[data-chat-trigger]").filter({ visible: true }).click()
+    await page
+      .getByRole("navigation", {
+        name: locale === "fr" ? "Discussions" : "المحادثات",
+        exact: true,
+      })
+      .getByRole("button", { name: new RegExp(chat.listingTitle) })
+      .click()
     await expect.poll(() => subscription).toBeDefined()
     const history = page.getByRole("region", {
       name: locale === "fr" ? "Historique des messages" : "سجل الرسائل",
@@ -864,7 +899,7 @@ for (const locale of ["fr", "ar"] as const) {
         ? listBox!.x < conversationBox!.x
         : listBox!.x > conversationBox!.x,
     ).toBeTruthy()
-    const currentLink = nav.getByRole("link", {
+    const currentLink = nav.getByRole("button", {
       name: new RegExp(chat.listingTitle),
     })
     await expect(currentLink).toHaveAttribute("aria-current", "page")
@@ -979,35 +1014,42 @@ for (const locale of ["fr", "ar"] as const) {
       )
         navigations.push(request.url())
     })
-    await nav.getByRole("link", { name: /Other listing/ }).click()
-    await expect(page).toHaveURL(new RegExp(`/chats/${other.id}$`))
+    await nav.getByRole("button", { name: /Other listing/ }).click()
+    await expect(page).toHaveURL(backgroundUrl)
     await expect(
       conversation.getByText("Other listing", { exact: true }),
     ).toBeVisible()
     await expect(
       history.getByText(offline.content, { exact: true }),
     ).toHaveCount(0)
-    await page.goBack()
-    await expect(page).toHaveURL(new RegExp(`/chats/${chat.id}$`))
-    await expect(
-      history.getByText(offline.content, { exact: true }),
-    ).toBeVisible()
-    await page.goForward()
-    await expect(page).toHaveURL(new RegExp(`/chats/${other.id}$`))
-    await expect(
-      conversation.getByText("Other listing", { exact: true }),
-    ).toBeVisible()
-    await nav.getByRole("link", { name: new RegExp(chat.listingTitle) }).click()
-    await expect(
-      history.getByText(offline.content, { exact: true }),
-    ).toBeVisible()
     await expect(sidebar).toHaveAttribute(
       "data-screen-identity",
       screenIdentity,
     )
+    await page.goBack()
+    await expect(page).toHaveURL(backgroundUrl)
+    await expect(
+      page.getByRole("dialog", {
+        name: locale === "fr" ? "Messages" : "الرسائل",
+        exact: true,
+      }),
+    ).toHaveCount(0)
+    await page.goForward()
+    await expect(page).toHaveURL(backgroundUrl)
+    await expect(
+      conversation.getByText("Other listing", { exact: true }),
+    ).toBeVisible()
+    await nav
+      .getByRole("button", { name: new RegExp(chat.listingTitle) })
+      .click()
+    await expect(
+      history.getByText(offline.content, { exact: true }),
+    ).toBeVisible()
     await expect(header).toHaveAttribute("data-screen-identity", screenIdentity)
     const historyLength = await page.evaluate(() => window.history.length)
-    await nav.getByRole("link", { name: new RegExp(chat.listingTitle) }).click()
+    await nav
+      .getByRole("button", { name: new RegExp(chat.listingTitle) })
+      .click()
     expect(await page.evaluate(() => window.history.length)).toBe(historyLength)
     expect(navigations).toEqual([])
     await page.setViewportSize({ width: 390, height: 844 })
@@ -1024,17 +1066,19 @@ for (const locale of ["fr", "ar"] as const) {
       ),
     ).toBeTruthy()
     await page
-      .getByRole("link", {
+      .getByRole("button", {
         name: locale === "fr" ? "Toutes les conversations" : "جميع المحادثات",
         exact: true,
       })
       .click()
     await expect(sidebar).toBeVisible()
     await expect(conversation).toHaveCount(0)
-    await expect(page.locator("main li").first()).toContainText(
+    await expect(nav.getByRole("listitem").first()).toContainText(
       chat.listingTitle,
     )
-    await expect(page.locator("main li").first()).toContainText(offline.content)
+    await expect(nav.getByRole("listitem").first()).toContainText(
+      offline.content,
+    )
   })
 }
 
@@ -1145,23 +1189,25 @@ for (const locale of ["fr", "ar"] as const) {
       { name: "vestio_token", value: token, domain: "localhost", path: "/" },
       { name: "vestio_locale", value: locale, domain: "localhost", path: "/" },
     ])
-    await page.goto("/chats")
+    await page.goto("/")
     await expect.poll(() => subscriptions.size).toBe(2)
     await expect(page.locator("[data-toast-kind]")).toHaveCount(0)
     await page.clock.install()
     await page.clock.pauseAt(new Date(Date.now() + 1000))
     const chatBadge = (count: number) =>
       page
-        .getByRole("navigation", {
-          name: locale === "fr" ? "Actions principales" : "الإجراءات الرئيسية",
-        })
-        .getByRole("link", {
-          name:
-            locale === "fr"
-              ? `Messages, ${count} non lus`
-              : `الرسائل، ${count} غير مقروءة`,
-          exact: true,
-        })
+        .locator("[data-chat-trigger]")
+        .filter({ visible: true })
+        .and(
+          page.getByRole("button", {
+            includeHidden: true,
+            name:
+              locale === "fr"
+                ? `Messages, ${count} non lus`
+                : `الرسائل، ${count} غير مقروءة`,
+            exact: true,
+          }),
+        )
     const incoming = {
       id: randomUUID(),
       chatId: chat.id,
@@ -1216,17 +1262,23 @@ for (const locale of ["fr", "ar"] as const) {
     await seed()
     emit("chat", second)
     await expect(chatBadge(2)).toBeVisible()
-    await toast.getByRole("button").click()
+    await toast
+      .getByRole("button", {
+        name: locale === "fr" ? "Fermer la notification" : "إغلاق الإشعار",
+        exact: true,
+      })
+      .click()
     await expect(toast).toHaveCount(0)
     await page.reload()
     await expect(chatBadge(2)).toBeVisible()
     await expect(page.locator("[data-toast-kind]")).toHaveCount(0)
+    await page.locator("[data-chat-trigger]").filter({ visible: true }).click()
     await page
       .getByRole("navigation", {
         name: locale === "fr" ? "Discussions" : "المحادثات",
         exact: true,
       })
-      .getByRole("link", { name: /My jacket/ })
+      .getByRole("button", { name: /My jacket/ })
       .click()
     await expect(
       page.getByRole("region", {
@@ -1244,7 +1296,12 @@ for (const locale of ["fr", "ar"] as const) {
     emit("chat", active)
     await expect(toast).toContainText(active.content)
     await expect(chatBadge(1)).toBeVisible()
-    await toast.getByRole("button").click()
+    await toast
+      .getByRole("button", {
+        name: locale === "fr" ? "Fermer la notification" : "إغلاق الإشعار",
+        exact: true,
+      })
+      .click()
     const notification = {
       id: randomUUID(),
       userId,
@@ -1269,16 +1326,27 @@ for (const locale of ["fr", "ar"] as const) {
     const notificationToast = page.locator('[data-toast-kind="notification"]')
     await expect(notificationToast).toHaveCount(1)
     const bell = (count: number) =>
-      page.getByRole("button", {
-        name:
-          locale === "fr"
-            ? `Notifications, ${count} non lues`
-            : `الإشعارات، ${count} غير مقروءة`,
-        exact: true,
-      })
+      page
+        .locator("[data-notifications-trigger]")
+        .filter({ visible: true })
+        .and(
+          page.getByRole("button", {
+            includeHidden: true,
+            name:
+              locale === "fr"
+                ? `Notifications, ${count} non lues`
+                : `الإشعارات، ${count} غير مقروءة`,
+            exact: true,
+          }),
+        )
     await expect(bell(1)).toBeVisible()
     await page.screenshot({ path: `/tmp/vestio-event-popup-${locale}.png` })
-    await notificationToast.getByRole("link").click()
+    await notificationToast
+      .getByRole("button", {
+        name: locale === "fr" ? "Ouvrir la conversation" : "فتح المحادثة",
+        exact: true,
+      })
+      .click()
     await expect(notificationToast).toHaveCount(0)
     await expect(bell(0)).toBeVisible()
     emit("notification", notification)
@@ -1312,13 +1380,15 @@ for (const locale of ["fr", "ar"] as const) {
       .toBeTruthy()
     await expect(
       page
-        .getByRole("navigation", {
-          name: locale === "fr" ? "Actions principales" : "الإجراءات الرئيسية",
-        })
-        .getByRole("link", {
-          name: locale === "fr" ? "Messages" : "الرسائل",
-          exact: true,
-        }),
+        .locator("[data-chat-trigger]")
+        .filter({ visible: true })
+        .and(
+          page.getByRole("button", {
+            includeHidden: true,
+            name: locale === "fr" ? "Messages" : "الرسائل",
+            exact: true,
+          }),
+        ),
     ).toBeVisible()
     await expect(page.locator("[data-toast-kind]")).toHaveCount(0)
   })

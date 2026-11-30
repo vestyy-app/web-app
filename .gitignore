@@ -6,6 +6,8 @@ build/
 !.env.example
 .vite/
 .next/
+# Next.js regenerates this file; exclude it from formatter traversal as well.
+next-env.d.ts
 vite.config.*.timestamp-*
 *.tsbuildinfo
 *-debug.log*

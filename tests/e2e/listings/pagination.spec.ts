@@ -222,7 +222,7 @@ test("pending listing pages and offer drawer pages are reachable on mobile", asy
       page.getByRole("img", { name: items[12].title, exact: true }),
     ).toBeVisible()
     // The header's offer entry opens the same paginated inbox on mobile.
-    await page.locator("#header-mobile-toggle").click()
+    await page.getByRole("button", { name: "Open menu", exact: true }).click()
     await page
       .locator("[data-offers-trigger]")
       .filter({ visible: true })
