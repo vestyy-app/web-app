@@ -16,6 +16,7 @@ import {
 import type { AccountDisplayName } from "@/lib/api/schemas"
 import { useTranslations } from "next-intl"
 import Link from "next/link"
+import Image from "next/image"
 import { categoryHref } from "@/lib/category-utils"
 import HeaderSearch from "@/components/layout/HeaderSearch"
 import {
@@ -127,12 +128,16 @@ export default function Header({
         {t("header.banner")}
       </div>
       <div className="flex h-20 items-center gap-3 main-container lg:gap-5 xl:gap-7">
-        <Link
-          href="/"
-          className="shrink-0 text-[26px] sm:text-[28px] font-black tracking-[-0.06em]"
-          aria-label={t("header.homeAria")}
-        >
-          VESTIO<span className="text-accent">.</span>
+        <Link href="/" className="shrink-0" aria-label={t("header.homeAria")}>
+          <Image
+            src="/logo.png"
+            alt="Vestio"
+            width={809}
+            height={308}
+            sizes="(min-width: 640px) 128px, 112px"
+            preload
+            className="h-auto w-28 sm:w-32"
+          />
         </Link>
 
         <div className="relative hidden min-w-0 flex-1 lg:block">
