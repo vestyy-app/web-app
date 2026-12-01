@@ -858,7 +858,7 @@ for (const locale of ["fr", "ar"] as const) {
       { name: "vestio_token", value: token, domain: "localhost", path: "/" },
       { name: "vestio_locale", value: locale, domain: "localhost", path: "/" },
     ])
-    await page.route("https://*.s3.ca-central-1.amazonaws.com/**", (route) => {
+    await page.route("https://**/listings/**", (route) => {
       if (route.request().url().includes(other.listingCoverAssetKey))
         return route.fulfill({ status: 404 })
       return route.fulfill({
