@@ -88,7 +88,7 @@ for (const locale of ["en", "ar"] as const) {
       { name: "vestio_token", value: `notification-test-avatar-${Date.now()}-${locale}`, domain: "localhost", path: "/" },
     ])
     const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+j/1sAAAAASUVORK5CYII=", "base64")
-    await page.route("https://*.s3.ca-central-1.amazonaws.com/users/**", (route) => route.fulfill({ contentType: "image/png", body: png }))
+    await page.route("https://**/users/**", (route) => route.fulfill({ contentType: "image/png", body: png }))
     if (locale === "ar") await page.setViewportSize({ width: 390, height: 844 })
     await page.goto("/profile")
     const changePhoto = page.getByRole("button", { name: locale === "en" ? "Change photo" : "تغيير الصورة", exact: true })

@@ -112,11 +112,11 @@ test("browses a category and returns from a subcategory to its parent", async ({
   page,
 }) => {
   await page.goto("/welcome")
-  const categoryTile = page
+  const categoryLink = page
     .getByRole("main")
-    .getByRole("link", { name: "Homme", exact: true })
-  await categoryTile.scrollIntoViewIfNeeded()
-  await categoryTile.click()
+    .locator('#shop a[href="/categories/homme"]')
+  await categoryLink.scrollIntoViewIfNeeded()
+  await categoryLink.click()
 
   await expect(page).toHaveURL(/\/categories\/homme$/)
   const main = page.getByRole("main")
