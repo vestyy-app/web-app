@@ -1,6 +1,6 @@
-# Vestio Web Documentation
+# Vestyy Web Documentation
 
-Welcome to the Vestio Web documentation. This documentation provides comprehensive information about the codebase architecture, modules, components, and best practices.
+Welcome to the Vestyy Web documentation. This documentation provides comprehensive information about the codebase architecture, modules, components, and best practices.
 
 ## Working guides
 

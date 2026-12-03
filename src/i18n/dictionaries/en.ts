@@ -70,7 +70,7 @@ const en: Dictionary = {
   header: {
     createAccount: "Create account",
     banner: "Shop locally • Chat directly • No delivery fees",
-    homeAria: "Vestio home",
+    homeAria: "Vestyy home",
     allCities: "All cities",
     searchPlaceholder: "Search for a caftan, jacket, brand...",
     searchAria: "Search items",
@@ -96,7 +96,7 @@ const en: Dictionary = {
     discoverMen: "Men",
     discoverKids: "Kids",
     discoverDesigners: "Moroccan designers",
-    vestio: "VESTIO",
+    vestio: "VESTYY",
     howItWorks: "How it works",
     sell: "Sell",
     trust: "Trust & safety",
@@ -106,7 +106,7 @@ const en: Dictionary = {
     contact: "Contact us",
     meetupTips: "Meetup tips",
     terms: "Terms",
-    copyright: "© {year} VESTIO. Made with care in Morocco.",
+    copyright: "© {year} VESTYY. Made with care in Morocco.",
   },
   home: {
     hero: {
@@ -125,7 +125,7 @@ const en: Dictionary = {
     },
     banner: {
       eyebrow: "Good finds. New stories.",
-      alt: "Vestio banner",
+      alt: "Vestyy banner",
       titlePrefix: "Keep fashion",
       titleHighlight: "moving",
       subtitle: "Discover the latest finds from the Moroccan community.",
@@ -138,9 +138,9 @@ const en: Dictionary = {
       eyebrow: "Getting started",
       titleLine1: "How it",
       titleLine2Prefix: "works on",
-      titleLine2Highlight: "Vestio",
+      titleLine2Highlight: "Vestyy",
       description:
-        "Vestio is Morocco’s first platform dedicated to fashion resale between people. We make it easy to connect so you can give your clothes a second life with confidence.",
+        "Vestyy is Morocco’s first platform dedicated to fashion resale between people. We make it easy to connect so you can give your clothes a second life with confidence.",
       step1Title: "Sell your finds",
       step1Body:
         "Take a few good photos of your items, add an honest description, and set your price. Listing is completely free, with no commission.",
@@ -152,7 +152,7 @@ const en: Dictionary = {
         "Choose the delivery method that suits you best: meet in your city or send a parcel. It’s up to you.",
       ctaTitle: "Ready to keep fashion moving?",
       ctaBody:
-        "Join over 10,000 members buying and selling on Vestio every day.",
+        "Join over 10,000 members buying and selling on Vestyy every day.",
       ctaPrimary: "Start selling",
       ctaSecondary: "Discover items",
     },
@@ -411,15 +411,15 @@ const en: Dictionary = {
       submit: "Sign in",
       submitting: "Signing in...",
       invalidCredentials: "Incorrect email or password.",
-      success: "Signed in successfully. Welcome to Vestio!",
+      success: "Signed in successfully. Welcome to Vestyy!",
       noAccount: "Don’t have an account yet?",
-      join: "Join the Vestio community",
+      join: "Join the Vestyy community",
     },
     register: {
       emailInUse:
         "This email is already associated with an account. Sign in or reset your password.",
       title: "Welcome!",
-      subtitle: "Join Vestio and start keeping style moving in Morocco.",
+      subtitle: "Join Vestyy and start keeping style moving in Morocco.",
       fullName: "Full name",
       fullNamePlaceholder: "First name Last name",
       email: "Email",
@@ -620,26 +620,26 @@ const en: Dictionary = {
     message: "Loading...",
   },
   metadata: {
-    title: "Vestio",
+    title: "Vestyy",
     description:
       "The Moroccan community where every wardrobe finds a new story.",
   },
   faq: {
     meta: {
-      title: "FAQ · Vestio",
+      title: "FAQ · Vestyy",
       description:
-        "How does Vestio work? Find all the answers about buying, selling, and staying safe.",
+        "How does Vestyy work? Find all the answers about buying, selling, and staying safe.",
     },
     eyebrow: "Help centre",
     title: "Frequently asked questions",
     subtitle: "Everything you need to buy, sell, and trade with confidence.",
     sections: {
       howItWorks: {
-        title: "How does Vestio work?",
-        q1: "What is Vestio?",
-        a1: "Vestio is Morocco's peer-to-peer fashion marketplace. You list your pieces, chat directly, and arrange the exchange however you like. New or secondhand, it all moves here.",
+        title: "How does Vestyy work?",
+        q1: "What is Vestyy?",
+        a1: "Vestyy is Morocco's peer-to-peer fashion marketplace. You list your pieces, chat directly, and arrange the exchange however you like. New or secondhand, it all moves here.",
         q2: "Is it free?",
-        a2: "Completely. Listing is free and Vestio takes no commission on your sales. You sell, you keep everything.",
+        a2: "Completely. Listing is free and Vestyy takes no commission on your sales. You sell, you keep everything.",
         q3: "Do I need an account to buy?",
         a3: "Not to browse. But to make an offer, save favourites, or message a seller, you'll need to create an account.",
       },
@@ -653,7 +653,7 @@ const en: Dictionary = {
         a3: "Counterfeits, dangerous items, and anything that violates Moroccan law. If a listing breaks these rules, we remove it without notice.",
       },
       howToSell: {
-        title: "How do I sell on Vestio?",
+        title: "How do I sell on Vestyy?",
         q1: "How do I list an item?",
         a1: 'Create your account, click "Sell", add photos, and fill in the details: title, description, price, category, city. Once the images are ready, your listing goes live.',
         q2: "How many photos can I add?",
@@ -668,7 +668,7 @@ const en: Dictionary = {
         q2: "What happens if my offer is accepted?",
         a2: "A private chat opens right away with the seller. You coordinate everything there: where, when, how. Simple and direct.",
         q3: "How does the handover work?",
-        a3: "You agree in the chat: in-person meetup in your city, parcel, or delivery. You decide together — Vestio doesn't handle logistics.",
+        a3: "You agree in the chat: in-person meetup in your city, parcel, or delivery. You decide together — Vestyy doesn't handle logistics.",
       },
       safety: {
         title: "Safety & trust",
@@ -687,7 +687,7 @@ const en: Dictionary = {
   },
   contact: {
     meta: {
-      title: "Contact us · Vestio",
+      title: "Contact us · Vestyy",
       description:
         "A question or an issue? We'll get back to you within 48 hours.",
     },

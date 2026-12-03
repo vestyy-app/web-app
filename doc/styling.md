@@ -4,7 +4,7 @@
 
 The application uses Tailwind CSS v4 with theme tokens and shared CSS in `src/app/globals.css`. Use the existing shared components before adding another variation. [AI_GUIDELINES.md](AI_GUIDELINES.md) contains the broader visual direction; this guide describes the current implementation.
 
-Vestio combines warm backgrounds, dark text, expressive fashion photography, bold headings, rounded controls, and restrained accent colors. Layouts must work in French, English, and Arabic, on narrow mobile screens and desktop.
+Vestyy combines warm backgrounds, dark text, expressive fashion photography, bold headings, rounded controls, and restrained accent colors. Layouts must work in French, English, and Arabic, on narrow mobile screens and desktop.
 
 ## Colors
 

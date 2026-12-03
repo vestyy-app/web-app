@@ -1,9 +1,9 @@
-# Vestio AI Design System & Guidelines
+# Vestyy AI Design System & Guidelines
 
-This document provides context and rules for AI agents working on the Vestio project. Vestio is a Moroccan community marketplace for second-hand and new fashion.
+This document provides context and rules for AI agents working on the Vestyy project. Vestyy is a Moroccan community marketplace for second-hand and new fashion.
 
 ## 1. Brand Identity
-- **Name:** Vestio
+- **Name:** Vestyy
 - **Concept:** Moroccan fashion community, circular economy, style, and authenticity.
 - **Tone:** Modern, bold, premium yet accessible, deeply rooted in Moroccan urban culture.
 
