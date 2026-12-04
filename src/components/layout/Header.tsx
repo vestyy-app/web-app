@@ -131,7 +131,7 @@ export default function Header({
         <Link href="/" className="shrink-0" aria-label={t("header.homeAria")}>
           <Image
             src="/logo.png"
-            alt="Vestio"
+            alt="Vestyy"
             width={809}
             height={308}
             sizes="(min-width: 640px) 128px, 112px"

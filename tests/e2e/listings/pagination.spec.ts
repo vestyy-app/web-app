@@ -107,12 +107,13 @@ test("favorites return to the preceding page when its last saved item is removed
   request,
 }) => {
   const { items } = await seed(request, 13)
+  const token = `notification-test-favorites-${randomUUID()}`
   try {
     for (const { id } of items)
       await request.post(`${backend}/api/listings/${id}/favorite`, {
-        headers: { Authorization: "Bearer mock-access-token" },
+        headers: { Authorization: `Bearer ${token}` },
       })
-    await session(page)
+    await session(page, token)
     await page.goto("/favorites")
     const pagination = page.getByRole("navigation", {
       name: "Pagination",

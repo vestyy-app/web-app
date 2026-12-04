@@ -26,10 +26,9 @@ export default function Footer() {
     {
       title: t("footer.vestio"),
       links: [
-        { name: t("footer.howItWorks"), href: "/#how" },
+        { name: t("footer.howItWorks"), href: "/welcome#how" },
         { name: t("footer.sell"), href: "/register" },
-        { name: t("footer.trust"), href: "#" },
-        { name: t("footer.manifesto"), href: "#" },
+        { name: t("footer.trust"), href: "/trust-and-safety" },
       ],
     },
     {
@@ -37,8 +36,8 @@ export default function Footer() {
       links: [
         { name: t("footer.helpCenter"), href: "/faq" },
         { name: t("footer.contact"), href: "/contact" },
-        { name: t("footer.meetupTips"), href: "#" },
-        { name: t("footer.terms"), href: "#" },
+        { name: t("footer.meetupTips"), href: "/meetup-tips" },
+        { name: t("footer.terms"), href: "/terms" },
       ],
     },
   ]
@@ -49,7 +48,7 @@ export default function Footer() {
         <div className="grid gap-12 border-b border-white/15 pb-14 md:grid-cols-[1.5fr_1fr_1fr_1fr]">
           <div>
             <Link href="/" className="text-3xl font-black tracking-[-0.06em]">
-              VESTIO<span className="text-[#ff5d39]">.</span>
+              VESTYY<span className="text-[#ff5d39]">.</span>
             </Link>
             <p className="mt-5 max-w-xs text-sm leading-6 text-white/55">
               {t("footer.description")}

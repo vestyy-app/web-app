@@ -70,7 +70,7 @@ const en: Dictionary = {
   header: {
     createAccount: "Create account",
     banner: "Shop locally • Chat directly • No delivery fees",
-    homeAria: "Vestio home",
+    homeAria: "Vestyy home",
     allCities: "All cities",
     searchPlaceholder: "Search for a caftan, jacket, brand...",
     searchAria: "Search items",
@@ -88,6 +88,74 @@ const en: Dictionary = {
     buy: "Buy",
     sellItem: "Sell an item",
   },
+  information: {
+    explore: "More about Vestyy",
+    contactPrompt:
+      "Have a question or need to flag a problem? Get in touch with our team.",
+    trust: {
+      title: "Trust & safety",
+      intro:
+        "Good exchanges start with clear information and a little care. Here are practical ways to buy and sell with confidence on Vestyy.",
+      one: {
+        title: "Know what you are buying",
+        body: "Read the description, check the photos, and ask about size, condition, and any flaws before making an offer. Ask for extra photos when a detail is unclear. Sellers should use photos of the actual item and describe it honestly.",
+      },
+      two: {
+        title: "Keep your account and details safe",
+        body: "Keep your password and sign-in codes private. Use Vestyy chat to agree on the exchange, and share only the details needed for the handover. Avoid unfamiliar payment links and requests for bank details or verification codes.",
+      },
+      three: {
+        title: "Agree before you exchange",
+        body: "Confirm the item, price, and handover method together. For a meetup, choose a busy public place and inspect the item before completing the exchange. If you choose delivery or a parcel, agree on costs and arrangements in advance.",
+      },
+      four: {
+        title: "Speak up when something feels wrong",
+        body: "You can stop an exchange if you feel uncomfortable. Report a misleading or suspicious listing from its item page, or contact our team with the listing details. If an item does not match its description, discuss the issue with the seller through the chat.",
+      },
+    },
+    meetupTips: {
+      title: "Meetup tips",
+      intro:
+        "A little preparation makes an in-person exchange easier. Agree on the details, choose a comfortable place, and take your time.",
+      one: {
+        title: "Confirm the details in chat",
+        body: "Before leaving, confirm the exact item, agreed price, payment method, time, and meeting point. Ask any final questions about sizing or condition, and let the other person know if your plans change.",
+      },
+      two: {
+        title: "Choose a busy public place",
+        body: "Meet during the day in a familiar café, shopping centre, or another busy place. Avoid isolated locations and sharing your home address. Let someone you trust know where you are going, or bring them along.",
+      },
+      three: {
+        title: "Check the item together",
+        body: "Take time to compare the item with the listing. Check its size, condition, and any details you discussed. Sellers should give the buyer space to look it over. If something is different, talk it through before deciding whether to proceed.",
+      },
+      four: {
+        title: "Finish without pressure",
+        body: "Complete the payment and handover only when both of you are comfortable. Do not share your password, sign-in codes, or bank credentials. You can leave if the situation feels wrong; contact our team if you need to flag a problem.",
+      },
+    },
+    terms: {
+      title: "Terms of use",
+      intro:
+        "These guidelines explain how to use Vestyy and what we expect from people who list, chat, and trade on the platform.",
+      one: {
+        title: "Using your account",
+        body: "You can browse listings without an account. To save favorites, send offers, or message other members, create an account and provide accurate information. Keep your login details private and treat other members respectfully.",
+      },
+      two: {
+        title: "Publishing a listing",
+        body: "List fashion items you can offer for sale, using accurate photos, a clear price, and an honest description of their condition. Counterfeit and dangerous items are not allowed. Listings must follow applicable Moroccan law; listings that break the rules may be removed.",
+      },
+      three: {
+        title: "Arranging an exchange",
+        body: "Vestyy connects buyers and sellers. Members agree directly on price, payment, and handover details through their conversations. Listing is free and Vestyy takes no commission on sales. Delivery and parcel arrangements are agreed between members; Vestyy does not handle logistics.",
+      },
+      four: {
+        title: "Questions and problems",
+        body: "If an item does not match its description, contact the seller through the chat to discuss a solution. You can report a listing from its item page or contact our team with questions about using Vestyy. See our Trust & Safety and Meetup Tips pages for practical precautions.",
+      },
+    },
+  },
   footer: {
     description:
       "The fashion marketplace for people, made for Morocco. List, chat, and trade.",
@@ -96,7 +164,7 @@ const en: Dictionary = {
     discoverMen: "Men",
     discoverKids: "Kids",
     discoverDesigners: "Moroccan designers",
-    vestio: "VESTIO",
+    vestio: "VESTYY",
     howItWorks: "How it works",
     sell: "Sell",
     trust: "Trust & safety",
@@ -106,7 +174,7 @@ const en: Dictionary = {
     contact: "Contact us",
     meetupTips: "Meetup tips",
     terms: "Terms",
-    copyright: "© {year} VESTIO. Made with care in Morocco.",
+    copyright: "© {year} VESTYY. Made with care in Morocco.",
   },
   home: {
     hero: {
@@ -125,7 +193,7 @@ const en: Dictionary = {
     },
     banner: {
       eyebrow: "Good finds. New stories.",
-      alt: "Vestio banner",
+      alt: "Vestyy banner",
       titlePrefix: "Keep fashion",
       titleHighlight: "moving",
       subtitle: "Discover the latest finds from the Moroccan community.",
@@ -138,9 +206,9 @@ const en: Dictionary = {
       eyebrow: "Getting started",
       titleLine1: "How it",
       titleLine2Prefix: "works on",
-      titleLine2Highlight: "Vestio",
+      titleLine2Highlight: "Vestyy",
       description:
-        "Vestio is Morocco’s first platform dedicated to fashion resale between people. We make it easy to connect so you can give your clothes a second life with confidence.",
+        "Vestyy is Morocco’s first platform dedicated to fashion resale between people. We make it easy to connect so you can give your clothes a second life with confidence.",
       step1Title: "Sell your finds",
       step1Body:
         "Take a few good photos of your items, add an honest description, and set your price. Listing is completely free, with no commission.",
@@ -152,7 +220,7 @@ const en: Dictionary = {
         "Choose the delivery method that suits you best: meet in your city or send a parcel. It’s up to you.",
       ctaTitle: "Ready to keep fashion moving?",
       ctaBody:
-        "Join over 10,000 members buying and selling on Vestio every day.",
+        "Join over 10,000 members buying and selling on Vestyy every day.",
       ctaPrimary: "Start selling",
       ctaSecondary: "Discover items",
     },
@@ -411,15 +479,15 @@ const en: Dictionary = {
       submit: "Sign in",
       submitting: "Signing in...",
       invalidCredentials: "Incorrect email or password.",
-      success: "Signed in successfully. Welcome to Vestio!",
+      success: "Signed in successfully. Welcome to Vestyy!",
       noAccount: "Don’t have an account yet?",
-      join: "Join the Vestio community",
+      join: "Join the Vestyy community",
     },
     register: {
       emailInUse:
         "This email is already associated with an account. Sign in or reset your password.",
       title: "Welcome!",
-      subtitle: "Join Vestio and start keeping style moving in Morocco.",
+      subtitle: "Join Vestyy and start keeping style moving in Morocco.",
       fullName: "Full name",
       fullNamePlaceholder: "First name Last name",
       email: "Email",
@@ -620,26 +688,26 @@ const en: Dictionary = {
     message: "Loading...",
   },
   metadata: {
-    title: "Vestio",
+    title: "Vestyy",
     description:
       "The Moroccan community where every wardrobe finds a new story.",
   },
   faq: {
     meta: {
-      title: "FAQ · Vestio",
+      title: "FAQ · Vestyy",
       description:
-        "How does Vestio work? Find all the answers about buying, selling, and staying safe.",
+        "How does Vestyy work? Find all the answers about buying, selling, and staying safe.",
     },
     eyebrow: "Help centre",
     title: "Frequently asked questions",
     subtitle: "Everything you need to buy, sell, and trade with confidence.",
     sections: {
       howItWorks: {
-        title: "How does Vestio work?",
-        q1: "What is Vestio?",
-        a1: "Vestio is Morocco's peer-to-peer fashion marketplace. You list your pieces, chat directly, and arrange the exchange however you like. New or secondhand, it all moves here.",
+        title: "How does Vestyy work?",
+        q1: "What is Vestyy?",
+        a1: "Vestyy is Morocco's peer-to-peer fashion marketplace. You list your pieces, chat directly, and arrange the exchange however you like. New or secondhand, it all moves here.",
         q2: "Is it free?",
-        a2: "Completely. Listing is free and Vestio takes no commission on your sales. You sell, you keep everything.",
+        a2: "Completely. Listing is free and Vestyy takes no commission on your sales. You sell, you keep everything.",
         q3: "Do I need an account to buy?",
         a3: "Not to browse. But to make an offer, save favourites, or message a seller, you'll need to create an account.",
       },
@@ -653,7 +721,7 @@ const en: Dictionary = {
         a3: "Counterfeits, dangerous items, and anything that violates Moroccan law. If a listing breaks these rules, we remove it without notice.",
       },
       howToSell: {
-        title: "How do I sell on Vestio?",
+        title: "How do I sell on Vestyy?",
         q1: "How do I list an item?",
         a1: 'Create your account, click "Sell", add photos, and fill in the details: title, description, price, category, city. Once the images are ready, your listing goes live.',
         q2: "How many photos can I add?",
@@ -668,7 +736,7 @@ const en: Dictionary = {
         q2: "What happens if my offer is accepted?",
         a2: "A private chat opens right away with the seller. You coordinate everything there: where, when, how. Simple and direct.",
         q3: "How does the handover work?",
-        a3: "You agree in the chat: in-person meetup in your city, parcel, or delivery. You decide together — Vestio doesn't handle logistics.",
+        a3: "You agree in the chat: in-person meetup in your city, parcel, or delivery. You decide together — Vestyy doesn't handle logistics.",
       },
       safety: {
         title: "Safety & trust",
@@ -687,7 +755,7 @@ const en: Dictionary = {
   },
   contact: {
     meta: {
-      title: "Contact us · Vestio",
+      title: "Contact us · Vestyy",
       description:
         "A question or an issue? We'll get back to you within 48 hours.",
     },

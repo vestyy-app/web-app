@@ -46,10 +46,10 @@ export default function ContactPage() {
                 {t("channels.email.body")}
               </p>
               <a
-                href="mailto:support@vestio.ma"
+                href="mailto:support@vestyy.com"
                 className="mt-2 inline-block text-sm font-semibold text-deep-accent hover:underline"
               >
-                support@vestio.ma
+                support@vestyy.com
               </a>
             </div>
 

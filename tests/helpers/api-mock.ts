@@ -9,11 +9,11 @@ import { Page } from '@playwright/test';
  * seeds the authenticated session by setting the same cookies that
  * loginAction sets (keep in sync with src/constants/auth.ts).
  */
-export async function setupAuthenticatedSession(page: Page) {
+export async function setupAuthenticatedSession(page: Page, accessToken = 'mock-access-token') {
   await page.context().addCookies([
     {
       name: 'vestio_token',
-      value: 'mock-access-token',
+      value: accessToken,
       domain: 'localhost',
       path: '/',
     },

@@ -70,7 +70,7 @@ const fr = {
     createAccount: "Créer un compte",
     banner:
       "Achetez près de chez vous • Discutez directement • Aucun frais de livraison",
-    homeAria: "Accueil Vestio",
+    homeAria: "Accueil Vestyy",
     allCities: "Toutes les villes",
     searchPlaceholder: "Rechercher un caftan, une veste, une marque...",
     searchAria: "Rechercher des articles",
@@ -88,6 +88,74 @@ const fr = {
     buy: "Acheter",
     sellItem: "Vendre un article",
   },
+  information: {
+    explore: "À découvrir sur Vestyy",
+    contactPrompt:
+      "Une question ou un problème à signaler ? Contactez notre équipe.",
+    trust: {
+      title: "Confiance & sécurité",
+      intro:
+        "Un bon échange commence par des informations claires et quelques précautions. Voici comment acheter et vendre plus sereinement sur Vestyy.",
+      one: {
+        title: "Savoir ce que vous achetez",
+        body: "Lisez la description, regardez les photos et posez vos questions sur la taille, l’état et les éventuels défauts avant de faire une offre. Demandez des photos supplémentaires si nécessaire. Les vendeurs doivent photographier l’article réel et le décrire honnêtement.",
+      },
+      two: {
+        title: "Protéger votre compte et vos informations",
+        body: "Gardez votre mot de passe et vos codes de connexion pour vous. Utilisez la messagerie Vestyy pour organiser l’échange et ne partagez que les informations nécessaires à la remise. Méfiez-vous des liens de paiement inconnus et des demandes de coordonnées bancaires ou de codes de vérification.",
+      },
+      three: {
+        title: "Se mettre d’accord avant la remise",
+        body: "Confirmez ensemble l’article, le prix et le mode de remise. Pour une rencontre, choisissez un lieu public fréquenté et examinez l’article avant de conclure. Pour une livraison ou un colis, convenez des frais et des modalités à l’avance.",
+      },
+      four: {
+        title: "Signaler ce qui vous semble suspect",
+        body: "Vous pouvez interrompre un échange si vous ne vous sentez pas à l’aise. Signalez une annonce trompeuse ou suspecte depuis sa fiche, ou contactez notre équipe avec les détails de l’annonce. Si un article ne correspond pas à sa description, parlez-en d’abord avec le vendeur dans la messagerie.",
+      },
+    },
+    meetupTips: {
+      title: "Conseils de rencontre",
+      intro:
+        "Un peu de préparation facilite la remise en main propre. Confirmez les détails, choisissez un lieu rassurant et prenez votre temps.",
+      one: {
+        title: "Confirmer les détails dans la messagerie",
+        body: "Avant de partir, confirmez l’article, le prix convenu, le moyen de paiement, l’heure et le lieu précis du rendez-vous. Posez vos dernières questions sur la taille ou l’état et prévenez l’autre personne si vos plans changent.",
+      },
+      two: {
+        title: "Choisir un lieu public fréquenté",
+        body: "Retrouvez-vous en journée dans un café connu, un centre commercial ou un autre lieu animé. Évitez les endroits isolés et ne communiquez pas votre adresse personnelle. Prévenez une personne de confiance ou venez accompagné.",
+      },
+      three: {
+        title: "Examiner l’article ensemble",
+        body: "Prenez le temps de comparer l’article à l’annonce. Vérifiez sa taille, son état et les détails évoqués dans la messagerie. Le vendeur doit laisser à l’acheteur le temps de regarder. Si quelque chose diffère, discutez-en avant de décider de poursuivre.",
+      },
+      four: {
+        title: "Conclure sans pression",
+        body: "Ne procédez au paiement et à la remise que lorsque vous êtes tous les deux à l’aise. Ne partagez ni mot de passe, ni codes de connexion, ni identifiants bancaires. Vous pouvez partir si la situation vous semble suspecte et contacter notre équipe pour signaler un problème.",
+      },
+    },
+    terms: {
+      title: "Conditions d’utilisation",
+      intro:
+        "Ces règles expliquent comment utiliser Vestyy et ce que nous attendons des personnes qui publient, discutent et échangent sur la plateforme.",
+      one: {
+        title: "Utiliser votre compte",
+        body: "Vous pouvez consulter les annonces sans compte. Pour enregistrer des favoris, envoyer des offres ou discuter avec les membres, créez un compte avec des informations exactes. Gardez vos identifiants confidentiels et respectez les autres membres.",
+      },
+      two: {
+        title: "Publier une annonce",
+        body: "Proposez des articles de mode que vous pouvez vendre, avec des photos fidèles, un prix clair et une description honnête de leur état. Les contrefaçons et les articles dangereux sont interdits. Les annonces doivent respecter la législation marocaine applicable ; celles qui enfreignent les règles peuvent être retirées.",
+      },
+      three: {
+        title: "Organiser un échange",
+        body: "Vestyy met en relation acheteurs et vendeurs. Les membres conviennent directement du prix, du paiement et de la remise dans leurs conversations. La publication est gratuite et Vestyy ne prélève aucune commission sur les ventes. Les membres organisent entre eux les livraisons et les colis ; Vestyy ne prend pas en charge la logistique.",
+      },
+      four: {
+        title: "Questions et problèmes",
+        body: "Si un article ne correspond pas à sa description, contactez le vendeur dans la messagerie pour chercher une solution. Vous pouvez signaler une annonce depuis sa fiche ou contacter notre équipe pour toute question sur Vestyy. Consultez nos pages Confiance & sécurité et Conseils de rencontre pour les précautions utiles.",
+      },
+    },
+  },
   footer: {
     description:
       "Le marché de mode entre particuliers, pensé au Maroc. Vous publiez, vous discutez, vous échangez.",
@@ -96,7 +164,7 @@ const fr = {
     discoverMen: "Homme",
     discoverKids: "Enfant",
     discoverDesigners: "Créateurs marocains",
-    vestio: "VESTIO",
+    vestio: "VESTYY",
     howItWorks: "Comment ça marche",
     sell: "Vendre",
     trust: "Confiance & sécurité",
@@ -106,7 +174,7 @@ const fr = {
     contact: "Nous contacter",
     meetupTips: "Conseils de rencontre",
     terms: "Conditions",
-    copyright: "© {year} VESTIO. Fait avec soin au Maroc.",
+    copyright: "© {year} VESTYY. Fait avec soin au Maroc.",
   },
   home: {
     hero: {
@@ -125,7 +193,7 @@ const fr = {
     },
     banner: {
       eyebrow: "De belles pièces. De nouvelles histoires.",
-      alt: "Bannière Vestio",
+      alt: "Bannière Vestyy",
       titlePrefix: "La mode",
       titleHighlight: "circule",
       subtitle: "Découvrez les dernières pépites de la communauté marocaine.",
@@ -138,9 +206,9 @@ const fr = {
       eyebrow: "Guide d’utilisation",
       titleLine1: "Comment ça",
       titleLine2Prefix: "marche sur",
-      titleLine2Highlight: "Vestio",
+      titleLine2Highlight: "Vestyy",
       description:
-        "Vestio est la première plateforme marocaine dédiée à la revente de mode entre particuliers. Nous simplifions la mise en relation pour que vous puissiez donner une seconde vie à vos vêtements en toute confiance.",
+        "Vestyy est la première plateforme marocaine dédiée à la revente de mode entre particuliers. Nous simplifions la mise en relation pour que vous puissiez donner une seconde vie à vos vêtements en toute confiance.",
       step1Title: "Vendez vos pépites",
       step1Body:
         "Prenez quelques belles photos de vos articles, ajoutez une description honnête et fixez votre prix. C’est 100% gratuit et sans commission sur la mise en ligne.",
@@ -152,7 +220,7 @@ const fr = {
         "Choisissez le mode de livraison qui vous convient le mieux : remise en main propre dans votre ville ou envoi par colis. C’est vous qui décidez.",
       ctaTitle: "Prêt à faire circuler la mode ?",
       ctaBody:
-        "Rejoignez plus de 10 000 membres qui achètent et vendent quotidiennement sur Vestio.",
+        "Rejoignez plus de 10 000 membres qui achètent et vendent quotidiennement sur Vestyy.",
       ctaPrimary: "Commencer à vendre",
       ctaSecondary: "Découvrir les articles",
     },
@@ -419,16 +487,16 @@ const fr = {
       submit: "Se connecter",
       submitting: "Connexion...",
       invalidCredentials: "Email ou mot de passe incorrect.",
-      success: "Connexion réussie. Bienvenue sur Vestio !",
+      success: "Connexion réussie. Bienvenue sur Vestyy !",
       noAccount: "Pas encore de compte ?",
-      join: "Rejoindre la communauté Vestio",
+      join: "Rejoindre la communauté Vestyy",
     },
     register: {
       emailInUse:
         "Cette adresse e-mail est déjà associée à un compte. Connectez-vous ou réinitialisez votre mot de passe.",
       title: "Bienvenue !",
       subtitle:
-        "Rejoignez Vestio et commencez à faire circuler le style au Maroc.",
+        "Rejoignez Vestyy et commencez à faire circuler le style au Maroc.",
       fullName: "Nom complet",
       fullNamePlaceholder: "Prénom Nom",
       email: "Email",
@@ -638,15 +706,15 @@ const fr = {
     message: "Chargement en cours...",
   },
   metadata: {
-    title: "Vestio",
+    title: "Vestyy",
     description:
       "La communauté marocaine où chaque dressing trouve une nouvelle histoire.",
   },
   faq: {
     meta: {
-      title: "Questions fréquentes · Vestio",
+      title: "Questions fréquentes · Vestyy",
       description:
-        "Comment fonctionne Vestio ? Trouvez toutes les réponses sur l'achat, la vente et la sécurité.",
+        "Comment fonctionne Vestyy ? Trouvez toutes les réponses sur l'achat, la vente et la sécurité.",
     },
     eyebrow: "Centre d'aide",
     title: "Questions fréquentes",
@@ -654,11 +722,11 @@ const fr = {
       "Toutes les réponses pour acheter, vendre et échanger en toute confiance.",
     sections: {
       howItWorks: {
-        title: "Comment fonctionne Vestio ?",
-        q1: "C'est quoi Vestio ?",
-        a1: "Vestio, c'est le marché marocain de la mode entre particuliers. Vous publiez vos pièces, vous discutez directement et vous organisez l'échange comme vous voulez. Neuf ou seconde main, tout circule ici.",
+        title: "Comment fonctionne Vestyy ?",
+        q1: "C'est quoi Vestyy ?",
+        a1: "Vestyy, c'est le marché marocain de la mode entre particuliers. Vous publiez vos pièces, vous discutez directement et vous organisez l'échange comme vous voulez. Neuf ou seconde main, tout circule ici.",
         q2: "C'est gratuit ?",
-        a2: "Totalement. Publier une annonce ne coûte rien et Vestio ne prend aucune commission sur vos ventes. Vous vendez, vous gardez tout.",
+        a2: "Totalement. Publier une annonce ne coûte rien et Vestyy ne prend aucune commission sur vos ventes. Vous vendez, vous gardez tout.",
         q3: "J'ai besoin d'un compte pour acheter ?",
         a3: "Pour parcourir les annonces, non. Mais pour faire une offre, sauvegarder vos coups de cœur ou discuter avec un vendeur, il faut créer un compte.",
       },
@@ -672,7 +740,7 @@ const fr = {
         a3: "Les contrefaçons, les articles dangereux et tout ce qui enfreint la loi marocaine. Si une annonce ne respecte pas ces règles, on la retire sans préavis.",
       },
       howToSell: {
-        title: "Comment vendre sur Vestio ?",
+        title: "Comment vendre sur Vestyy ?",
         q1: "Comment je mets en ligne une annonce ?",
         a1: "Créez votre compte, cliquez sur « Vendre », ajoutez vos photos et remplissez les infos : titre, description, prix, catégorie, ville. Dès que les images sont prêtes, votre annonce est en ligne.",
         q2: "Combien de photos je peux ajouter ?",
@@ -687,7 +755,7 @@ const fr = {
         q2: "Que se passe-t-il si mon offre est acceptée ?",
         a2: "Une conversation privée s'ouvre direct avec le vendeur. Vous coordonnez tout là : où, quand, comment. C'est simple et sans intermédiaire.",
         q3: "Comment se passe la remise de l'article ?",
-        a3: "Vous vous mettez d'accord dans la messagerie : rendez-vous en personne dans votre ville, envoi en colis ou livraison. C'est vous qui décidez ensemble, Vestio ne gère pas la logistique.",
+        a3: "Vous vous mettez d'accord dans la messagerie : rendez-vous en personne dans votre ville, envoi en colis ou livraison. C'est vous qui décidez ensemble, Vestyy ne gère pas la logistique.",
       },
       safety: {
         title: "Sécurité et confiance",
@@ -707,7 +775,7 @@ const fr = {
   },
   contact: {
     meta: {
-      title: "Nous contacter · Vestio",
+      title: "Nous contacter · Vestyy",
       description: "Une question, un souci ? On vous répond sous 48 h.",
     },
     eyebrow: "Contact",

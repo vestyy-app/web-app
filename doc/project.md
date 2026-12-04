@@ -1,4 +1,4 @@
-# Vestio Web
+# Vestyy Web
 
 Moroccan community marketplace for second-hand and new fashion. Built with Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS v4, and next-intl (FR/EN/AR, RTL).
 

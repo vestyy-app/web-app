@@ -139,7 +139,7 @@ function listingSummary(listing) {
     colors: listing.colors ?? [], cityNames: listing.cityNames ?? [], sizeNames: listing.sizeNames ?? [] }
 }
 
-const favoriteIds = new Set()
+const favoriteIdsByAccount = new Map()
 const listings = [
   {
     id: "00000000-0000-4000-8000-000000000001",
@@ -548,6 +548,14 @@ async function handle(req, res, pathname, query) {
       )
     }
 
+    // Refreshed tokens belong to the same fixture account; synthetic tokens
+    // identify separate accounts so parallel tests cannot share favorites.
+    const account = req.headers.authorization === "Bearer refreshed-access-token"
+      ? "Bearer mock-access-token"
+      : req.headers.authorization
+    if (!favoriteIdsByAccount.has(account)) favoriteIdsByAccount.set(account, new Set())
+    const favoriteIds = favoriteIdsByAccount.get(account)
+
     if (listsFavorites) {
       const ids = query.get("listingIds")?.split(",")
       const saved = [...favoriteIds].reverse().map(findListing).filter((listing) => listing && listing.status === "AVAILABLE" && (!ids || ids.includes(listing.id)))
@@ -907,7 +915,7 @@ async function handle(req, res, pathname, query) {
         return apiError(res, 404, "NOT_FOUND", "Listing not found", pathname)
       }
       listings.splice(index, 1)
-      favoriteIds.delete(id)
+      for (const ids of favoriteIdsByAccount.values()) ids.delete(id)
       res.writeHead(204)
       return res.end()
     }

@@ -1,12 +1,14 @@
 "use client"
 
 import Link from "next/link"
+import { usePathname } from "next/navigation"
 import { useTranslations } from "next-intl"
 import {
   UserIcon,
   UploadIcon,
   MenuIcon,
   CloseIcon,
+  HeartIcon,
 } from "@/components/shared/Icons"
 import NotificationBell from "./NotificationBell"
 import MessagesLink from "./MessagesLink"
@@ -31,6 +33,7 @@ export default function HeaderActions({
   onMenuToggle,
 }: HeaderActionsProps) {
   const t = useTranslations()
+  const pathname = usePathname()
   const { unreadCount } = useRealtimeChat()
   return (
     <nav
@@ -40,6 +43,16 @@ export default function HeaderActions({
       {authenticated && (
         <>
           <OffersLink />
+          <Link
+            href="/favorites"
+            aria-label={t("header.favorites")}
+            title={t("header.favorites")}
+            aria-current={pathname === "/favorites" ? "page" : undefined}
+            className={headerActionClassName}
+            onClick={mobileOpen ? onMenuToggle : undefined}
+          >
+            <HeartIcon className="size-5" aria-hidden="true" />
+          </Link>
           <MessagesLink />
           <NotificationBell onOpen={mobileOpen ? onMenuToggle : undefined} />
         </>

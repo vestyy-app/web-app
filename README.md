@@ -1,4 +1,4 @@
-# Vestio Web
+# Vestyy Web
 
 Moroccan community marketplace built with Next.js, React and TypeScript.
 

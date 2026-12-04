@@ -23,15 +23,13 @@ export function ProfileContentSkeleton() {
               </div>
               <div className="flex flex-wrap gap-6">
                 <Skeleton className="h-4 w-20" />
-                <Skeleton className="h-4 w-20" />
-                <Skeleton className="h-4 w-20" />
               </div>
             </div>
           </div>
         </div>
 
         <div className="mb-8 flex flex-wrap gap-x-4 border-b border-black/10 pb-4 sm:gap-x-8">
-          {Array.from({ length: 4 }, (_, index) => (
+          {Array.from({ length: 2 }, (_, index) => (
             <Skeleton key={index} className="h-5 w-20" />
           ))}
         </div>

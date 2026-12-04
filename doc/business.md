@@ -4,7 +4,7 @@ This document describes the behavior implemented in the web client. The backend 
 
 ## Product and participants
 
-Vestio is a Moroccan community marketplace for second-hand and new fashion and related categories. People browse by category and city, publish listings, negotiate offers, and discuss accepted offers. French, English and Arabic are supported, including right-to-left layout for Arabic. Prices are normally presented in Moroccan dirhams; accepted-offer events may carry an explicit currency.
+Vestyy is a Moroccan community marketplace for second-hand and new fashion and related categories. People browse by category and city, publish listings, negotiate offers, and discuss accepted offers. French, English and Arabic are supported, including right-to-left layout for Arabic. Prices are normally presented in Moroccan dirhams; accepted-offer events may carry an explicit currency.
 
 A visitor can discover and search listings and view a public listing detail. Authentication enables personal features such as favorites, listing publication and management, offers, chat, notifications, and profile settings. Listing owners see management controls where buyers see offer actions. Client-side visibility is a usability rule; server actions and backend ownership checks must still authorize every mutation.
 
