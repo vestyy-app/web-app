@@ -8,6 +8,11 @@ export const PUBLIC_PATHS = [
   "/forgot-password",
   "/reset-password",
   "/error",
+  "/faq",
+  "/contact",
+  "/trust-and-safety",
+  "/meetup-tips",
+  "/terms",
 ]
 
 export function isPublicPath(pathname: string) {

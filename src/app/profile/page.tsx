@@ -153,18 +153,6 @@ function ProfileContent() {
                   {t("profile.statsListings")}
                 </span>
               </div>
-              <div>
-                <span className="font-bold">0</span>{" "}
-                <span className="text-black/50">
-                  {t("profile.statsFollowers")}
-                </span>
-              </div>
-              <div>
-                <span className="font-bold">0</span>{" "}
-                <span className="text-black/50">
-                  {t("profile.statsFollowing")}
-                </span>
-              </div>
             </div>
           </div>
         </div>
@@ -215,12 +203,6 @@ function ProfileContent() {
               </button>
             ))}
           </div>
-          <button className="pb-4 text-sm font-bold text-black/40 hover:text-black transition">
-            {t("profile.tabReviews", { count: 0 })}
-          </button>
-          <button className="pb-4 text-sm font-bold text-black/40 hover:text-black transition">
-            {t("profile.tabAbout")}
-          </button>
         </div>
       </div>
 

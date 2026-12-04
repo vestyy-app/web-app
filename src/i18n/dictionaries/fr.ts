@@ -88,6 +88,74 @@ const fr = {
     buy: "Acheter",
     sellItem: "Vendre un article",
   },
+  information: {
+    explore: "À découvrir sur Vestyy",
+    contactPrompt:
+      "Une question ou un problème à signaler ? Contactez notre équipe.",
+    trust: {
+      title: "Confiance & sécurité",
+      intro:
+        "Un bon échange commence par des informations claires et quelques précautions. Voici comment acheter et vendre plus sereinement sur Vestyy.",
+      one: {
+        title: "Savoir ce que vous achetez",
+        body: "Lisez la description, regardez les photos et posez vos questions sur la taille, l’état et les éventuels défauts avant de faire une offre. Demandez des photos supplémentaires si nécessaire. Les vendeurs doivent photographier l’article réel et le décrire honnêtement.",
+      },
+      two: {
+        title: "Protéger votre compte et vos informations",
+        body: "Gardez votre mot de passe et vos codes de connexion pour vous. Utilisez la messagerie Vestyy pour organiser l’échange et ne partagez que les informations nécessaires à la remise. Méfiez-vous des liens de paiement inconnus et des demandes de coordonnées bancaires ou de codes de vérification.",
+      },
+      three: {
+        title: "Se mettre d’accord avant la remise",
+        body: "Confirmez ensemble l’article, le prix et le mode de remise. Pour une rencontre, choisissez un lieu public fréquenté et examinez l’article avant de conclure. Pour une livraison ou un colis, convenez des frais et des modalités à l’avance.",
+      },
+      four: {
+        title: "Signaler ce qui vous semble suspect",
+        body: "Vous pouvez interrompre un échange si vous ne vous sentez pas à l’aise. Signalez une annonce trompeuse ou suspecte depuis sa fiche, ou contactez notre équipe avec les détails de l’annonce. Si un article ne correspond pas à sa description, parlez-en d’abord avec le vendeur dans la messagerie.",
+      },
+    },
+    meetupTips: {
+      title: "Conseils de rencontre",
+      intro:
+        "Un peu de préparation facilite la remise en main propre. Confirmez les détails, choisissez un lieu rassurant et prenez votre temps.",
+      one: {
+        title: "Confirmer les détails dans la messagerie",
+        body: "Avant de partir, confirmez l’article, le prix convenu, le moyen de paiement, l’heure et le lieu précis du rendez-vous. Posez vos dernières questions sur la taille ou l’état et prévenez l’autre personne si vos plans changent.",
+      },
+      two: {
+        title: "Choisir un lieu public fréquenté",
+        body: "Retrouvez-vous en journée dans un café connu, un centre commercial ou un autre lieu animé. Évitez les endroits isolés et ne communiquez pas votre adresse personnelle. Prévenez une personne de confiance ou venez accompagné.",
+      },
+      three: {
+        title: "Examiner l’article ensemble",
+        body: "Prenez le temps de comparer l’article à l’annonce. Vérifiez sa taille, son état et les détails évoqués dans la messagerie. Le vendeur doit laisser à l’acheteur le temps de regarder. Si quelque chose diffère, discutez-en avant de décider de poursuivre.",
+      },
+      four: {
+        title: "Conclure sans pression",
+        body: "Ne procédez au paiement et à la remise que lorsque vous êtes tous les deux à l’aise. Ne partagez ni mot de passe, ni codes de connexion, ni identifiants bancaires. Vous pouvez partir si la situation vous semble suspecte et contacter notre équipe pour signaler un problème.",
+      },
+    },
+    terms: {
+      title: "Conditions d’utilisation",
+      intro:
+        "Ces règles expliquent comment utiliser Vestyy et ce que nous attendons des personnes qui publient, discutent et échangent sur la plateforme.",
+      one: {
+        title: "Utiliser votre compte",
+        body: "Vous pouvez consulter les annonces sans compte. Pour enregistrer des favoris, envoyer des offres ou discuter avec les membres, créez un compte avec des informations exactes. Gardez vos identifiants confidentiels et respectez les autres membres.",
+      },
+      two: {
+        title: "Publier une annonce",
+        body: "Proposez des articles de mode que vous pouvez vendre, avec des photos fidèles, un prix clair et une description honnête de leur état. Les contrefaçons et les articles dangereux sont interdits. Les annonces doivent respecter la législation marocaine applicable ; celles qui enfreignent les règles peuvent être retirées.",
+      },
+      three: {
+        title: "Organiser un échange",
+        body: "Vestyy met en relation acheteurs et vendeurs. Les membres conviennent directement du prix, du paiement et de la remise dans leurs conversations. La publication est gratuite et Vestyy ne prélève aucune commission sur les ventes. Les membres organisent entre eux les livraisons et les colis ; Vestyy ne prend pas en charge la logistique.",
+      },
+      four: {
+        title: "Questions et problèmes",
+        body: "Si un article ne correspond pas à sa description, contactez le vendeur dans la messagerie pour chercher une solution. Vous pouvez signaler une annonce depuis sa fiche ou contacter notre équipe pour toute question sur Vestyy. Consultez nos pages Confiance & sécurité et Conseils de rencontre pour les précautions utiles.",
+      },
+    },
+  },
   footer: {
     description:
       "Le marché de mode entre particuliers, pensé au Maroc. Vous publiez, vous discutez, vous échangez.",

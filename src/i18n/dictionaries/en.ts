@@ -88,6 +88,74 @@ const en: Dictionary = {
     buy: "Buy",
     sellItem: "Sell an item",
   },
+  information: {
+    explore: "More about Vestyy",
+    contactPrompt:
+      "Have a question or need to flag a problem? Get in touch with our team.",
+    trust: {
+      title: "Trust & safety",
+      intro:
+        "Good exchanges start with clear information and a little care. Here are practical ways to buy and sell with confidence on Vestyy.",
+      one: {
+        title: "Know what you are buying",
+        body: "Read the description, check the photos, and ask about size, condition, and any flaws before making an offer. Ask for extra photos when a detail is unclear. Sellers should use photos of the actual item and describe it honestly.",
+      },
+      two: {
+        title: "Keep your account and details safe",
+        body: "Keep your password and sign-in codes private. Use Vestyy chat to agree on the exchange, and share only the details needed for the handover. Avoid unfamiliar payment links and requests for bank details or verification codes.",
+      },
+      three: {
+        title: "Agree before you exchange",
+        body: "Confirm the item, price, and handover method together. For a meetup, choose a busy public place and inspect the item before completing the exchange. If you choose delivery or a parcel, agree on costs and arrangements in advance.",
+      },
+      four: {
+        title: "Speak up when something feels wrong",
+        body: "You can stop an exchange if you feel uncomfortable. Report a misleading or suspicious listing from its item page, or contact our team with the listing details. If an item does not match its description, discuss the issue with the seller through the chat.",
+      },
+    },
+    meetupTips: {
+      title: "Meetup tips",
+      intro:
+        "A little preparation makes an in-person exchange easier. Agree on the details, choose a comfortable place, and take your time.",
+      one: {
+        title: "Confirm the details in chat",
+        body: "Before leaving, confirm the exact item, agreed price, payment method, time, and meeting point. Ask any final questions about sizing or condition, and let the other person know if your plans change.",
+      },
+      two: {
+        title: "Choose a busy public place",
+        body: "Meet during the day in a familiar café, shopping centre, or another busy place. Avoid isolated locations and sharing your home address. Let someone you trust know where you are going, or bring them along.",
+      },
+      three: {
+        title: "Check the item together",
+        body: "Take time to compare the item with the listing. Check its size, condition, and any details you discussed. Sellers should give the buyer space to look it over. If something is different, talk it through before deciding whether to proceed.",
+      },
+      four: {
+        title: "Finish without pressure",
+        body: "Complete the payment and handover only when both of you are comfortable. Do not share your password, sign-in codes, or bank credentials. You can leave if the situation feels wrong; contact our team if you need to flag a problem.",
+      },
+    },
+    terms: {
+      title: "Terms of use",
+      intro:
+        "These guidelines explain how to use Vestyy and what we expect from people who list, chat, and trade on the platform.",
+      one: {
+        title: "Using your account",
+        body: "You can browse listings without an account. To save favorites, send offers, or message other members, create an account and provide accurate information. Keep your login details private and treat other members respectfully.",
+      },
+      two: {
+        title: "Publishing a listing",
+        body: "List fashion items you can offer for sale, using accurate photos, a clear price, and an honest description of their condition. Counterfeit and dangerous items are not allowed. Listings must follow applicable Moroccan law; listings that break the rules may be removed.",
+      },
+      three: {
+        title: "Arranging an exchange",
+        body: "Vestyy connects buyers and sellers. Members agree directly on price, payment, and handover details through their conversations. Listing is free and Vestyy takes no commission on sales. Delivery and parcel arrangements are agreed between members; Vestyy does not handle logistics.",
+      },
+      four: {
+        title: "Questions and problems",
+        body: "If an item does not match its description, contact the seller through the chat to discuss a solution. You can report a listing from its item page or contact our team with questions about using Vestyy. See our Trust & Safety and Meetup Tips pages for practical precautions.",
+      },
+    },
+  },
   footer: {
     description:
       "The fashion marketplace for people, made for Morocco. List, chat, and trade.",

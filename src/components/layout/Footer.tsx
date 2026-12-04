@@ -26,10 +26,9 @@ export default function Footer() {
     {
       title: t("footer.vestio"),
       links: [
-        { name: t("footer.howItWorks"), href: "/#how" },
+        { name: t("footer.howItWorks"), href: "/welcome#how" },
         { name: t("footer.sell"), href: "/register" },
-        { name: t("footer.trust"), href: "#" },
-        { name: t("footer.manifesto"), href: "#" },
+        { name: t("footer.trust"), href: "/trust-and-safety" },
       ],
     },
     {
@@ -37,8 +36,8 @@ export default function Footer() {
       links: [
         { name: t("footer.helpCenter"), href: "/faq" },
         { name: t("footer.contact"), href: "/contact" },
-        { name: t("footer.meetupTips"), href: "#" },
-        { name: t("footer.terms"), href: "#" },
+        { name: t("footer.meetupTips"), href: "/meetup-tips" },
+        { name: t("footer.terms"), href: "/terms" },
       ],
     },
   ]
