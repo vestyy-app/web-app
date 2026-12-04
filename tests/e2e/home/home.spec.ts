@@ -1,5 +1,15 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
+import { randomUUID } from 'node:crypto';
 import { setupAuthenticatedSession } from '../../helpers/api-mock';
+
+async function openFavoritesFromAccountMenu(page: Page) {
+  const account = page.getByRole('button', { name: 'Mon compte', exact: true }).filter({ visible: true });
+  await account.click();
+  await expect(account).toHaveAttribute('aria-expanded', 'true');
+  const menuId = await account.getAttribute('aria-controls');
+  expect(menuId).toBeTruthy();
+  await page.locator(`[id="${menuId}"]`).getByRole('link', { name: 'Favoris', exact: true }).click();
+}
 
 test.describe('Home Page', () => {
   test('should load home page', async ({ page }) => {
@@ -14,7 +24,7 @@ test.describe('Home Page', () => {
 });
 
 test('saves a listing across reloads and removes it from favorites', async ({ page }) => {
-  await setupAuthenticatedSession(page);
+  await setupAuthenticatedSession(page, `notification-test-favorites-${randomUUID()}`);
   const addName = 'Ajouter Sac en cuir vintage aux favoris';
   const removeName = 'Retirer Sac en cuir vintage des favoris';
   const add = page.getByRole('button', { name: addName });
@@ -26,8 +36,7 @@ test('saves a listing across reloads and removes it from favorites', async ({ pa
 
   await page.reload();
   await expect(remove).toBeEnabled();
-  await page.getByRole('button', { name: 'Mon compte', exact: true }).filter({ visible: true }).click();
-  await page.getByRole('link', { name: 'Favoris', exact: true }).click();
+  await openFavoritesFromAccountMenu(page);
   await expect(page).toHaveURL('/favorites');
   await expect(page.getByRole('heading', { name: 'Vos favoris' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Sac en cuir vintage' })).toBeVisible();
@@ -40,12 +49,11 @@ test('saves a listing across reloads and removes it from favorites', async ({ pa
 });
 
 test('opens favorites from the mobile menu', async ({ page }) => {
-  await setupAuthenticatedSession(page);
+  await setupAuthenticatedSession(page, `notification-test-favorites-${randomUUID()}`);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
   await page.getByRole('button', { name: /ouvrir le menu/i }).click();
-  await page.getByRole('button', { name: 'Mon compte', exact: true }).filter({ visible: true }).click();
-  await page.getByRole('link', { name: 'Favoris', exact: true }).click();
+  await openFavoritesFromAccountMenu(page);
   await expect(page.getByRole('heading', { name: 'Vos favoris' })).toBeVisible();
 });
 
