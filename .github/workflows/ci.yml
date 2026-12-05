@@ -1,4 +1,4 @@
-# Next.js pipeline. Shared logic lives in yola-org/shared-workflows.
+# Next.js pipeline. Shared logic lives in vestyy-app/shared-workflows.
 #
 # Next.js 16 removed the `next lint` command, so the lint job runs the
 # repository formatter (oxfmt) in check mode instead. Lint and typecheck are
@@ -24,14 +24,14 @@ jobs:
     name: Calculate version
     permissions:
       contents: write
-    uses: yola-org/shared-workflows/.github/workflows/reusable-version.yml@main
+    uses: vestyy-app/shared-workflows/.github/workflows/reusable-version.yml@main
     with:
       tag: false
       commit-message: ${{ github.event.pull_request.title || '' }}
 
   ci:
     name: Web
-    uses: yola-org/shared-workflows/.github/workflows/reusable-node-ci.yml@main
+    uses: vestyy-app/shared-workflows/.github/workflows/reusable-node-ci.yml@main
     with:
       node-version: '22'
       lint-command: npx oxfmt --check .
@@ -79,7 +79,7 @@ jobs:
     permissions:
       contents: read
       pull-requests: read
-    uses: yola-org/shared-workflows/.github/workflows/reusable-release-gate.yml@main
+    uses: vestyy-app/shared-workflows/.github/workflows/reusable-release-gate.yml@main
     with:
       base-branch: main
       require-merged-pr: false
@@ -98,7 +98,7 @@ jobs:
           fetch-depth: 0
           fetch-tags: true
       - name: Create and push tag
-        uses: yola-org/shared-workflows/.github/actions/version-tag@main
+        uses: vestyy-app/shared-workflows/.github/actions/version-tag@main
         with:
           version: ${{ needs.version.outputs.version }}
           git-tag: ${{ needs.version.outputs.git_tag }}
