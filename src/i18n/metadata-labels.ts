@@ -68,6 +68,52 @@ const arabicLabels: Record<string, string> = {
   "T-shirts": "تي شيرت",
 }
 
+const englishLabels: Record<string, string> = {
+  Femme: "Women",
+  Robes: "Dresses",
+  "T-shirts, tops et polos": "T-shirts, tops and polo shirts",
+  "Pantalons et shorts": "Trousers and shorts",
+  "Vestes, blazers et manteaux": "Jackets, blazers and coats",
+  Chaussures: "Shoes",
+  "Pulls, sweats et gilets": "Jumpers, sweatshirts and cardigans",
+  Jeans: "Jeans",
+  Jupes: "Skirts",
+  Autres: "Other",
+  Gants: "Gloves",
+  Homme: "Men",
+  "Chemises et blouses": "Shirts and blouses",
+  Enfant: "Kids",
+  Bébé: "Baby",
+  Fille: "Girls",
+  Garçon: "Boys",
+  Jouets: "Toys",
+  Périculture: "Baby care",
+  Puériculture: "Baby care",
+  Accessoires: "Accessories",
+  "Vêtements enfant": "Kids’ clothing",
+  Maison: "Home",
+  Tapis: "Rugs",
+  Coussins: "Cushions",
+  "Art de la table": "Tableware",
+  Déco: "Home decor",
+  Luminaires: "Lighting",
+  Artisanat: "Handicrafts",
+  "Linge de maison": "Household linen",
+  Rangement: "Storage",
+  Livres: "Books",
+  "Vêtements traditionnels": "Traditional clothing",
+  Sacs: "Bags",
+  "Montres et bijoux": "Watches and jewellery",
+  Ceintures: "Belts",
+  "Chapeaux, casquettes et bonnets": "Hats, caps and beanies",
+  "Écharpes et foulards": "Scarves",
+  "Lunettes de soleil": "Sunglasses",
+}
+
 export function metadataLabel(name: string, locale: string): string {
-  return locale === "ar" ? (arabicLabels[name] ?? name) : name
+  const labels =
+    locale === "ar" ? arabicLabels : locale === "en" ? englishLabels : undefined
+  return labels && Object.prototype.hasOwnProperty.call(labels, name)
+    ? labels[name]
+    : name
 }

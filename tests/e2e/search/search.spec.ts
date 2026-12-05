@@ -288,10 +288,10 @@ for (const locale of ["en", "ar"] as const) {
           category: "رجال / تي شيرت",
         }
       : {
-          parents: ["Femme", "Homme", "Shoes", "Accessories"],
-          women: "Femme",
+          parents: ["Women", "Men", "Shoes", "Accessories"],
+          women: "Women",
           shirts: "T-shirts",
-          category: "Homme / T-shirts",
+          category: "Men / T-shirts",
         }
     await page.context().addCookies([{ name: "vestio_locale", value: locale, domain: "localhost", path: "/" }])
     if (locale === "ar") await page.setViewportSize({ width: 390, height: 844 })
