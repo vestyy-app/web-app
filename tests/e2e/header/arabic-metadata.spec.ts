@@ -26,16 +26,14 @@ for (const [locale, labels] of Object.entries({
   test(`${locale} translates metadata while keeping category URLs and sizes`, async ({
     page,
   }) => {
-    await page
-      .context()
-      .addCookies([
-        {
-          name: "vestio_locale",
-          value: locale,
-          domain: "localhost",
-          path: "/",
-        },
-      ])
+    await page.context().addCookies([
+      {
+        name: "vestio_locale",
+        value: locale,
+        domain: "localhost",
+        path: "/",
+      },
+    ])
     await page.goto("/")
     const category = page
       .locator('header nav a[href="/categories/femme"]')
