@@ -280,17 +280,30 @@ test("dropdowns support search, keyboard selection and clearing", async ({ page 
 
 for (const locale of ["en", "ar"] as const) {
   test(`category dropdown groups parents and selects one category (${locale})`, async ({ page }) => {
+    const labels = locale === "ar"
+      ? {
+          parents: ["نساء", "رجال", "أحذية", "إكسسوارات"],
+          women: "نساء",
+          shirts: "تي شيرت",
+          category: "رجال / تي شيرت",
+        }
+      : {
+          parents: ["Femme", "Homme", "Shoes", "Accessories"],
+          women: "Femme",
+          shirts: "T-shirts",
+          category: "Homme / T-shirts",
+        }
     await page.context().addCookies([{ name: "vestio_locale", value: locale, domain: "localhost", path: "/" }])
     if (locale === "ar") await page.setViewportSize({ width: 390, height: 844 })
     await page.goto("/search?query=baskets")
     const field = page.locator("[data-category-select]")
     const input = field.getByRole("combobox")
     await input.click()
-    await expect(field.locator(".category-select__group-heading")).toHaveText(["Femme", "Homme", "Shoes", "Accessories"])
+    await expect(field.locator(".category-select__group-heading")).toHaveText(labels.parents)
     await expect(field.getByRole("checkbox")).toHaveCount(0)
-    await field.getByRole("option", { name: "Femme", exact: true }).click()
+    await field.getByRole("option", { name: labels.women, exact: true }).click()
     await expect(field.locator('input[name="category"]')).toHaveValue("femme")
-    await input.fill("T-shirts")
+    await input.fill(labels.shirts)
     await expect(field.getByRole("option")).toHaveCount(1)
     await input.press("ArrowDown")
     await input.press("Enter")
@@ -299,7 +312,7 @@ for (const locale of ["en", "ar"] as const) {
     await input.press("Backspace")
     await expect(field.locator('input[name="category"]')).toHaveValue("")
     await input.click()
-    await field.getByRole("option", { name: "Homme / T-shirts", exact: true }).click()
+    await field.getByRole("option", { name: labels.category, exact: true }).click()
     await page.locator('aside button[type="submit"]').click()
     await expect(page).toHaveURL(/\/categories\/homme\/t-shirts\?/)
     await expect(page.getByRole("heading", { name: "Baskets rétro" })).toBeVisible()
