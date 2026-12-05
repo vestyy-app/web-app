@@ -10,16 +10,14 @@ for (const [locale, messages] of Object.entries({ en, fr, ar })) {
   }) => {
     const t = messages.auth.register
     const email = `policy-${randomUUID()}@example.com`
-    await page
-      .context()
-      .addCookies([
-        {
-          name: "vestio_locale",
-          value: locale,
-          domain: "localhost",
-          path: "/",
-        },
-      ])
+    await page.context().addCookies([
+      {
+        name: "vestio_locale",
+        value: locale,
+        domain: "localhost",
+        path: "/",
+      },
+    ])
     await page.goto("/register")
     await page.getByLabel(t.fullName, { exact: true }).fill("Jane Doe")
     await page.getByLabel(t.email, { exact: true }).fill(email)
