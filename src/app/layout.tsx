@@ -40,7 +40,7 @@ export default async function RootLayout({
   return (
     <html lang={locale} dir={localeDirection(locale)}>
       <body>
-        <AppAnalytics />
+        <Analytics />
         <NextIntlClientProvider>
           <GlobalLoadingProvider>
             <ChatPanelProvider>
