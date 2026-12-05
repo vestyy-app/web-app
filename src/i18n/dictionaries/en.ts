@@ -493,7 +493,9 @@ const en: Dictionary = {
       email: "Email",
       emailPlaceholder: "you@email.com",
       password: "Password",
-      passwordPlaceholder: "At least 8 characters",
+      passwordPlaceholder: "At least 12 characters",
+      passwordPolicy:
+        "Use at least 12 characters, including uppercase and lowercase letters, a number, and a symbol (for example, ! or @).",
       submit: "Create my account",
       success: "Account created. Check your email for your confirmation PIN.",
       alreadyMember: "Already a member?",

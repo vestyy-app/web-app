@@ -636,6 +636,9 @@ async function handle(req, res, pathname, query) {
       if (authAccounts.has(email) || email === testUser.email) {
         return apiError(res, 400, "ERR_EMAIL_ALREADY_ASSOCIATED_WITH_ANOTHER_ACCOUNT", "This email is already associated with an account.", pathname)
       }
+      if (!/^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[^A-Za-z0-9\s])\S{12,256}$/.test(body?.password ?? "")) {
+        return apiError(res, 400, "ERR_PASSWORD_POLICY", "Password did not conform with policy: Password must have symbol characters", pathname)
+      }
       authAccounts.set(email, { password: body.password, verified: false })
       return json(res, 200, "Registration successful")
     }

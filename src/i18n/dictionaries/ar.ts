@@ -487,7 +487,9 @@ const ar: Dictionary = {
       email: "البريد الإلكتروني",
       emailPlaceholder: "بريدك@email.com",
       password: "كلمة المرور",
-      passwordPlaceholder: "8 أحرف على الأقل",
+      passwordPlaceholder: "12 حرفاً على الأقل",
+      passwordPolicy:
+        "استخدم 12 حرفاً على الأقل، تتضمن حرفاً كبيراً وحرفاً صغيراً ورقماً ورمزاً (مثل ! أو @).",
       submit: "إنشاء حسابي",
       success: "تم إنشاء الحساب. تحقق من بريدك للحصول على رمز التأكيد.",
       alreadyMember: "عضو بالفعل؟",

@@ -502,7 +502,9 @@ const fr = {
       email: "Email",
       emailPlaceholder: "votre@email.com",
       password: "Mot de passe",
-      passwordPlaceholder: "8 caractères minimum",
+      passwordPlaceholder: "12 caractères minimum",
+      passwordPolicy:
+        "Utilisez au moins 12 caractères, dont une majuscule, une minuscule, un chiffre et un symbole (par exemple, ! ou @).",
       submit: "Créer mon compte",
       success:
         "Compte créé. Consultez votre e-mail pour obtenir le code de confirmation.",

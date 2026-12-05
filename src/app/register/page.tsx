@@ -52,6 +52,10 @@ export default function RegisterPage() {
           message: t("auth.register.emailInUse"),
           action: (error) => setSignupError(error.message),
         },
+        ERR_PASSWORD_POLICY: {
+          message: t("auth.register.passwordPolicy"),
+          action: (error) => setSignupError(error.message),
+        },
       },
       onSuccess: () => {
         notify.success(t("auth.register.success"))
@@ -97,13 +101,20 @@ export default function RegisterPage() {
                 placeholder={t("auth.register.emailPlaceholder")}
               />
             </Field>
-            <Field id="password" label={t("auth.register.password")}>
+            <Field
+              id="password"
+              label={t("auth.register.password")}
+              description={t("auth.register.passwordPolicy")}
+            >
               <PasswordInput
                 id="password"
                 name="password"
                 value={signupPassword}
                 onChange={(event) => setSignupPassword(event.target.value)}
                 autoComplete="new-password"
+                required
+                minLength={12}
+                maxLength={256}
                 placeholder={t("auth.register.passwordPlaceholder")}
               />
             </Field>
