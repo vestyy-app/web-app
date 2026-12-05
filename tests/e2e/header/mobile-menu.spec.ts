@@ -52,21 +52,38 @@ test("mobile navigation fills the viewport and restores the page when dismissed"
   await expect(menu).toHaveCount(0)
 })
 
-test("authenticated mobile navigation includes account actions and opens the offers panel", async ({
-  page,
-}) => {
-  await setupAuthenticatedSession(page)
-  await page.goto("/")
-  await page.locator("#header-mobile-toggle").filter({ visible: true }).click()
-  const menu = page.locator("#header-mobile-menu")
-  await expect(menu.locator('a[href="/listings/new"]')).toBeVisible()
-  await menu.getByRole("button", { name: "My account", exact: true }).click()
-  await expect(menu.locator('a[href="/profile"]')).toBeVisible()
-  await expect(menu.locator('a[href="/favorites"]')).toBeVisible()
-  await menu.locator("[data-offers-trigger]").click()
-  await expect(menu).toHaveCount(0)
-  await expect(page.locator("dialog.offers-panel")).toBeVisible()
-})
+for (const { action, trigger, panel } of [
+  { action: "Offers", trigger: "[data-offers-trigger]", panel: "offers-panel" },
+  { action: "Messages", trigger: "[data-chat-trigger]", panel: "chat-panel" },
+  {
+    action: "Notifications",
+    trigger: 'button:has-text("Notifications")',
+    panel: "notifications-panel",
+  },
+]) {
+  test(`authenticated mobile navigation opens ${action} after expanding account`, async ({
+    page,
+  }) => {
+    await setupAuthenticatedSession(page)
+    await page.goto("/")
+    await page
+      .locator("#header-mobile-toggle")
+      .filter({ visible: true })
+      .click()
+    const menu = page.locator("#header-mobile-menu")
+    await expect(menu.locator('a[href="/listings/new"]')).toBeVisible()
+    const account = menu.getByRole("button", {
+      name: "My account",
+      exact: true,
+    })
+    await account.click()
+    await expect(menu.locator('a[href="/profile"]')).toBeVisible()
+    await expect(menu.locator('a[href="/favorites"]')).toBeVisible()
+    await menu.locator(trigger).click()
+    await expect(menu).toHaveCount(0)
+    await expect(page.locator(`dialog.${panel}`)).toBeVisible()
+  })
+}
 
 for (const submit of ["button", "Enter"] as const) {
   test(`mobile search submits before closing the menu (${submit})`, async ({

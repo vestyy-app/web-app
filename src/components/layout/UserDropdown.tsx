@@ -61,16 +61,17 @@ export default function UserDropdown({
         triggerRef.current?.focus()
       }
     }
+    const outsideEvent = inline ? "click" : "mousedown"
     if (isOpen) {
-      document.addEventListener("mousedown", handleClickOutside)
+      document.addEventListener(outsideEvent, handleClickOutside)
       document.addEventListener("keydown", escape)
     }
 
     return () => {
-      document.removeEventListener("mousedown", handleClickOutside)
+      document.removeEventListener(outsideEvent, handleClickOutside)
       document.removeEventListener("keydown", escape)
     }
-  }, [isOpen])
+  }, [isOpen, inline])
 
   const handleLogout = async () => {
     await logout.execute()
