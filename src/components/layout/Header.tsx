@@ -236,7 +236,7 @@ export default function Header({
               aria-label={t("header.categoriesAria")}
             >
               <div
-                className="group h-full"
+                className="group hidden h-full lg:block"
                 onMouseEnter={() => setMegaOpen(true)}
                 onMouseLeave={() => setMegaOpen(false)}
                 onFocus={() => setMegaOpen(true)}
@@ -353,6 +353,19 @@ export default function Header({
             </div>
           </div>
           <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pt-5 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+            <div className="mb-5 flex items-center gap-3 border-b border-primary/8 pb-4">
+              {isAuthenticated ? (
+                <UserDropdown displayName={displayName} inline />
+              ) : (
+                <Link
+                  href="/login"
+                  onClick={() => setMobileOpen(false)}
+                  className="w-full rounded-full border border-primary/15 px-4 py-3 text-center text-sm font-bold"
+                >
+                  {t("header.login")}
+                </Link>
+              )}
+            </div>
             <Link
               href={isAuthenticated ? "/listings/new" : "/register"}
               className="mb-5 block rounded-full bg-accent px-5 py-3.5 text-center text-sm font-bold text-white"
@@ -481,19 +494,6 @@ export default function Header({
                 ))
               )}
             </nav>
-            <div className="mt-4 flex items-center gap-3 border-t border-primary/8 pt-4">
-              {isAuthenticated ? (
-                <UserDropdown displayName={displayName} inline />
-              ) : (
-                <Link
-                  href="/login"
-                  onClick={() => setMobileOpen(false)}
-                  className="w-full rounded-full border border-primary/15 px-4 py-3 text-center text-sm font-bold"
-                >
-                  {t("header.login")}
-                </Link>
-              )}
-            </div>
           </div>
         </dialog>
       )}

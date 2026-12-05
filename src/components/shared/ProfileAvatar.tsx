@@ -53,7 +53,7 @@ export default function ProfileAvatar({
           onError={() => setFailedSrc(src)}
         />
       ) : initials ? (
-        <span className="translate-y-[1.5px]">{initials}</span>
+        <span>{initials}</span>
       ) : (
         <UserIcon
           className={

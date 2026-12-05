@@ -104,7 +104,7 @@ export default function UserDropdown({
         className={
           inline
             ? "flex w-full items-center gap-3 rounded-2xl bg-background/50 p-3 text-start focus-visible:outline-2 focus-visible:outline-accent"
-            : `${headerActionClassName} gap-1.5 lg:w-auto lg:px-1.5`
+            : `${headerActionClassName} gap-1.5 pt-0 lg:w-auto lg:px-1.5`
         }
         aria-label={t("userMenu.account")}
         aria-expanded={isOpen}

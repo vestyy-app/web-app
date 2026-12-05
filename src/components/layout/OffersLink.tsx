@@ -32,7 +32,7 @@ export default function OffersLink({
       className={
         menu
           ? "flex items-center gap-3 rounded-2xl border border-primary/8 bg-background/50 px-4 py-4"
-          : `${headerActionClassName} hidden w-auto gap-2 px-3.5 text-sm font-semibold lg:flex lg:w-auto`
+          : `${headerActionClassName} hidden w-auto gap-2 px-3.5 pt-0 text-sm font-semibold lg:flex lg:w-auto`
       }
     >
       {menu && <OfferIcon className="size-5 shrink-0" />}

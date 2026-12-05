@@ -76,14 +76,20 @@ export default function HeaderActions({
       )}
       <Link
         href={authenticated ? "/listings/new" : "/register"}
-        className="ms-1 flex h-10 shrink-0 items-center gap-2 rounded-full bg-accent px-4 pt-0.5 text-xs font-bold text-white shadow-sm shadow-accent/15 transition hover:-translate-y-0.5 hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent lg:h-11 lg:px-5 lg:text-sm"
+        className="ms-1 flex h-10 shrink-0 items-center gap-2 rounded-full bg-accent px-4 text-xs font-bold text-white shadow-sm shadow-accent/15 transition hover:-translate-y-0.5 hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent lg:h-11 lg:px-5 lg:text-sm"
       >
         {authenticated ? (
-          <UploadIcon className="hidden size-4 sm:block" />
+          <UploadIcon className="hidden size-4 shrink-0 -translate-y-px sm:block" />
         ) : (
-          <UserIcon className="hidden size-4 sm:block" />
+          <UserIcon className="hidden size-4 shrink-0 sm:block" />
         )}
-        {t(authenticated ? "header.sell" : "header.createAccount")}
+        <span
+          className={`inline-flex min-h-4 items-center leading-none ${
+            authenticated ? "translate-y-px" : ""
+          }`}
+        >
+          {t(authenticated ? "header.sell" : "header.createAccount")}
+        </span>
       </Link>
       <button
         id="header-mobile-toggle"
