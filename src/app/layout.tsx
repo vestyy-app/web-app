@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
 import { cookies } from "next/headers"
+import { Analytics } from "@vercel/analytics/next"
 import { NextIntlClientProvider } from "next-intl"
 import { getLocale, getTranslations } from "next-intl/server"
 import NotificationProvider from "@/components/shared/NotificationProvider"
@@ -39,6 +40,7 @@ export default async function RootLayout({
   return (
     <html lang={locale} dir={localeDirection(locale)}>
       <body>
+        <AppAnalytics />
         <NextIntlClientProvider>
           <GlobalLoadingProvider>
             <ChatPanelProvider>

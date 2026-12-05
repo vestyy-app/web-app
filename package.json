@@ -17,6 +17,7 @@
     "@opentelemetry/api": "^1.9.1",
     "@radix-ui/react-slider": "^1.6.1",
     "@tailwindcss/postcss": "^4.3.3",
+    "@vercel/analytics": "^2.0.1",
     "@vercel/otel": "^2.3.0",
     "embla-carousel-react": "^8.6.0",
     "next": "16.4.5",
