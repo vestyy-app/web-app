@@ -1,5 +1,6 @@
 "use client"
 // Moving between the drop zone and its children fires additional events.
+import { useMetadataLabel } from "@/hooks/use-metadata-label"
 import SellFormSkeleton from "@/components/listings/SellFormSkeleton"
 import {
   useEffect,
@@ -88,6 +89,7 @@ function Choice({
 export default function SellForm({ listing }: { listing?: Listing }) {
   const router = useRouter()
   const t = useTranslations()
+  const label = useMetadataLabel()
   const [step, setStep] = useState(listing ? 1 : 0)
   const [backward, setBackward] = useState(false)
   const [error, setError] = useState<FormError | null>(null)
@@ -623,7 +625,7 @@ export default function SellForm({ listing }: { listing?: Listing }) {
                           })
                         }}
                       >
-                        {category.name}
+                        {label(category.name)}
                       </Choice>
                     ))}
                   </div>
@@ -647,7 +649,7 @@ export default function SellForm({ listing }: { listing?: Listing }) {
                       <option value="">{t("sell.chooseSubcategory")}</option>
                       {subcategories.map((category) => (
                         <option key={category.id} value={category.id}>
-                          {category.name}
+                          {label(category.name)}
                         </option>
                       ))}
                     </NativeSelect>
@@ -762,7 +764,7 @@ export default function SellForm({ listing }: { listing?: Listing }) {
                           })
                         }
                       >
-                        {city.name}
+                        {label(city.name)}
                       </Choice>
                     ))}
                   </div>
@@ -847,9 +849,13 @@ export default function SellForm({ listing }: { listing?: Listing }) {
                       [
                         t("sell.mainCategory"),
                         [
-                          selectedParent?.name,
+                          selectedParent
+                            ? label(selectedParent.name)
+                            : undefined,
                           selectedCategory?.id !== selectedParent?.id
-                            ? selectedCategory?.name
+                            ? selectedCategory
+                              ? label(selectedCategory.name)
+                              : undefined
                             : undefined,
                         ]
                           .filter(Boolean)

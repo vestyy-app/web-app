@@ -1,7 +1,8 @@
 import { cookies } from "next/headers"
 import Link from "next/link"
 import { notFound } from "next/navigation"
-import { getFormatter, getTranslations } from "next-intl/server"
+import { metadataLabel } from "@/i18n/metadata-labels"
+import { getFormatter, getTranslations, getLocale } from "next-intl/server"
 import Footer from "@/components/layout/Footer"
 import Header from "@/components/layout/Header"
 import {
@@ -47,6 +48,8 @@ export default async function ListingPage({
     throw new Error("Failed to load listing")
   }
 
+  const locale = await getLocale()
+  const label = (name: string) => metadataLabel(name, locale)
   const listing = result.data
   if (
     listing.status &&
@@ -65,7 +68,7 @@ export default async function ListingPage({
   const breadcrumbs = categoryPath.length
     ? categoryPath.map(({ id, name }, index) => ({
         id,
-        name,
+        name: label(name),
         href: categoryHref(
           ...categoryPath.slice(0, index + 1).map((category) => category.name),
         ),
@@ -74,7 +77,7 @@ export default async function ListingPage({
       ? [
           {
             id: listing.categoryId,
-            name: listing.categoryName,
+            name: label(listing.categoryName),
             href: undefined,
           },
         ]
@@ -215,7 +218,7 @@ export default async function ListingPage({
                 />
                 <ListingDetailValues
                   label={t("sell.cities")}
-                  values={listing.cityNames ?? []}
+                  values={(listing.cityNames ?? []).map(label)}
                 />
                 <ListingDetailValues
                   label={t("listingDetail.colors")}

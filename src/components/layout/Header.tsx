@@ -1,5 +1,6 @@
 "use client"
 
+import { useMetadataLabel } from "@/hooks/use-metadata-label"
 import { useState, useEffect, useRef } from "react"
 import {
   MessageIcon,
@@ -47,6 +48,7 @@ export default function Header({
   searchFilters = {},
 }: HeaderProps) {
   const t = useTranslations()
+  const label = useMetadataLabel()
   const [mobileOpen, setMobileOpen] = useState(false)
   const [megaOpen, setMegaOpen] = useState(false)
   const [selectedCityId, setSelectedCityId] = useState(
@@ -160,7 +162,9 @@ export default function Header({
                 className="flex h-12 items-center gap-2 px-5 text-sm font-bold whitespace-nowrap hover:bg-black/5 rounded-s-full transition"
               >
                 <PinIcon className="h-4 w-4 text-accent" />
-                {selectedCity?.name ?? t("header.allCities")}
+                {selectedCity
+                  ? label(selectedCity.name)
+                  : t("header.allCities")}
                 <ChevronIcon
                   className={`h-4 w-4 transition ${
                     citySelectorOpen ? "rotate-180" : ""
@@ -197,7 +201,7 @@ export default function Header({
                             : "text-black/70"
                         }`}
                       >
-                        {city.name}
+                        {label(city.name)}
                       </button>
                     ))}
                   </div>
@@ -273,22 +277,22 @@ export default function Header({
                           >
                             <Link
                               href={categoryHref(parent.name)}
-                              title={parent.name}
+                              title={label(parent.name)}
                               onClick={() => setMegaOpen(false)}
                               className="mb-4 block truncate text-base font-black tracking-tight normal-case text-primary hover:text-deep-accent"
                             >
-                              {parent.name}
+                              {label(parent.name)}
                             </Link>
                             <ul className="space-y-2.5 text-[13px] font-medium tracking-normal normal-case text-black/60">
                               {parent.subCategories?.map((child) => (
                                 <li key={child.id}>
                                   <Link
                                     href={categoryHref(parent.name, child.name)}
-                                    title={child.name}
+                                    title={label(child.name)}
                                     onClick={() => setMegaOpen(false)}
                                     className="block truncate hover:text-deep-accent hover:underline"
                                   >
-                                    {child.name}
+                                    {label(child.name)}
                                   </Link>
                                 </li>
                               ))}
@@ -305,7 +309,7 @@ export default function Header({
                   href={categoryHref(parent.name)}
                   className="hover:text-deep-accent"
                 >
-                  {parent.name}
+                  {label(parent.name)}
                 </Link>
               ))}
             </nav>
@@ -380,7 +384,9 @@ export default function Header({
                 >
                   <span className="flex items-center gap-2">
                     <PinIcon className="h-4 w-4 text-accent" />
-                    {selectedCity?.name ?? t("header.allCities")}
+                    {selectedCity
+                      ? label(selectedCity.name)
+                      : t("header.allCities")}
                   </span>
                   <ChevronIcon
                     className={`h-4 w-4 transition ${
@@ -409,7 +415,7 @@ export default function Header({
                         }}
                         className="flex w-full items-center px-4 py-2.5 text-sm hover:bg-deep-accent/5"
                       >
-                        {city.name}
+                        {label(city.name)}
                       </button>
                     ))}
                   </div>
@@ -471,14 +477,14 @@ export default function Header({
                     className="border-b border-primary/8"
                   >
                     <summary className="cursor-pointer py-4 text-base font-bold">
-                      {parent.name}
+                      {label(parent.name)}
                     </summary>
                     <div className="flex flex-col gap-1 pb-4 ps-4 text-sm">
                       <Link
                         href={categoryHref(parent.name)}
                         className="rounded-lg px-3 py-2.5 font-bold text-deep-accent"
                       >
-                        {parent.name}
+                        {label(parent.name)}
                       </Link>
                       {parent.subCategories?.map((child) => (
                         <Link
@@ -486,7 +492,7 @@ export default function Header({
                           href={categoryHref(parent.name, child.name)}
                           className="rounded-lg px-3 py-2.5 hover:bg-white"
                         >
-                          {child.name}
+                          {label(child.name)}
                         </Link>
                       ))}
                     </div>

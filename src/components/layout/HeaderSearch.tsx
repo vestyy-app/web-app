@@ -1,5 +1,6 @@
 "use client"
 
+import { useMetadataLabel } from "@/hooks/use-metadata-label"
 import { SearchPreviewSkeleton } from "@/components/layout/HeaderSkeletons"
 import { useEffect, useId, useState } from "react"
 import Form from "next/form"
@@ -24,6 +25,7 @@ export default function HeaderSearch({
   mobile = false,
 }: HeaderSearchProps) {
   const t = useTranslations()
+  const label = useMetadataLabel()
   const format = useFormatter()
   const previewId = useId()
   const [query, setQuery] = useState(initialQuery)
@@ -163,7 +165,7 @@ export default function HeaderSearch({
                         {t(`conditions.${listing.condition}.short`)}
                       </span>
                       {listing.categoryName && (
-                        <span>{listing.categoryName}</span>
+                        <span>{label(listing.categoryName)}</span>
                       )}
                       {!!listing.sizeNames?.length && (
                         <span>
@@ -183,6 +185,7 @@ export default function HeaderSearch({
                           <span className="truncate">
                             {listing.cityNames
                               .slice(0, 2)
+                              .map(label)
                               .join(t("productCard.citySeparator"))}
                           </span>
                           {listing.cityNames.length > 2 && (

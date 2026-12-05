@@ -1,5 +1,6 @@
 "use client"
 
+import { useMetadataLabel } from "@/hooks/use-metadata-label"
 import Link from "next/link"
 import LanguageSwitcher from "@/components/layout/LanguageSwitcher"
 import { useTranslations } from "next-intl"
@@ -9,6 +10,7 @@ import { categoryHref } from "@/lib/category-utils"
 
 export default function Footer() {
   const t = useTranslations()
+  const label = useMetadataLabel()
   const { data: categories } = useApiQuery(profileApi.getCategories, {
     loading: false,
   })
@@ -19,7 +21,7 @@ export default function Footer() {
       links: (categories ?? [])
         .filter((category) => !category.parentId)
         .map((category) => ({
-          name: category.name,
+          name: label(category.name),
           href: categoryHref(category.name),
         })),
     },

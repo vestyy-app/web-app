@@ -1,5 +1,6 @@
 "use client"
 
+import { useMetadataLabel } from "@/hooks/use-metadata-label"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useTranslations } from "next-intl"
@@ -39,6 +40,7 @@ export default function CategoryListings() {
 
 function CategoryListingSection({ category }: { category: Category }) {
   const t = useTranslations()
+  const label = useMetadataLabel()
   const router = useRouter()
   const { data, loading, error } = useApiQuery(
     () =>
@@ -62,7 +64,7 @@ function CategoryListingSection({ category }: { category: Category }) {
             id={headingId}
             className="text-4xl font-black tracking-[-0.045em] sm:text-5xl"
           >
-            {category.name}
+            {label(category.name)}
           </h2>
         </div>
         <Link

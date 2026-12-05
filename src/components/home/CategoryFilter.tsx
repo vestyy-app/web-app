@@ -1,5 +1,6 @@
 "use client"
 
+import { useMetadataLabel } from "@/hooks/use-metadata-label"
 import Checkbox from "@/components/shared/forms/Checkbox"
 import { useState } from "react"
 import { ChevronIcon } from "@/components/shared/Icons"
@@ -18,6 +19,7 @@ export default function CategoryFilter({
   onToggle,
   onSelectAll,
 }: CategoryFilterProps) {
+  const label = useMetadataLabel()
   const [expandedParents, setExpandedParents] =
     useState<Record<string, boolean>>({})
 
@@ -61,7 +63,7 @@ export default function CategoryFilter({
                   onChange={() => handleParentToggle(parent)}
                 />
                 <span className="text-sm font-bold text-black/80 group-hover:text-[#173fdb]">
-                  {parent.name}
+                  {label(parent.name)}
                 </span>
               </label>
               {hasChildren && (
@@ -90,7 +92,7 @@ export default function CategoryFilter({
                       onChange={() => onToggle(child.id)}
                     />
                     <span className="text-sm font-medium text-black/60 group-hover:text-[#173fdb]">
-                      {child.name}
+                      {label(child.name)}
                     </span>
                   </label>
                 ))}

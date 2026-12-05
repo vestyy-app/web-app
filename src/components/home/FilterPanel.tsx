@@ -1,5 +1,6 @@
 "use client"
 
+import { useMetadataLabel } from "@/hooks/use-metadata-label"
 import { MaleIcon, FemaleIcon } from "@/components/shared/Icons"
 import Checkbox from "@/components/shared/forms/Checkbox"
 import CategorySelect from "./CategorySelect"
@@ -48,6 +49,7 @@ export default function FilterPanel({
   categoryId,
 }: FilterPanelProps) {
   const t = useTranslations()
+  const label = useMetadataLabel()
   const [genders, setGenders] = useState<string[]>(
     filters.gender === "MALE" || filters.gender === "FEMALE"
       ? [filters.gender]
@@ -168,7 +170,7 @@ export default function FilterPanel({
             label={t("sell.cities")}
             options={(data?.cities ?? []).map((city) => ({
               value: city.id,
-              label: city.name,
+              label: label(city.name),
             }))}
             value={cityIds}
             onChange={setCityIds}

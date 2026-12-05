@@ -1,5 +1,6 @@
 "use client"
 
+import { useMetadataLabel } from "@/hooks/use-metadata-label"
 import { useTranslations } from "next-intl"
 import SelectInput, {
   type SelectOption,
@@ -9,13 +10,17 @@ import { categorySlug } from "@/lib/category-utils"
 
 function categoryOptions(
   categories: Category[],
+  label: (name: string) => string,
   names: string[] = [],
 ): SelectOption[] {
   return categories.flatMap((category) => {
     const path = [...names, category.name]
     return [
-      { value: path.map(categorySlug).join("/"), label: path.join(" / ") },
-      ...categoryOptions(category.subCategories ?? [], path),
+      {
+        value: path.map(categorySlug).join("/"),
+        label: path.map(label).join(" / "),
+      },
+      ...categoryOptions(category.subCategories ?? [], label, path),
     ]
   })
 }
@@ -32,9 +37,10 @@ export default function CategorySelect({
   disabled?: boolean
 }) {
   const t = useTranslations()
+  const label = useMetadataLabel()
   const groups = categories.map((category) => ({
-    label: category.name,
-    options: categoryOptions([category]),
+    label: label(category.name),
+    options: categoryOptions([category], label),
   }))
   return (
     <div data-category-select>

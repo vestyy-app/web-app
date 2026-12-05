@@ -49,6 +49,7 @@ tests/e2e/auth/*
 !tests/e2e/header/
 tests/e2e/header/*
 !tests/e2e/header/language-switcher.spec.ts
+!tests/e2e/header/arabic-metadata.spec.ts
 !tests/e2e/header/mobile-menu.spec.ts
 !tests/e2e/header/notification-read.spec.ts
 !tests/e2e/header/notifications-panel.spec.ts

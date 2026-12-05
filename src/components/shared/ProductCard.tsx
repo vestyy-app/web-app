@@ -7,6 +7,7 @@ import ProfileAvatar from "@/components/shared/ProfileAvatar"
 import type { Condition, ListingSummary } from "@/lib/api/schemas"
 import { getListingImageUrls } from "@/lib/listing-images"
 import { getProfileImageUrl } from "@/lib/profile-images"
+import { useMetadataLabel } from "@/hooks/use-metadata-label"
 import { useTranslations } from "next-intl"
 import Link from "next/link"
 import { useEffect, useRef, useState } from "react"
@@ -40,6 +41,7 @@ export default function ProductCard({
   saveDisabled,
 }: ProductCardProps) {
   const t = useTranslations()
+  const label = useMetadataLabel()
   const [failedImages, setFailedImages] = useState<string[]>([])
   const imageRef = useRef<HTMLImageElement>(null)
   const displaySize =
@@ -50,9 +52,10 @@ export default function ProductCard({
     typeof product.price === "number"
       ? `${product.price} ${t("common.currency")}`
       : product.price
-  const cityNames =
+  const cityNames = (
     product.cityNames ??
     ("city" in product && product.city ? [product.city] : [])
+  ).map(label)
   const displayCities = cityNames
     .slice(0, visibleCityLimit)
     .join(t("productCard.citySeparator"))

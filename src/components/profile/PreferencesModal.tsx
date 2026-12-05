@@ -1,4 +1,5 @@
 "use client" /* Gender Preference */
+import { useMetadataLabel } from "@/hooks/use-metadata-label"
 import { useState } from "react"
 import { profileApi } from "@/lib/api"
 import { useApiAction } from "@/hooks/use-api-action"
@@ -20,6 +21,7 @@ export default function PreferencesModal({
 }: PreferencesModalProps) {
   const { notify } = useNotifications()
   const t = useTranslations()
+  const label = useMetadataLabel()
   const [selectedCategoryIds, setSelectedCategoryIds] = useState<string[]>([])
   const [selectedGender, setSelectedGender] = useState<string | null>(null)
 
@@ -137,7 +139,7 @@ export default function PreferencesModal({
                 <div key={parent.id} className="space-y-4">
                   <div className="flex items-center justify-between px-1">
                     <h3 className="text-xs font-black uppercase tracking-widest text-black/30">
-                      {parent.name}
+                      {label(parent.name)}
                     </h3>
                     {(!parent.subCategories ||
                       parent.subCategories.length === 0) && (
@@ -180,7 +182,7 @@ export default function PreferencesModal({
                                 <CloseIcon className="h-3.5 w-3.5" />
                               </div>
                             )}
-                            {child.name}
+                            {label(child.name)}
                           </button>
                         )
                       })}

@@ -1,5 +1,6 @@
 "use client"
 // Only show root categories in the grid
+import { useMetadataLabel } from "@/hooks/use-metadata-label"
 import Link from "next/link"
 import { categoryHref } from "@/lib/category-utils"
 import React, { useCallback } from "react"
@@ -15,6 +16,7 @@ const tileClass =
 
 export default function CategoryGrid() {
   const t = useTranslations()
+  const label = useMetadataLabel()
   const { data, loading } = useApiQuery(profileApi.getCategories, {
     critical: true,
     loading: false,
@@ -98,7 +100,7 @@ export default function CategoryGrid() {
                     )}
                   </div>
                   <div className="flex items-center justify-between border-b border-black/20 py-4">
-                    <span className="font-bold">{category.name}</span>
+                    <span className="font-bold">{label(category.name)}</span>
                     <ArrowIcon className="h-4 w-4 transition group-hover:translate-x-1" />
                   </div>
                 </Link>

@@ -4,7 +4,8 @@ import { paginationPages } from "@/lib/pagination"
 import { Suspense } from "react"
 import { cookies } from "next/headers"
 import Link from "next/link"
-import { getTranslations } from "next-intl/server"
+import { metadataLabel } from "@/i18n/metadata-labels"
+import { getTranslations, getLocale } from "next-intl/server"
 import FilterPanel from "@/components/home/FilterPanel"
 import Header from "@/components/layout/Header"
 import Footer from "@/components/layout/Footer"
@@ -46,6 +47,8 @@ export default async function ListingBrowsePage({
     getTranslations(),
     cookies(),
   ])
+  const locale = await getLocale()
+  const label = (name: string) => metadataLabel(name, locale)
   const category = categoryPath.at(-1)
   const categoryNames = categoryPath.map(({ name }) => name)
   const path = category ? categoryHref(...categoryNames) : "/search"
@@ -109,14 +112,14 @@ export default async function ListingBrowsePage({
                   href={categoryHref(...categoryNames.slice(0, index + 1))}
                   className="hover:underline"
                 >
-                  {parent.name}
+                  {label(parent.name)}
                 </Link>
               </span>
             ))}
           </nav>
         )}
         <h1 className="mb-4 break-words text-4xl font-black tracking-tight">
-          {category?.name ??
+          {(category ? label(category.name) : undefined) ??
             (query ? t("search.queryTitle", { query }) : t("search.title"))}
         </h1>
         {category?.description && (
@@ -133,7 +136,7 @@ export default async function ListingBrowsePage({
                 href={categoryHref(...categoryNames, child.name)}
                 className="rounded-full border border-black/15 px-4 py-2 text-sm font-bold hover:border-deep-accent hover:text-deep-accent"
               >
-                {child.name}
+                {label(child.name)}
               </Link>
             ))}
           </nav>
