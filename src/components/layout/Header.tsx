@@ -88,6 +88,7 @@ export default function Header({
     if (!mobileOpen) return
     const dialog = mobileMenuRef.current
     if (!dialog) return
+    const previousFocus = document.activeElement
     const previousOverflow = document.body.style.overflow
     document.body.style.overflow = "hidden"
     dialog.showModal()
@@ -101,7 +102,9 @@ export default function Header({
       dialog.close()
       document.body.style.overflow = previousOverflow
       desktop.removeEventListener("change", closeOnDesktop)
-      document.getElementById("header-mobile-toggle")?.focus()
+      if (previousFocus instanceof HTMLElement && previousFocus.isConnected) {
+        previousFocus.focus()
+      }
     }
   }, [mobileOpen])
 
@@ -324,7 +327,7 @@ export default function Header({
             if ((event.target as HTMLElement).closest("a[href]"))
               setMobileOpen(false)
           }}
-          onSubmitCapture={() => setMobileOpen(false)}
+          onSubmit={() => setMobileOpen(false)}
           className="mobile-menu fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none overflow-hidden border-0 bg-background p-0 text-primary backdrop:bg-black/30 open:flex open:flex-col lg:hidden"
         >
           <div className="flex shrink-0 items-center justify-between gap-3 border-b border-primary/8 px-5 pt-[max(1rem,env(safe-area-inset-top))] pb-4">

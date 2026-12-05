@@ -44,7 +44,6 @@ for (const width of [1280, 390]) {
       { name: "vestio_token", value: token, domain: "localhost", path: "/" },
     ])
     await page.goto("/")
-    if (width < 768) await page.locator("#header-mobile-toggle").click()
     const bell = page
       .locator("[data-notifications-trigger]")
       .filter({ visible: true })
@@ -98,7 +97,6 @@ for (const width of [1280, 390]) {
       .click()
     await expect(drawer).toBeHidden()
     await page.reload()
-    if (width < 768) await page.locator("#header-mobile-toggle").click()
     await expect(bell).toHaveAttribute("aria-label", "Notifications, 0 unread")
     expect(await unread()).toBe(0)
   })

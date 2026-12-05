@@ -13,7 +13,7 @@ test("mobile navigation fills the viewport and restores the page when dismissed"
   page,
 }) => {
   await page.goto("/")
-  const toggle = page.locator("#header-mobile-toggle")
+  const toggle = page.locator("#header-mobile-toggle").filter({ visible: true })
   await toggle.click()
   const menu = page.locator("#header-mobile-menu")
   await expect(menu).toBeVisible()
@@ -57,7 +57,7 @@ test("authenticated mobile navigation includes account actions and opens the off
 }) => {
   await setupAuthenticatedSession(page)
   await page.goto("/")
-  await page.locator("#header-mobile-toggle").click()
+  await page.locator("#header-mobile-toggle").filter({ visible: true }).click()
   const menu = page.locator("#header-mobile-menu")
   await expect(menu.locator('a[href="/listings/new"]')).toBeVisible()
   await menu.getByRole("button", { name: "My account", exact: true }).click()
@@ -67,3 +67,41 @@ test("authenticated mobile navigation includes account actions and opens the off
   await expect(menu).toHaveCount(0)
   await expect(page.locator("dialog.offers-panel")).toBeVisible()
 })
+
+for (const submit of ["button", "Enter"] as const) {
+  test(`mobile search submits before closing the menu (${submit})`, async ({
+    page,
+  }) => {
+    await page.goto("/search?cityIds=1&conditions=GOOD,VERY_GOOD")
+    await page
+      .locator("#header-mobile-toggle")
+      .filter({ visible: true })
+      .click()
+    const menu = page.locator("#header-mobile-menu")
+    await menu.getByRole("button", { name: "Casablanca", exact: true }).click()
+    await menu.getByRole("button", { name: "Rabat", exact: true }).click()
+    const search = menu.getByRole("searchbox")
+    await search.fill("hoodie")
+    await expect(
+      menu.getByText("Hoodie gris essentiel", { exact: true }),
+    ).toBeVisible()
+    if (submit === "Enter") await search.press("Enter")
+    else
+      await menu
+        .getByRole("button", { name: "View all results", exact: true })
+        .click()
+    await expect
+      .poll(() => new URL(page.url()).searchParams.get("query"))
+      .toBe("hoodie")
+    const params = new URL(page.url()).searchParams
+    expect(params.get("cityIds")).toBe("2")
+    expect(params.get("conditions")).toBe("GOOD,VERY_GOOD")
+    await expect(menu).toHaveCount(0)
+    await expect(
+      page.getByRole("heading", { name: "Hoodie gris essentiel" }),
+    ).toBeVisible()
+    await expect
+      .poll(() => page.evaluate(() => document.body.style.overflow))
+      .not.toBe("hidden")
+  })
+}
