@@ -2,7 +2,7 @@
 #
 # Next.js 16 removed the `next lint` command, so the lint job runs the
 # repository formatter (oxfmt) in check mode instead. Lint and typecheck are
-# non-blocking. The release tag requires Web E2E to pass.
+# non-blocking. Release tags and production deployment require Web E2E to pass.
 
 name: CI
 
@@ -42,6 +42,36 @@ jobs:
       e2e-command: npm run test:e2e
       run-e2e: true
       e2e-continue-on-error: false
+
+  deploy:
+    name: Deploy production to Vercel
+    needs: ci
+    if: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: team_iiTRRcuhixfR2qnkSrJvQCH9
+      VERCEL_PROJECT_ID: prj_NMMCjeB1L8n4Zp0KQuCC2unbiVkY
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - name: Validate Vercel configuration
+        shell: bash
+        run: |
+          if [[ -z "$VERCEL_TOKEN" ]]; then
+            echo "::error::Missing GitHub Actions secret: VERCEL_TOKEN"
+            exit 1
+          fi
+      # Upload the tested commit; Vercel builds it using its production settings
+      # and environment variables. The CLI waits for the deployment to finish.
+      - name: Deploy tested commit
+        run: npx --yes vercel@latest deploy --prod --yes
 
   release-gate:
     name: Check release gate

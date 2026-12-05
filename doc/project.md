@@ -34,6 +34,39 @@ npm run build && npm run start
 npx oxfmt --check .
 ```
 
+## Production deployment
+
+Vercel's automatic Git deployments are disabled by `vercel.json` for all
+branches. The `Deploy production to Vercel` job in `.github/workflows/ci.yml`
+runs after the Web CI build and E2E suite succeed, on pushes to `main` or a
+manual **Run workflow** on `main`. Pull requests and other branches run CI
+without deploying. Lint and typecheck remain non-blocking, as in the existing
+pipeline. Release tagging runs independently of deployment.
+
+Before enabling this configuration on `main`, add the repository secret
+`VERCEL_TOKEN` in GitHub **Settings → Secrets and variables → Actions**, using
+a Vercel access token authorized to deploy the project. This is the only
+GitHub configuration required for deployment credentials.
+
+`VERCEL_ORG_ID` and `VERCEL_PROJECT_ID` are defined directly in the deployment
+job's `env` in `.github/workflows/ci.yml`. These non-secret IDs select the
+existing `laarossis-projects/vestio-web` project on a fresh CI runner; no GitHub
+repository variables are needed.
+
+Find the IDs in Vercel's project/account settings or `.vercel/project.json`
+after linking the project locally. Keep the production API URL and other app
+environment variables configured in Vercel. CI uploads the exact checked-out
+commit and Vercel performs the production build with those settings; it does
+not upload the CI test build. The deployment job fails if required configuration
+is missing or the Vercel build fails. It waits for deployment completion.
+
+The automatic-deployment setting takes effect for commits containing this
+configuration; it does not cancel deployments already running or block manual
+deployments from Vercel's dashboard or CLI. See the
+[Vercel Git configuration](https://vercel.com/docs/project-configuration/git-configuration)
+and [CLI authentication](https://vercel.com/docs/cli/global-options#token)
+documentation.
+
 ## Project Structure
 
 ```

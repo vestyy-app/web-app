@@ -117,3 +117,12 @@ html[dir='rtl'] .chat-panel, html[dir='rtl'] .offers-panel, html[dir='rtl'] .not
 @media (prefers-reduced-motion: reduce) {
   .chat-panel[open], .offers-panel[open], .notifications-panel[open] { animation-duration: 0.01ms; }
 }
+
+/* Full-screen mobile navigation slides in from the reading direction's end. */
+.mobile-menu[open] {
+  animation: chat-panel-in 240ms ease-out backwards;
+}
+html[dir='rtl'] .mobile-menu { --chat-panel-offset: -100%; }
+@media (prefers-reduced-motion: reduce) {
+  .mobile-menu[open] { animation: none; }
+}

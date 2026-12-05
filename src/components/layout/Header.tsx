@@ -1,7 +1,14 @@
 "use client"
 
 import { useState, useEffect, useRef } from "react"
-import { MessageIcon, ChevronIcon, PinIcon } from "@/components/shared/Icons"
+import {
+  MessageIcon,
+  ChevronIcon,
+  PinIcon,
+  CloseIcon,
+  BellIcon,
+} from "@/components/shared/Icons"
+import { useNotificationsPanel } from "@/components/notifications/NotificationsPanelProvider"
 import MessagesLink from "@/components/layout/MessagesLink"
 import OffersLink from "@/components/layout/OffersLink"
 import HeaderActions from "@/components/layout/HeaderActions"
@@ -49,7 +56,8 @@ export default function Header({
   const citySelectorRef = useRef<HTMLDivElement>(null)
   const [isAuthenticated, setIsAuthenticated] = useState(false)
   const [displayName, setDisplayName] = useState<AccountDisplayName>()
-  const headerRef = useRef<HTMLElement>(null)
+  const mobileMenuRef = useRef<HTMLDialogElement>(null)
+  const { openNotifications } = useNotificationsPanel()
 
   const citiesQuery = useApiQuery(profileApi.getCities, {
     critical: true,
@@ -78,21 +86,22 @@ export default function Header({
 
   useEffect(() => {
     if (!mobileOpen) return
-    const outside = (event: PointerEvent) => {
-      if (!headerRef.current?.contains(event.target as Node))
-        setMobileOpen(false)
+    const dialog = mobileMenuRef.current
+    if (!dialog) return
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = "hidden"
+    dialog.showModal()
+    const desktop = window.matchMedia("(min-width: 1024px)")
+    const closeOnDesktop = () => {
+      if (desktop.matches) setMobileOpen(false)
     }
-    const escape = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && !event.defaultPrevented) {
-        setMobileOpen(false)
-        document.getElementById("header-mobile-toggle")?.focus()
-      }
-    }
-    document.addEventListener("pointerdown", outside)
-    document.addEventListener("keydown", escape)
+    desktop.addEventListener("change", closeOnDesktop)
+    closeOnDesktop()
     return () => {
-      document.removeEventListener("pointerdown", outside)
-      document.removeEventListener("keydown", escape)
+      dialog.close()
+      document.body.style.overflow = previousOverflow
+      desktop.removeEventListener("change", closeOnDesktop)
+      document.getElementById("header-mobile-toggle")?.focus()
     }
   }, [mobileOpen])
 
@@ -120,10 +129,7 @@ export default function Header({
     : searchFilters
 
   return (
-    <header
-      ref={headerRef}
-      className="relative z-50 border-b border-primary/8 bg-background"
-    >
+    <header className="relative z-50 border-b border-primary/8 bg-background">
       <div className="bg-deep-accent py-2 text-center text-[11px] font-bold tracking-[0.16em] text-white uppercase sm:text-xs content-padding">
         {t("header.banner")}
       </div>
@@ -210,6 +216,8 @@ export default function Header({
           displayName={displayName}
           mobileOpen={mobileOpen}
           onMenuToggle={() => {
+            setCitySelectorOpen(false)
+            setMegaOpen(false)
             setMobileOpen(!mobileOpen)
           }}
         />
@@ -304,93 +312,187 @@ export default function Header({
       </div>
 
       {mobileOpen && (
-        <div
+        <dialog
+          ref={mobileMenuRef}
           id="header-mobile-menu"
-          className="absolute top-full end-0 start-0 max-h-[calc(100dvh-11rem)] overflow-y-auto border-t border-primary/8 bg-white p-5 shadow-xl lg:hidden"
+          aria-label={t("header.mainActionsAria")}
+          onCancel={(event) => {
+            event.preventDefault()
+            setMobileOpen(false)
+          }}
+          onClick={(event) => {
+            if ((event.target as HTMLElement).closest("a[href]"))
+              setMobileOpen(false)
+          }}
+          onSubmitCapture={() => setMobileOpen(false)}
+          className="mobile-menu fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none overflow-hidden border-0 bg-background p-0 text-primary backdrop:bg-black/30 open:flex open:flex-col lg:hidden"
         >
-          <div className="mb-5 flex flex-col gap-3">
-            <div className="relative" ref={citySelectorRef}>
+          <div className="flex shrink-0 items-center justify-between gap-3 border-b border-primary/8 px-5 pt-[max(1rem,env(safe-area-inset-top))] pb-4">
+            <Link href="/" aria-label={t("header.homeAria")}>
+              <Image
+                src="/logo.png"
+                alt="Vestyy"
+                width={809}
+                height={308}
+                className="h-auto w-28"
+              />
+            </Link>
+            <div className="flex items-center gap-3">
+              <LanguageSwitcher />
               <button
-                onClick={() => setCitySelectorOpen(!citySelectorOpen)}
-                className="flex h-12 w-full items-center justify-between rounded-xl border border-black/15 bg-white px-4 text-sm font-bold"
+                type="button"
+                aria-label={t("header.closeMenu")}
+                onClick={() => setMobileOpen(false)}
+                className="grid size-11 place-items-center rounded-full border border-primary/10 bg-white hover:bg-primary/5"
               >
-                <span className="flex items-center gap-2">
-                  <PinIcon className="h-4 w-4 text-accent" />
-                  {selectedCity?.name ?? t("header.allCities")}
-                </span>
-                <ChevronIcon
-                  className={`h-4 w-4 transition ${
-                    citySelectorOpen ? "rotate-180" : ""
-                  }`}
-                />
+                <CloseIcon className="size-5" />
               </button>
+            </div>
+          </div>
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pt-5 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+            <Link
+              href={isAuthenticated ? "/listings/new" : "/register"}
+              className="mb-5 block rounded-full bg-accent px-5 py-3.5 text-center text-sm font-bold text-white"
+            >
+              {t(isAuthenticated ? "header.sell" : "header.createAccount")}
+            </Link>
+            <div className="mb-5 flex flex-col gap-3">
+              <div className="relative" ref={citySelectorRef}>
+                <button
+                  onClick={() => setCitySelectorOpen(!citySelectorOpen)}
+                  className="flex h-12 w-full items-center justify-between rounded-xl border border-black/15 bg-white px-4 text-sm font-bold"
+                >
+                  <span className="flex items-center gap-2">
+                    <PinIcon className="h-4 w-4 text-accent" />
+                    {selectedCity?.name ?? t("header.allCities")}
+                  </span>
+                  <ChevronIcon
+                    className={`h-4 w-4 transition ${
+                      citySelectorOpen ? "rotate-180" : ""
+                    }`}
+                  />
+                </button>
 
-              {citySelectorOpen && (
-                <div className="mt-2 max-h-60 overflow-y-auto rounded-xl border border-black/10 bg-white py-2 shadow-lg">
-                  <button
-                    onClick={() => {
-                      setSelectedCityId("")
-                      setCitySelectorOpen(false)
-                    }}
-                    className="flex w-full items-center px-4 py-2.5 text-sm hover:bg-deep-accent/5"
-                  >
-                    {t("header.allCities")}
-                  </button>
-                  {cities.map((city) => (
+                {citySelectorOpen && (
+                  <div className="mt-2 max-h-60 overflow-y-auto rounded-xl border border-black/10 bg-white py-2 shadow-lg">
                     <button
-                      key={city.id}
                       onClick={() => {
-                        setSelectedCityId(city.id)
+                        setSelectedCityId("")
                         setCitySelectorOpen(false)
                       }}
                       className="flex w-full items-center px-4 py-2.5 text-sm hover:bg-deep-accent/5"
                     >
-                      {city.name}
+                      {t("header.allCities")}
                     </button>
-                  ))}
-                </div>
+                    {cities.map((city) => (
+                      <button
+                        key={city.id}
+                        onClick={() => {
+                          setSelectedCityId(city.id)
+                          setCitySelectorOpen(false)
+                        }}
+                        className="flex w-full items-center px-4 py-2.5 text-sm hover:bg-deep-accent/5"
+                      >
+                        {city.name}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <HeaderSearch
+                initialQuery={searchQuery}
+                filters={activeSearchFilters}
+                categoryId={searchCategoryId}
+                action={searchAction}
+                mobile
+              />
+            </div>
+            <div className="grid grid-cols-2 gap-2 text-sm font-semibold">
+              {isAuthenticated ? (
+                <>
+                  <OffersLink menu onNavigate={() => setMobileOpen(false)} />
+                  <MessagesLink menu onNavigate={() => setMobileOpen(false)} />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileOpen(false)
+                      openNotifications()
+                    }}
+                    className="col-span-2 flex items-center gap-3 rounded-2xl border border-primary/8 bg-white px-4 py-4 text-start"
+                  >
+                    <BellIcon className="size-5" />
+                    {t("notifications.title")}
+                  </button>
+                </>
+              ) : (
+                <Link
+                  href="/search"
+                  onClick={() => setMobileOpen(false)}
+                  className="col-span-2 flex items-center gap-3 rounded-2xl border border-primary/8 bg-background/50 px-4 py-4"
+                >
+                  <MessageIcon className="size-5 text-primary/60" />
+                  {t("header.buy")}
+                </Link>
               )}
             </div>
-
-            <HeaderSearch
-              initialQuery={searchQuery}
-              filters={activeSearchFilters}
-              categoryId={searchCategoryId}
-              action={searchAction}
-              mobile
-            />
-          </div>
-          <div className="grid grid-cols-2 gap-2 text-sm font-semibold">
-            {isAuthenticated ? (
-              <>
-                <OffersLink menu onNavigate={() => setMobileOpen(false)} />
-                <MessagesLink menu onNavigate={() => setMobileOpen(false)} />
-              </>
-            ) : (
+            <nav
+              aria-label={t("header.categoriesAria")}
+              className="mt-6 border-t border-primary/8 pt-5"
+            >
               <Link
                 href="/search"
-                onClick={() => setMobileOpen(false)}
-                className="col-span-2 flex items-center gap-3 rounded-2xl border border-primary/8 bg-background/50 px-4 py-4"
+                className="mb-3 block text-sm font-black text-deep-accent"
               >
-                <MessageIcon className="size-5 text-primary/60" />
-                {t("header.buy")}
+                {t("header.allCategories")}
               </Link>
-            )}
+              {loading ? (
+                <HeaderNavSkeleton />
+              ) : (
+                categories.map((parent) => (
+                  <details
+                    key={parent.id}
+                    className="border-b border-primary/8"
+                  >
+                    <summary className="cursor-pointer py-4 text-base font-bold">
+                      {parent.name}
+                    </summary>
+                    <div className="flex flex-col gap-1 pb-4 ps-4 text-sm">
+                      <Link
+                        href={categoryHref(parent.name)}
+                        className="rounded-lg px-3 py-2.5 font-bold text-deep-accent"
+                      >
+                        {parent.name}
+                      </Link>
+                      {parent.subCategories?.map((child) => (
+                        <Link
+                          key={child.id}
+                          href={categoryHref(parent.name, child.name)}
+                          className="rounded-lg px-3 py-2.5 hover:bg-white"
+                        >
+                          {child.name}
+                        </Link>
+                      ))}
+                    </div>
+                  </details>
+                ))
+              )}
+            </nav>
+            <div className="mt-4 flex items-center gap-3 border-t border-primary/8 pt-4">
+              {isAuthenticated ? (
+                <UserDropdown displayName={displayName} inline />
+              ) : (
+                <Link
+                  href="/login"
+                  onClick={() => setMobileOpen(false)}
+                  className="w-full rounded-full border border-primary/15 px-4 py-3 text-center text-sm font-bold"
+                >
+                  {t("header.login")}
+                </Link>
+              )}
+            </div>
           </div>
-          <div className="mt-4 flex items-center gap-3 border-t border-primary/8 pt-4">
-            {isAuthenticated ? (
-              <UserDropdown displayName={displayName} inline />
-            ) : (
-              <Link
-                href="/login"
-                onClick={() => setMobileOpen(false)}
-                className="w-full rounded-full border border-primary/15 px-4 py-3 text-center text-sm font-bold"
-              >
-                {t("header.login")}
-              </Link>
-            )}
-          </div>
-        </div>
+        </dialog>
       )}
     </header>
   )
