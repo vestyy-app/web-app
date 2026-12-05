@@ -18,13 +18,15 @@ Requires Node.js 22 (see `.mise.toml`).
 npm install
 ```
 
-Create `.env.local`:
+Copy `.env.example` to `.env.local` for local development:
 ```env
 API_URL=http://localhost:8080
 NEXT_PUBLIC_API_URL=http://localhost:8080
+NEXT_PUBLIC_APPSYNC_EVENTS_HTTP_ENDPOINT=https://dev.appsync.vestyy.com/event
+NEXT_PUBLIC_APPSYNC_EVENTS_WEBSOCKET_ENDPOINT=wss://dev.appsync.vestyy.com/event/realtime
 ```
 
-Optional AppSync endpoints for realtime (`NEXT_PUBLIC_APPSYNC_EVENTS_HTTP_ENDPOINT`, `NEXT_PUBLIC_APPSYNC_EVENTS_WEBSOCKET_ENDPOINT`).
+The dev AppSync domain must be deployed through `aws-infra` before realtime connections work. Restart the dev server after changing endpoint values. Production uses Vercel production environment variables; keep the dev values in local development configuration.
 
 Listing and profile images use CloudFront: `https://dev.static.vestyy.com` in development and `https://static.vestyy.com` in production. The environment defaults to `NODE_ENV`. Set `NEXT_PUBLIC_APP_ENV=dev` or `NEXT_PUBLIC_APP_ENV=prod` at build time to explicitly select the asset environment (for example, use `dev` for a staging deployment built with `next build`). The values `development` and `production` also work. Set `NEXT_PUBLIC_LISTING_ASSETS_BASE_URL` at build time to override the asset URL entirely.
 
