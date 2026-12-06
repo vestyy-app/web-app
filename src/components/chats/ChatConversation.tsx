@@ -1,5 +1,6 @@
 "use client"
 
+import { listingHref } from "@/lib/listing-urls"
 import Link from "next/link"
 import PanelButton from "@/components/shared/PanelButton"
 import { useTranslations } from "next-intl"
@@ -52,7 +53,7 @@ export default function ChatConversation({
               </p>
             </div>
             <Link
-              href={`/listings/${chat.listingId}`}
+              href={listingHref(chat.listingId, chat.listingTitle)}
               className="hidden shrink-0 items-center gap-2 rounded-full border border-primary/10 px-4 py-2 text-xs font-bold transition hover:bg-background sm:flex"
             >
               {t("viewListing")}

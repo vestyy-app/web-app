@@ -3,7 +3,6 @@
 import Header from "@/components/layout/Header"
 import Footer from "@/components/layout/Footer"
 import Hero from "@/components/home/Hero"
-import HowItWorks from "@/components/home/HowItWorks"
 import CategoryListings from "@/components/home/CategoryListings"
 import Manifesto from "@/components/home/Manifesto"
 
@@ -13,7 +12,6 @@ export default function WelcomePage() {
       <Header />
       <main>
         <Hero />
-        <HowItWorks />
         <CategoryListings />
         <Manifesto />
       </main>

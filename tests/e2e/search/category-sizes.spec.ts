@@ -1,0 +1,107 @@
+import { expect, test } from "@playwright/test"
+import { categorySizeGroups } from "../../../src/lib/category-sizes"
+
+test("size groups include descendants, embedded groups and direct category sizes without unrelated sizes", () => {
+  const clothes = {
+    id: "clothes",
+    name: "Clothes",
+    sizes: [{ id: "m", name: "M" }],
+  }
+  const shoes = {
+    id: "shoes",
+    name: "Shoes",
+    sizes: [{ id: "40", name: "40" }],
+  }
+  const direct = {
+    id: "direct",
+    name: "Specific",
+    sizes: [
+      { id: "one", name: "One size", categoryId: "accessories" },
+      { id: "other", name: "Other", categoryId: "unrelated" },
+    ],
+  }
+  const parent = {
+    id: "root",
+    name: "Root",
+    subCategories: [
+      { id: "tops", name: "Tops", sizeGroupId: "clothes" },
+      { id: "shirts", name: "Shirts", sizeGroupId: "clothes" },
+      { id: "footwear", name: "Footwear", sizeGroup: shoes },
+      { id: "accessories", name: "Accessories" },
+    ],
+  }
+  expect(
+    categorySizeGroups(parent, [clothes, direct]).flatMap((group) =>
+      group.sizes.map((size) => size.id),
+    ),
+  ).toEqual(["m", "40", "one"])
+  expect(
+    categorySizeGroups({ id: "none", name: "No sizes" }, [clothes, shoes]),
+  ).toEqual([])
+  expect(categorySizeGroups(undefined, [clothes, shoes])).toEqual([
+    clothes,
+    shoes,
+  ])
+})
+
+test("changing categories updates sizes immediately, preserves valid sizes and clears incompatible ones", async ({
+  page,
+}) => {
+  await page
+    .context()
+    .addCookies([
+      { name: "vestio_locale", value: "en", domain: "localhost", path: "/" },
+    ])
+  await page.goto("/search?query=jacket&sizeIds=s2&sizeIds=s3")
+  const panel = page
+    .locator("aside")
+    .filter({ has: page.locator('input[name="gender"]') })
+  const category = panel.locator("[data-category-select]").getByRole("combobox")
+  const selectCategory = async (name: string) => {
+    await category.click()
+    await panel.getByRole("option", { name, exact: true }).click()
+  }
+  const size = panel.locator('[data-multiselect="sizeIds"]')
+  const input = size.getByRole("combobox")
+  const saved = (id: string) =>
+    size.locator(`input[name="sizeIds"][value="${id}"]`)
+  const option = (id: string) =>
+    size.locator(`[role="option"]:has([data-option-value="${id}"])`)
+  await expect(saved("s2")).toHaveCount(1)
+  await expect(saved("s3")).toHaveCount(1)
+  await input.click()
+  await expect(option("shoe40")).toHaveCount(1)
+  await input.press("Escape")
+  await selectCategory("Women")
+  await expect(saved("s2")).toHaveCount(1)
+  await expect(saved("s3")).toHaveCount(1)
+  await input.click()
+  await expect(option("shoe40")).toHaveCount(0)
+  await input.press("Escape")
+  await selectCategory("Men / T-shirts")
+  await expect(saved("s2")).toHaveCount(1)
+  await selectCategory("Shoes")
+  await expect(saved("s2")).toHaveCount(0)
+  await input.click()
+  await expect(option("shoe40")).toHaveAttribute("aria-selected", "false")
+  await input.press("Escape")
+  await selectCategory("Men")
+  await expect(saved("s2")).toHaveCount(0)
+  await selectCategory("Shoes")
+  await input.click()
+  await option("shoe41").click()
+  await input.press("Escape")
+  await panel.locator('button[type="submit"]').click()
+  await expect(page).toHaveURL(/\/categories\/shoes\?/)
+  await expect(saved("shoe41")).toHaveCount(1)
+  expect(new URL(page.url()).searchParams.get("sizeIds")).toBe("shoe41")
+  await page.reload()
+  await expect(saved("shoe41")).toHaveCount(1)
+  await page.goto("/categories/homme?sizeIds=shoe41")
+  await expect(saved("shoe41")).toHaveCount(0)
+  await page.goto("/categories/accessories")
+  await expect(size.locator("input[disabled]")).toHaveCount(1)
+  await expect(
+    size.getByText("No sizes available for this category"),
+  ).toBeVisible()
+})

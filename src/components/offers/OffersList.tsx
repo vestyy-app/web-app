@@ -1,5 +1,6 @@
 "use client"
 
+import { listingHref } from "@/lib/listing-urls"
 import { useEffect, useRef, useState } from "react"
 import { useRealtimeNotifications } from "@/components/shared/RealtimeProvider"
 import LocalTime from "@/components/shared/LocalTime"
@@ -148,7 +149,7 @@ export default function OffersList({
                       <h2 className="text-lg font-bold break-words">
                         {canViewListing ? (
                           <Link
-                            href={`/listings/${offer.listingId}`}
+                            href={listingHref(offer.listingId, listingTitle)}
                             className="hover:underline"
                           >
                             {listingTitle}

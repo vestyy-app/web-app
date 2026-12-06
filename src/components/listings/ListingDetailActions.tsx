@@ -1,5 +1,6 @@
 "use client"
 
+import { listingHref } from "@/lib/listing-urls"
 import { useEffect, useId, useRef, useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
@@ -368,7 +369,7 @@ function ListingDetailManage({ listing }: { listing: Listing }) {
             className="absolute inset-x-0 top-full z-20 mt-2 overflow-hidden rounded-2xl border border-black/10 bg-white py-2 shadow-xl"
           >
             <Link
-              href={`/listings/${listing.id}/edit`}
+              href={`${listingHref(listing.id, listing.title)}/edit`}
               className="block px-5 py-3 text-sm font-bold hover:bg-background focus-visible:bg-background"
             >
               {t("edit")}

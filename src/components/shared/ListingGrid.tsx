@@ -1,5 +1,6 @@
 "use client"
 
+import { listingHref } from "@/lib/listing-urls"
 import ProductCard from "./ProductCard"
 import type { ListingSummary } from "@/lib/api/schemas"
 import { ListingGridSkeleton } from "./ListingSkeletons"
@@ -15,6 +16,7 @@ interface ListingGridProps {
   savedIds?: string[]
   onToggleSave?: (listing: ListingSummary) => void
   saveDisabled?: boolean
+  compactImages?: boolean
 }
 
 export default function ListingGrid({
@@ -25,11 +27,18 @@ export default function ListingGrid({
   savedIds = [],
   onToggleSave,
   saveDisabled,
+  compactImages = false,
 }: ListingGridProps) {
   const t = useTranslations()
 
   if (isLoading) {
-    return <ListingGridSkeleton count={8} columns={columns} />
+    return (
+      <ListingGridSkeleton
+        count={8}
+        columns={columns}
+        compactImages={compactImages}
+      />
+    )
   }
 
   if (!listings || listings.length === 0) {
@@ -66,11 +75,12 @@ export default function ListingGrid({
         <ProductCard
           key={listing.id}
           product={listing}
+          compactImage={compactImages}
           href={
             !listing.status ||
             listing.status === "AVAILABLE" ||
             listing.status === "SOLD"
-              ? `/listings/${encodeURIComponent(listing.id)}`
+              ? listingHref(listing.id, listing.title)
               : undefined
           }
           isSaved={savedIds.includes(listing.id)}

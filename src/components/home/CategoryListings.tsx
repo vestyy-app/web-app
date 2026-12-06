@@ -25,10 +25,10 @@ export default function CategoryListings() {
   return (
     <div
       id="shop"
-      className="main-container space-y-16 py-16 sm:space-y-20 sm:py-20"
+      className="main-container space-y-[1.6rem] pt-0 pb-16 sm:space-y-8 sm:pb-20"
     >
       {loading ? (
-        <ListingGridSkeleton count={4} />
+        <ListingGridSkeleton count={4} compactImages />
       ) : (
         categories.map((category) => (
           <CategoryListingSection key={category.id} category={category} />
@@ -83,9 +83,10 @@ function CategoryListingSection({ category }: { category: Category }) {
           {t("search.loadError")}
         </p>
       ) : loading ? (
-        <ListingGridSkeleton count={4} />
+        <ListingGridSkeleton count={4} compactImages />
       ) : (
         <ListingGrid
+          compactImages
           listings={data?.items ?? []}
           emptyMessage={t("listings.empty")}
           onToggleSave={() => router.push("/login")}

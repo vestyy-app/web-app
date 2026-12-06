@@ -1,9 +1,11 @@
 "use client"
 
+import { listingHref } from "@/lib/listing-urls"
 import { useMetadataLabel } from "@/hooks/use-metadata-label"
 import { SearchPreviewSkeleton } from "@/components/layout/HeaderSkeletons"
 import { useEffect, useId, useState } from "react"
 import Form from "next/form"
+import Link from "next/link"
 import { useFormatter, useTranslations } from "next-intl"
 import { ArrowIcon, PinIcon, SearchIcon } from "@/components/shared/Icons"
 import { searchListingsAction } from "@/lib/actions/listings"
@@ -143,59 +145,65 @@ export default function HeaderSearch({
             {currentPreview?.listings?.length ? (
               <ul className="divide-y divide-black/10">
                 {currentPreview.listings.map((listing) => (
-                  <li key={listing.id} className="px-4 py-3">
-                    <div className="flex items-baseline justify-between gap-3">
-                      <p
-                        className="min-w-0 truncate text-sm font-bold"
-                        title={listing.title}
-                      >
-                        {listing.title}
-                      </p>
-                      <p className="shrink-0 whitespace-nowrap text-sm font-black text-deep-accent">
-                        {format.number(listing.price)} {t("common.currency")}
-                      </p>
-                    </div>
-                    {listing.descriptionPreview?.trim() && (
-                      <p className="mt-1 line-clamp-1 text-xs text-black/65">
-                        {listing.descriptionPreview}
-                      </p>
-                    )}
-                    <div className="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-black/65">
-                      <span className="rounded-md bg-deep-accent/8 px-2 py-0.5 font-semibold text-deep-accent">
-                        {t(`conditions.${listing.condition}.short`)}
-                      </span>
-                      {listing.categoryName && (
-                        <span>{label(listing.categoryName)}</span>
+                  <li key={listing.id}>
+                    <Link
+                      href={listingHref(listing.id, listing.title)}
+                      onNavigate={() => setOpen(false)}
+                      className="block px-4 py-3 transition-colors hover:bg-deep-accent/5 focus-visible:bg-deep-accent/5 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-deep-accent"
+                    >
+                      <div className="flex items-baseline justify-between gap-3">
+                        <p
+                          className="min-w-0 truncate text-sm font-bold"
+                          title={listing.title}
+                        >
+                          {listing.title}
+                        </p>
+                        <p className="shrink-0 whitespace-nowrap text-sm font-black text-deep-accent">
+                          {format.number(listing.price)} {t("common.currency")}
+                        </p>
+                      </div>
+                      {listing.descriptionPreview?.trim() && (
+                        <p className="mt-1 line-clamp-1 text-xs text-black/65">
+                          {listing.descriptionPreview}
+                        </p>
                       )}
-                      {!!listing.sizeNames?.length && (
-                        <span>
-                          {t("search.listingSize", {
-                            sizes: format.list(listing.sizeNames, {
-                              type: "unit",
-                            }),
-                          })}
+                      <div className="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-black/65">
+                        <span className="rounded-md bg-deep-accent/8 px-2 py-0.5 font-semibold text-deep-accent">
+                          {t(`conditions.${listing.condition}.short`)}
                         </span>
-                      )}
-                      {!!listing.cityNames?.length && (
-                        <span className="inline-flex max-w-full items-center gap-1">
-                          <PinIcon
-                            aria-hidden="true"
-                            className="size-3.5 shrink-0"
-                          />
-                          <span className="truncate">
-                            {listing.cityNames
-                              .slice(0, 2)
-                              .map(label)
-                              .join(t("productCard.citySeparator"))}
+                        {listing.categoryName && (
+                          <span>{label(listing.categoryName)}</span>
+                        )}
+                        {!!listing.sizeNames?.length && (
+                          <span>
+                            {t("search.listingSize", {
+                              sizes: format.list(listing.sizeNames, {
+                                type: "unit",
+                              }),
+                            })}
                           </span>
-                          {listing.cityNames.length > 2 && (
-                            <span className="shrink-0">
-                              +{format.number(listing.cityNames.length - 2)}
+                        )}
+                        {!!listing.cityNames?.length && (
+                          <span className="inline-flex max-w-full items-center gap-1">
+                            <PinIcon
+                              aria-hidden="true"
+                              className="size-3.5 shrink-0"
+                            />
+                            <span className="truncate">
+                              {listing.cityNames
+                                .slice(0, 2)
+                                .map(label)
+                                .join(t("productCard.citySeparator"))}
                             </span>
-                          )}
-                        </span>
-                      )}
-                    </div>
+                            {listing.cityNames.length > 2 && (
+                              <span className="shrink-0">
+                                +{format.number(listing.cityNames.length - 2)}
+                              </span>
+                            )}
+                          </span>
+                        )}
+                      </div>
+                    </Link>
                   </li>
                 ))}
               </ul>

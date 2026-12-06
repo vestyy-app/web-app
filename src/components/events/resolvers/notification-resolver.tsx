@@ -2,6 +2,7 @@
 
 /** Resolves saved and live notifications through the same presentation rules. */
 
+import { listingHref } from "@/lib/listing-urls"
 import type { ReactNode } from "react"
 import type { ActionTarget } from "@/components/shared/NotificationAction"
 import { z } from "zod"
@@ -73,7 +74,15 @@ export function useNotificationResolver() {
       })
       if (isPending || listingId) {
         target = {
-          href: isReady ? `/listings/${listingId}` : "/listings/pending",
+          href:
+            isReady && listingId
+              ? listingHref(
+                  listingId,
+                  typeof item.payload.listingTitle === "string"
+                    ? item.payload.listingTitle
+                    : undefined,
+                )
+              : "/listings/pending",
         }
         linkLabel = isReady ? "viewReadyListing" : "viewListing"
       }

@@ -1,6 +1,7 @@
 import { cookies } from "next/headers"
 import Link from "next/link"
-import { notFound } from "next/navigation"
+import { notFound, permanentRedirect } from "next/navigation"
+import { listingHref, listingIdFromSegment } from "@/lib/listing-urls"
 import { metadataLabel } from "@/i18n/metadata-labels"
 import { getFormatter, getTranslations, getLocale } from "next-intl/server"
 import Footer from "@/components/layout/Footer"
@@ -32,8 +33,9 @@ export default async function ListingPage({
 }: {
   params: Promise<{ id: string }>
 }) {
-  const { id } = await params
-  if (!/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(id)) notFound()
+  const { id: segment } = await params
+  const id = listingIdFromSegment(segment)
+  if (!id) notFound()
 
   const [result, t, format, cookieStore, categories] = await Promise.all([
     getListingAction(id),
@@ -57,6 +59,15 @@ export default async function ListingPage({
     listing.status !== "SOLD"
   ) {
     notFound()
+  }
+
+  const canonicalHref = listingHref(listing.id, listing.title)
+  const canonicalSegment = canonicalHref.slice("/listings/".length)
+  if (
+    segment !== canonicalSegment &&
+    encodeURIComponent(segment) !== canonicalSegment
+  ) {
+    permanentRedirect(canonicalHref)
   }
 
   const photos = getListingImageUrls(listing)

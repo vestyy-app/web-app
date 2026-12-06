@@ -17,9 +17,9 @@ test("searches from the desktop header and applies filters to the same query", a
   await page.goto("/welcome")
   await page.locator("header").getByRole("button", { name: "Toutes les villes" }).click()
   await page.locator("header").getByRole("button", { name: "Casablanca", exact: true }).click()
-  const search = page.getByRole("searchbox")
+  const search = page.locator("header").getByRole("searchbox")
   await search.fill("cuir vintage")
-  const preview = page.getByRole("search")
+  const preview = page.locator("header").getByRole("search")
   await expect(
     preview.getByText("Sac en cuir vintage", { exact: true }),
   ).toBeVisible()
@@ -53,7 +53,7 @@ test("searches from the desktop header and applies filters to the same query", a
   await expect(
     page.getByRole("heading", { name: "Sac en cuir vintage" }),
   ).toBeVisible()
-  await expect(page.getByRole("searchbox")).toHaveValue("cuir vintage")
+  await expect(page.locator("header").getByRole("searchbox")).toHaveValue("cuir vintage")
 })
 
 test("searches from the mobile menu with a city", async ({ page }) => {
@@ -62,8 +62,8 @@ test("searches from the mobile menu with a city", async ({ page }) => {
   await page.getByRole("button", { name: "Ouvrir le menu" }).click()
   await page.locator("header").getByRole("button", { name: "Toutes les villes" }).click()
   await page.locator("header").getByRole("button", { name: "Rabat", exact: true }).click()
-  await page.getByRole("searchbox").fill("hoodie")
-  const preview = page.getByRole("search")
+  await page.locator("header").getByRole("searchbox").fill("hoodie")
+  const preview = page.locator("header").getByRole("search")
   await expect(preview.getByText("Hoodie gris essentiel")).toBeVisible()
   await expect(preview.getByText("Taille : M")).toBeVisible()
   await expect(preview.getByText("290 DH")).toBeVisible()
@@ -91,7 +91,7 @@ test("opens a listing from search as a guest on mobile", async ({ page }) => {
   await page.goto("/search?query=cuir+vintage")
   await page.getByRole("link", { name: "Sac en cuir vintage" }).click()
 
-  await expect(page).toHaveURL(/\/listings\/00000000-0000-4000-8000-000000000001$/)
+  await expect(page).toHaveURL(/\/listings\/sac-en-cuir-vintage-00000000-0000-4000-8000-000000000001$/)
   const main = page.getByRole("main")
   await expect(main.getByRole("heading", { name: "Sac en cuir vintage" })).toBeVisible()
   await expect(main.getByText("380 DH")).toBeVisible()
@@ -223,9 +223,9 @@ for (const mobile of [false, true]) {
     const header = page.locator("header")
     await header.getByRole("button", { name: "Casablanca", exact: true }).click()
     await header.getByRole("button", { name: "Rabat", exact: true }).click()
-    const search = page.getByRole("searchbox")
+    const search = page.locator("header").getByRole("searchbox")
     await search.fill("hoodie")
-    await expect(page.getByRole("search").getByText("Hoodie gris essentiel")).toBeVisible()
+    await expect(page.locator("header").getByRole("search").getByText("Hoodie gris essentiel")).toBeVisible()
     await search.press("Enter")
     await expect.poll(() => new URL(page.url()).searchParams.get("query")).toBe("hoodie")
     await expect(page.getByRole("heading", { name: "Hoodie gris essentiel" })).toBeVisible()

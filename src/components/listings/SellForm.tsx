@@ -1,5 +1,6 @@
 "use client"
 // Moving between the drop zone and its children fires additional events.
+import { listingHref } from "@/lib/listing-urls"
 import { useMetadataLabel } from "@/hooks/use-metadata-label"
 import SellFormSkeleton from "@/components/listings/SellFormSkeleton"
 import {
@@ -303,7 +304,7 @@ export default function SellForm({ listing }: { listing?: Listing }) {
           setError(failure)
           return
         }
-        router.push(`/listings/${listing.id}`)
+        router.push(listingHref(listing.id, formData.title))
         router.refresh()
         return
       }

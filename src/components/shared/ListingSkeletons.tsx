@@ -2,10 +2,14 @@ import Skeleton, { SkeletonGroup } from "@/components/shared/Skeleton"
 
 export const searchGridColumns = "grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
 
-export function ListingCardSkeleton() {
+export function ListingCardSkeleton({
+  compactImage = false,
+}: {
+  compactImage?: boolean
+}) {
   return (
     <div aria-hidden="true">
-      <Skeleton className="aspect-[4/5]" />
+      <Skeleton className={compactImage ? "aspect-square" : "aspect-[4/5]"} />
       <div className="pt-4">
         <div className="flex items-start justify-between gap-3">
           <div className="flex-1 space-y-2">
@@ -25,15 +29,17 @@ export function ListingCardSkeleton() {
 
 export function ListingGridSkeleton({
   count = 8,
+  compactImages = false,
   columns = "grid-cols-2 lg:grid-cols-4",
 }: {
   count?: number
+  compactImages?: boolean
   columns?: string
 }) {
   return (
     <SkeletonGroup className={`grid ${columns} gap-x-4 gap-y-9 lg:gap-6`}>
       {Array.from({ length: count }, (_, index) => (
-        <ListingCardSkeleton key={index} />
+        <ListingCardSkeleton key={index} compactImage={compactImages} />
       ))}
     </SkeletonGroup>
   )

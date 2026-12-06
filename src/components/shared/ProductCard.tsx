@@ -31,6 +31,7 @@ interface ProductCardProps {
   href?: string
   onToggleSave?: () => void
   saveDisabled?: boolean
+  compactImage?: boolean
 }
 
 export default function ProductCard({
@@ -39,6 +40,7 @@ export default function ProductCard({
   href,
   onToggleSave,
   saveDisabled,
+  compactImage = false,
 }: ProductCardProps) {
   const t = useTranslations()
   const label = useMetadataLabel()
@@ -145,9 +147,9 @@ export default function ProductCard({
   return (
     <article className="group relative">
       <div
-        className={`relative aspect-[4/5] overflow-hidden ${
-          showFallback ? "bg-[#e9ecf0]" : "bg-[#e9e4d9]"
-        }`}
+        className={`relative ${
+          compactImage ? "aspect-square" : "aspect-[4/5]"
+        } overflow-hidden ${showFallback ? "bg-[#e9ecf0]" : "bg-[#e9e4d9]"}`}
       >
         {cardImage}
         {pendingLabel && (

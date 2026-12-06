@@ -1,58 +1,99 @@
 "use client"
 
-import { ArrowIcon } from "@/components/shared/Icons"
+import { ArrowIcon, PinIcon, SearchIcon } from "@/components/shared/Icons"
+import { useApiQuery } from "@/hooks/use-api-query"
+import { useMetadataLabel } from "@/hooks/use-metadata-label"
+import { profileApi } from "@/lib/api"
 import { useTranslations } from "next-intl"
+import Form from "next/form"
 import Link from "next/link"
-import WardrobeIllustration from "./WardrobeIllustration"
+import MoroccoNetwork from "./MoroccoNetwork"
 
 export default function Hero() {
   const t = useTranslations()
+  const label = useMetadataLabel()
+  const { data: cities, loading: citiesLoading } = useApiQuery(
+    profileApi.getCities,
+  )
 
   return (
-    <div className="main-container mt-3">
-      <section className="isolate grid text-[#151515] md:grid-cols-2">
-        <div className="min-w-0 pt-6 pb-9 sm:pb-12 lg:pb-14">
-          <h1 className="text-[clamp(1.85rem,7.5vw,4.75rem)] leading-[1.03] font-black tracking-[-0.055em] md:text-[clamp(2.25rem,4.3vw,4.75rem)]">
-            <span className="block">{t("home.hero.titleLine1")}</span>
-            <span className="block text-[#173fdb]">
-              {t("home.hero.titleLine2")}
-            </span>
-            <span className="block">{t("home.hero.titleLine3")}</span>
+    <div className="main-container">
+      <section className="relative isolate flex flex-col items-center justify-center pt-10 pb-6 text-center text-[#151515] sm:pt-14 sm:pb-8">
+        <MoroccoNetwork />
+        <div className="relative w-full">
+          <h1 className="mx-auto max-w-5xl text-[clamp(2.15rem,5.2vw,4.5rem)] leading-[1.06] font-black tracking-[-0.055em] text-balance">
+            {t("home.hero.titleLine1")}{" "}
+            <span className="text-[#173fdb]">{t("home.hero.titleLine2")}</span>{" "}
+            {t("home.hero.titleLine3")}
           </h1>
-          <p className="mt-6 max-w-lg text-sm leading-7 text-black/65 sm:text-base">
-            {t("home.hero.description")}
-          </p>
-          <div className="mt-8 flex flex-wrap items-center gap-4">
+          <Form
+            action="/search"
+            role="search"
+            aria-label={t("header.searchAria")}
+            className="mx-auto mt-10 flex w-full max-w-4xl flex-wrap items-center gap-2 rounded-[2rem] border border-[#173fdb]/40 bg-transparent p-2 focus-within:border-[#173fdb] focus-within:ring-2 focus-within:ring-[#173fdb]/15 sm:flex-nowrap sm:gap-4 sm:rounded-full sm:ps-5"
+          >
+            <label className="flex w-full items-center gap-2 border-b border-[#173fdb]/20 px-3 py-3 text-sm sm:w-auto sm:max-w-52 sm:shrink-0 sm:border-e sm:border-b-0 sm:pe-4 sm:ps-0">
+              <PinIcon
+                aria-hidden="true"
+                className="size-5 shrink-0 text-[#173fdb]"
+              />
+              <select
+                name="cityIds"
+                aria-label={t("header.allCities")}
+                disabled={citiesLoading}
+                defaultValue=""
+                className="min-w-0 flex-1 bg-transparent py-1 pe-2 font-semibold outline-none focus-visible:ring-2 focus-visible:ring-[#173fdb]"
+              >
+                <option value="">{t("header.allCities")}</option>
+                {(cities ?? []).map((city) => (
+                  <option key={city.id} value={city.id}>
+                    {label(city.name)}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <SearchIcon
+              aria-hidden="true"
+              className="ms-3 size-5 shrink-0 text-[#173fdb] sm:ms-0 sm:size-6"
+            />
+            <input
+              type="search"
+              name="query"
+              aria-label={t("header.searchAria")}
+              placeholder={t("header.searchPlaceholder")}
+              className="h-12 min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-black/50 sm:h-14 sm:text-base"
+            />
+            <button
+              type="submit"
+              aria-label={t("search.submit")}
+              className="grid size-12 shrink-0 place-items-center rounded-full bg-[#173fdb] text-white transition-colors hover:bg-[#1233b5] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#173fdb] sm:size-14"
+            >
+              <ArrowIcon aria-hidden="true" className="size-5 rtl:rotate-180" />
+            </button>
+          </Form>
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-x-7 gap-y-4 text-xs font-bold sm:text-sm">
             <a
               href="#shop"
-              className="inline-flex items-center gap-3 rounded-full bg-[#173fdb] px-6 py-3.5 text-sm font-bold text-white transition-colors hover:bg-[#1233b5] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#173fdb]"
+              className="inline-flex items-center gap-2 py-2 hover:text-[#173fdb]"
             >
               {t("home.hero.explore")}
-              <ArrowIcon className="size-4 rtl:rotate-180" aria-hidden="true" />
+              <ArrowIcon aria-hidden="true" className="size-4 rtl:rotate-180" />
             </a>
             <Link
               href="/register"
-              className="rounded-full border border-black/20 px-6 py-3.5 text-sm font-bold transition-colors hover:border-[#173fdb] hover:bg-[#173fdb]/5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#173fdb]"
+              className="group flex flex-col gap-1 py-2 text-start hover:text-[#173fdb]"
             >
-              {t("header.createAccount")}
+              <span className="inline-flex items-center gap-2">
+                {t("home.hero.emptyCloset")}
+                <ArrowIcon
+                  aria-hidden="true"
+                  className="size-4 rtl:rotate-180"
+                />
+              </span>
+              <span className="text-xs font-normal text-black/65 group-hover:text-[#173fdb]">
+                {t("header.sellItem")}
+              </span>
             </Link>
-          </div>
-          <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-black/10 pt-5 text-[10px] font-bold tracking-wider text-black/60 uppercase sm:text-xs">
-            <span>{t("home.hero.fees")}</span>
-            <span
-              aria-hidden="true"
-              className="size-1 rounded-full bg-[#173fdb]"
-            />
-            <span>{t("home.how.step2Title")}</span>
-          </div>
-        </div>
-
-        <div
-          aria-hidden="true"
-          className="relative mb-6 flex min-h-60 items-center justify-center md:my-6"
-        >
-          <div className="relative aspect-square w-full md:max-w-[520px] lg:max-w-[620px]">
-            <WardrobeIllustration sizes="(min-width: 1280px) 580px, (min-width: 768px) 46.75vw, 85vw" />
           </div>
         </div>
       </section>

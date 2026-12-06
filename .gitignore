@@ -37,6 +37,8 @@ tests/e2e/*
 !tests/e2e/listings/
 tests/e2e/listings/*
 !tests/e2e/listings/summary.spec.ts
+!tests/e2e/listings/slugs.spec.ts
+!tests/e2e/listings/catalog.spec.ts
 !tests/e2e/listings/pagination.spec.ts
 !tests/e2e/listings/rejected-content.spec.ts
 
@@ -56,4 +58,8 @@ tests/e2e/header/*
 !tests/e2e/home/
 tests/e2e/home/*
 !tests/e2e/home/metadata.spec.ts
+!tests/e2e/search/
+tests/e2e/search/*
+!tests/e2e/search/search.spec.ts
+!tests/e2e/search/category-sizes.spec.ts
 .vercel

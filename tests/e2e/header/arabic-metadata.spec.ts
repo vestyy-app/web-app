@@ -43,7 +43,10 @@ for (const [locale, labels] of Object.entries({
       labels.women,
     )
     await expect(
-      page.getByText(labels.casablanca, { exact: true }).first(),
+      page
+        .getByText(labels.casablanca, { exact: true })
+        .filter({ visible: true })
+        .first(),
     ).toBeVisible()
     await category.click()
     await expect(page).toHaveURL(/\/categories\/femme$/)

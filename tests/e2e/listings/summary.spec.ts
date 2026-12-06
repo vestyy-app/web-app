@@ -88,7 +88,11 @@ for (const legacyThumbnail of [false, true]) {
         desktopImage.x + desktopImage.width / 2,
         desktopImage.y + desktopImage.height / 2,
       )
-      await expect(page).toHaveURL(`/listings/${id}`)
+      await expect(page).toHaveURL(
+        `/listings/summary-cover-${
+          legacyThumbnail ? "legacy" : "current"
+        }-assets-${id}`,
+      )
       await expect(page.getByRole("dialog")).toHaveCount(0)
       await expect(page.getByText(description, { exact: true })).toBeVisible()
 
@@ -101,7 +105,11 @@ for (const legacyThumbnail of [false, true]) {
         mobileImage.x + mobileImage.width / 2,
         mobileImage.y + mobileImage.height / 2,
       )
-      await expect(page).toHaveURL(`/listings/${id}`)
+      await expect(page).toHaveURL(
+        `/listings/summary-cover-${
+          legacyThumbnail ? "legacy" : "current"
+        }-assets-${id}`,
+      )
       await expect(page.getByRole("dialog")).toHaveCount(0)
       await expect(page.getByText(description, { exact: true })).toBeVisible()
       const detail = await (

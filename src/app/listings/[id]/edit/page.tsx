@@ -1,5 +1,6 @@
 "use client"
 
+import { listingHref, listingIdFromSegment } from "@/lib/listing-urls"
 import { use } from "react"
 import Link from "next/link"
 import { useTranslations } from "next-intl"
@@ -16,7 +17,8 @@ export default function EditListingPage({
 }: {
   params: Promise<{ id: string }>
 }) {
-  const { id } = use(params)
+  const { id: segment } = use(params)
+  const id = listingIdFromSegment(segment) ?? ""
   const t = useTranslations("listingDetail")
   const listing = useApiQuery(() => getListingAction(id), {
     deps: [id],
@@ -40,7 +42,7 @@ export default function EditListingPage({
           <div role="alert" className="text-center">
             <p>{t("editUnavailable")}</p>
             <Link
-              href={`/listings/${id}`}
+              href={listingHref(id, listing.data?.title)}
               className="mt-4 inline-block font-bold text-deep-accent hover:underline"
             >
               {t("backToListing")}
