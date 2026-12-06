@@ -141,7 +141,7 @@ export default function Header({
       <div className="flex h-20 items-center gap-3 main-container lg:gap-5 xl:gap-7">
         <Link href="/" className="shrink-0" aria-label={t("header.homeAria")}>
           <Image
-            src="/logo.png"
+            src="https://static.vestyy.com/static/logo.png"
             alt="Vestyy"
             width={809}
             height={308}
@@ -337,7 +337,7 @@ export default function Header({
           <div className="flex shrink-0 items-center justify-between gap-3 border-b border-primary/8 px-5 pt-[max(1rem,env(safe-area-inset-top))] pb-4">
             <Link href="/" aria-label={t("header.homeAria")}>
               <Image
-                src="/logo.png"
+                src="https://static.vestyy.com/static/logo.png"
                 alt="Vestyy"
                 width={809}
                 height={308}

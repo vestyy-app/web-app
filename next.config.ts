@@ -10,7 +10,16 @@ const nextConfig: NextConfig = {
   logging: {
     incomingRequests: false,
   },
-}
+  images: {
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "static.vestyy.com",
+        pathname: "/static/**",
+      },
+    ],
+  },
+};
 
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts")
 
