@@ -229,9 +229,7 @@ for (const locale of ["en", "ar"] as const) {
     ])
     if (locale === "ar") await page.setViewportSize({ width: 390, height: 844 })
     await page.goto("/search")
-    const panel = page
-      .locator("aside")
-      .filter({ has: page.locator('input[name="gender"]') })
+    const panel = page.locator('aside[aria-label="Filters"], aside[aria-label="الفلاتر"]')
     const selections = {
       cityIds: ["1", "2"],
       conditions: ["GOOD", "VERY_GOOD"],
@@ -486,9 +484,7 @@ for (const locale of ["en", "ar"] as const) {
     ])
     if (locale === "ar") await page.setViewportSize({ width: 390, height: 844 })
     await page.goto("/search?colors=%20bRoWn%20&colors=gRaY")
-    const panel = page
-      .locator("aside")
-      .filter({ has: page.locator('input[name="gender"]') })
+    const panel = page.locator('aside[aria-label="Filters"], aside[aria-label="الفلاتر"]')
     const colors = panel
       .locator("fieldset")
       .filter({ has: page.locator('input[name="colors"]') })

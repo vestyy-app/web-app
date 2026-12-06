@@ -1,0 +1,246 @@
+
+Running 106 tests using 2 workers
+[WebServer] [WARN] 2026-12-06T13:36:16.027Z API_REQUEST code=ERR_EMAIL_ALREADY_ASSOCIATED_WITH_ANOTHER_ACCOUNT status=400 path=/api/auth/signup message="This email is already associated with an account." method=POST durationMs=4
+[WebServer] [browser] Detected `scroll-behavior: smooth` on the `<html>` element. To disable smooth scrolling during route transitions, add `data-scroll-behavior="smooth"` to your <html> element. Learn more: https://nextjs.org/docs/messages/missing-data-scroll-behavior
+[WebServer] [WARN] 2026-12-06T13:36:16.444Z API_REQUEST code=ERR_INVALID_VERIFICATION_PIN status=400 path=/api/auth/confirm-email message="Invalid or expired PIN" method=POST durationMs=5
+[WebServer] [ERROR] 2026-12-06T13:36:17.529Z API_REQUEST code=ERR_INTERNAL_SERVER_ERROR status=500 path=/api/auth/login message="Provider unavailable" method=POST durationMs=4
+[WebServer] [ERROR] 2026-12-06T13:36:17.538Z API_REQUEST code=ERR_INTERNAL_SERVER_ERROR status=500 path=/api/auth/signup message="Provider unavailable" method=POST durationMs=3
+[WebServer] [browser] [ERROR] 2026-12-06T13:36:17.533Z CLIENT_ACTION code=ERR_INTERNAL_SERVER_ERROR status=500 path=/api/auth/login message="Provider unavailable"
+[WebServer]     at Logger.write (src/lib/logger.ts:123:22)
+[WebServer]     at Logger.error (src/lib/logger.ts:164:10)
+[WebServer]     at callApi (src/lib/api/call.ts:97:12)
+[WebServer]     at async useApiForm.useActionState (src/hooks/use-api-form.ts:38:28)
+[WebServer]   121 |     if (typeof window !== "undefined") {
+[WebServer]   122 |       const prefix = `[${level}] ${timestamp} ${context}`
+[WebServer] > 123 |       console[method](
+[WebServer]       |                      ^
+[WebServer]   124 |         `%c${prefix}`,
+[WebServer]   125 |         `color: ${LEVEL_DEV_COLOR[level]}; font-weight: 700`,
+[WebServer]   126 |         body, (src/lib/logger.ts:123:22)
+[WebServer] [browser] [ERROR] 2026-12-06T13:36:17.540Z CLIENT_ACTION code=ERR_INTERNAL_SERVER_ERROR status=500 path=/api/auth/signup message="Provider unavailable"
+[WebServer]     at Logger.write (src/lib/logger.ts:123:22)
+[WebServer]     at Logger.error (src/lib/logger.ts:164:10)
+[WebServer]     at callApi (src/lib/api/call.ts:97:12)
+[WebServer]     at async useApiForm.useActionState (src/hooks/use-api-form.ts:38:28)
+[WebServer]   121 |     if (typeof window !== "undefined") {
+[WebServer]   122 |       const prefix = `[${level}] ${timestamp} ${context}`
+[WebServer] > 123 |       console[method](
+[WebServer]       |                      ^
+[WebServer]   124 |         `%c${prefix}`,
+[WebServer]   125 |         `color: ${LEVEL_DEV_COLOR[level]}; font-weight: 700`,
+[WebServer]   126 |         body, (src/lib/logger.ts:123:22)
+[WebServer] [WARN] 2026-12-06T13:36:18.260Z API_REQUEST code=ERR_UNAUTHORIZED status=401 path=/api/auth/login message="Invalid credentials" method=POST durationMs=2
+[WebServer] [browser] Detected `scroll-behavior: smooth` on the `<html>` element. To disable smooth scrolling during route transitions, add `data-scroll-behavior="smooth"` to your <html> element. Learn more: https://nextjs.org/docs/messages/missing-data-scroll-behavior
+[WebServer] [browser] Detected `scroll-behavior: smooth` on the `<html>` element. To disable smooth scrolling during route transitions, add `data-scroll-behavior="smooth"` to your <html> element. Learn more: https://nextjs.org/docs/messages/missing-data-scroll-behavior
+[WebServer] [browser] Detected `scroll-behavior: smooth` on the `<html>` element. To disable smooth scrolling during route transitions, add `data-scroll-behavior="smooth"` to your <html> element. Learn more: https://nextjs.org/docs/messages/missing-data-scroll-behavior
+[WebServer] [WARN] 2026-12-06T13:36:21.270Z API_REQUEST code=ERR_INVALID_RESET_PIN status=400 path=/api/auth/reset-password message="Invalid or expired reset PIN" method=POST durationMs=2
+[WebServer] [WARN] 2026-12-06T13:36:21.364Z API_REQUEST code=ERR_INVALID_RESET_PIN status=400 path=/api/auth/reset-password message="Invalid or expired reset PIN" method=POST durationMs=4
+[WebServer] [WARN] 2026-12-06T13:36:21.438Z API_REQUEST code=ERR_INVALID_RESET_PIN status=400 path=/api/auth/reset-password message="Invalid or expired reset PIN" method=POST durationMs=4
+[WebServer] [WARN] 2026-12-06T13:36:21.755Z API_REQUEST code=ERR_INVALID_RESET_PIN status=400 path=/api/auth/reset-password message="Invalid or expired reset PIN" method=POST durationMs=4
+[WebServer] [WARN] 2026-12-06T13:36:21.971Z API_REQUEST code=ERR_UNAUTHORIZED status=401 path=/api/auth/login message="Invalid credentials" method=POST durationMs=9
+[WebServer] [WARN] 2026-12-06T13:36:22.503Z API_REQUEST code=ERR_UNAUTHORIZED status=401 path=/api/auth/login message="Invalid credentials" method=POST durationMs=1
+[WebServer] [WARN] 2026-12-06T13:36:23.184Z API_REQUEST code=ERR_EMAIL_NOT_FOUND status=400 path=/api/auth/forgot-password message="Your email wasn't found." method=POST durationMs=2
+[WebServer] [browser] Detected `scroll-behavior: smooth` on the `<html>` element. To disable smooth scrolling during route transitions, add `data-scroll-behavior="smooth"` to your <html> element. Learn more: https://nextjs.org/docs/messages/missing-data-scroll-behavior
+[WebServer] [WARN] 2026-12-06T13:36:23.782Z API_REQUEST code=ERR_EMAIL_NOT_FOUND status=400 path=/api/auth/forgot-password message="Your email wasn't found." method=POST durationMs=4
+[WebServer] [WARN] 2026-12-06T13:36:24.278Z API_REQUEST code=ERR_EMAIL_NOT_FOUND status=400 path=/api/auth/forgot-password message="Your email wasn't found." method=POST durationMs=2
+[WebServer] [WARN] 2026-12-06T13:36:24.842Z API_REQUEST code=ERR_INVALID_RESET_PIN status=400 path=/api/auth/reset-password message="Invalid or expired reset PIN" method=POST durationMs=3
+[WebServer] [WARN] 2026-12-06T13:36:25.021Z API_REQUEST code=ERR_INVALID_RESET_PIN status=400 path=/api/auth/reset-password message="Invalid or expired reset PIN" method=POST durationMs=2
+[WebServer] [WARN] 2026-12-06T13:36:25.262Z API_REQUEST code=ERR_EMAIL_NOT_FOUND status=400 path=/api/auth/reset-password message="Your email wasn't found." method=POST durationMs=2
+[WebServer] [WARN] 2026-12-06T13:36:25.426Z API_REQUEST code=ERR_EMAIL_NOT_FOUND status=400 path=/api/auth/forgot-password message="Your email wasn't found." method=POST durationMs=2
+[WebServer] [WARN] 2026-12-06T13:36:25.456Z API_REQUEST code=ERR_UNAUTHORIZED status=401 path=/api/auth/login message="Invalid credentials" method=POST durationMs=2
+[WebServer] [WARN] 2026-12-06T13:36:26.061Z API_REQUEST code=ERR_PASSWORD_POLICY status=400 path=/api/auth/signup message="Password did not conform with policy: Password must have symbol characters" method=POST durationMs=2
+[WebServer] [browser] Detected `scroll-behavior: smooth` on the `<html>` element. To disable smooth scrolling during route transitions, add `data-scroll-behavior="smooth"` to your <html> element. Learn more: https://nextjs.org/docs/messages/missing-data-scroll-behavior
+[WebServer] [WARN] 2026-12-06T13:36:26.353Z API_REQUEST code=ERR_PASSWORD_POLICY status=400 path=/api/auth/signup message="Password did not conform with policy: Password must have symbol characters" method=POST durationMs=3
+[WebServer] [browser] Detected `scroll-behavior: smooth` on the `<html>` element. To disable smooth scrolling during route transitions, add `data-scroll-behavior="smooth"` to your <html> element. Learn more: https://nextjs.org/docs/messages/missing-data-scroll-behavior
+[WebServer] [WARN] 2026-12-06T13:36:26.845Z API_REQUEST code=ERR_PASSWORD_POLICY status=400 path=/api/auth/signup message="Password did not conform with policy: Password must have symbol characters" method=POST durationMs=3
+[WebServer] [browser] Detected `scroll-behavior: smooth` on the `<html>` element. To disable smooth scrolling during route transitions, add `data-scroll-behavior="smooth"` to your <html> element. Learn more: https://nextjs.org/docs/messages/missing-data-scroll-behavior
+[WebServer] [browser] Detected `scroll-behavior: smooth` on the `<html>` element. To disable smooth scrolling during route transitions, add `data-scroll-behavior="smooth"` to your <html> element. Learn more: https://nextjs.org/docs/messages/missing-data-scroll-behavior
+[WebServer] [browser] Detected `scroll-behavior: smooth` on the `<html>` element. To disable smooth scrolling during route transitions, add `data-scroll-behavior="smooth"` to your <html> element. Learn more: https://nextjs.org/docs/messages/missing-data-scroll-behavior
+[WebServer] [browser] Detected `scroll-behavior: smooth` on the `<html>` element. To disable smooth scrolling during route transitions, add `data-scroll-behavior="smooth"` to your <html> element. Learn more: https://nextjs.org/docs/messages/missing-data-scroll-behavior
+[WebServer] [WARN] 2026-12-06T13:36:33.982Z API_REQUEST code=ERR_UNAUTHORIZED status=401 path=/api/chats message="Invalid access token" method=GET durationMs=2
+[WebServer] [WARN] 2026-12-06T13:36:33.987Z API_REQUEST code=ERR_UNAUTHORIZED status=401 path=/api/chats message="Invalid access token" method=GET durationMs=2
+[WebServer] [WARN] 2026-12-06T13:36:34.044Z API_REQUEST code=ERR_UNAUTHORIZED status=401 path=/api/profile message="Invalid access token" method=GET durationMs=3
+[WebServer] [browser] Detected `scroll-behavior: smooth` on the `<html>` element. To disable smooth scrolling during route transitions, add `data-scroll-behavior="smooth"` to your <html> element. Learn more: https://nextjs.org/docs/messages/missing-data-scroll-behavior
+[WebServer] [browser] Detected `scroll-behavior: smooth` on the `<html>` element. To disable smooth scrolling during route transitions, add `data-scroll-behavior="smooth"` to your <html> element. Learn more: https://nextjs.org/docs/messages/missing-data-scroll-behavior
+[WebServer] ⨯ Error: aborted
+[WebServer]     at ignore-listed frames {
+[WebServer]   code: 'ECONNRESET'
+[WebServer] }
+[WebServer] [ERROR] 2026-12-06T13:36:45.535Z API_REQUEST code=ERR_INTERNAL_SERVER_ERROR status=500 path=/api/listings/5c17a610-2c2f-4244-aa19-c6daefca2bfc/offers/2a6e7ee9-776e-43f5-91fd-a6726cf0e7bd/accept message="Try again" method=PUT durationMs=2
+[WebServer] [WARN] 2026-12-06T13:36:46.711Z API_REQUEST code=ERR_OFFER_NOT_PENDING status=400 path=/api/listings/5c17a610-2c2f-4244-aa19-c6daefca2bfc/offers/2a6e7ee9-776e-43f5-91fd-a6726cf0e7bd/refuse message="Offer already answered" method=PUT durationMs=4
+[WebServer] [browser] Detected `scroll-behavior: smooth` on the `<html>` element. To disable smooth scrolling during route transitions, add `data-scroll-behavior="smooth"` to your <html> element. Learn more: https://nextjs.org/docs/messages/missing-data-scroll-behavior
+[WebServer] [browser] Detected `scroll-behavior: smooth` on the `<html>` element. To disable smooth scrolling during route transitions, add `data-scroll-behavior="smooth"` to your <html> element. Learn more: https://nextjs.org/docs/messages/missing-data-scroll-behavior
+[WebServer] [browser] Detected `scroll-behavior: smooth` on the `<html>` element. To disable smooth scrolling during route transitions, add `data-scroll-behavior="smooth"` to your <html> element. Learn more: https://nextjs.org/docs/messages/missing-data-scroll-behavior
+[WebServer] [browser] Detected `scroll-behavior: smooth` on the `<html>` element. To disable smooth scrolling during route transitions, add `data-scroll-behavior="smooth"` to your <html> element. Learn more: https://nextjs.org/docs/messages/missing-data-scroll-behavior
+[WebServer] ⨯ Error: aborted
+[WebServer]     at ignore-listed frames {
+[WebServer]   code: 'ECONNRESET'
+[WebServer] }
+[WebServer] ⨯ Error: aborted
+[WebServer]     at ignore-listed frames {
+[WebServer]   code: 'ECONNRESET'
+[WebServer] }
+[WebServer] [browser] Detected `scroll-behavior: smooth` on the `<html>` element. To disable smooth scrolling during route transitions, add `data-scroll-behavior="smooth"` to your <html> element. Learn more: https://nextjs.org/docs/messages/missing-data-scroll-behavior
+[WebServer] [browser] Detected `scroll-behavior: smooth` on the `<html>` element. To disable smooth scrolling during route transitions, add `data-scroll-behavior="smooth"` to your <html> element. Learn more: https://nextjs.org/docs/messages/missing-data-scroll-behavior
+[WebServer] [browser] Detected `scroll-behavior: smooth` on the `<html>` element. To disable smooth scrolling during route transitions, add `data-scroll-behavior="smooth"` to your <html> element. Learn more: https://nextjs.org/docs/messages/missing-data-scroll-behavior
+[WebServer] [browser] Detected `scroll-behavior: smooth` on the `<html>` element. To disable smooth scrolling during route transitions, add `data-scroll-behavior="smooth"` to your <html> element. Learn more: https://nextjs.org/docs/messages/missing-data-scroll-behavior
+[WebServer] [browser] Detected `scroll-behavior: smooth` on the `<html>` element. To disable smooth scrolling during route transitions, add `data-scroll-behavior="smooth"` to your <html> element. Learn more: https://nextjs.org/docs/messages/missing-data-scroll-behavior
+[WebServer] [browser] Detected `scroll-behavior: smooth` on the `<html>` element. To disable smooth scrolling during route transitions, add `data-scroll-behavior="smooth"` to your <html> element. Learn more: https://nextjs.org/docs/messages/missing-data-scroll-behavior
+[WebServer] [WARN] 2026-12-06T13:37:10.048Z API_REQUEST code=ERR_UNAUTHORIZED status=401 path=/api/notifications message="Invalid access token" method=GET durationMs=3
+[WebServer] [WARN] 2026-12-06T13:37:10.794Z API_REQUEST code=ERR_UNAUTHORIZED status=401 path=/api/notifications message="Invalid access token" method=GET durationMs=3
+[WebServer] [WARN] 2026-12-06T13:37:10.803Z API_REQUEST code=ERR_UNAUTHORIZED status=401 path=/api/auth/refresh message="Invalid refresh token" method=POST durationMs=9
+[WebServer] [WARN] 2026-12-06T13:37:10.835Z API_REQUEST code=ERR_UNAUTHORIZED status=401 path=/api/notifications message="Invalid access token" method=GET durationMs=2
+[WebServer] [WARN] 2026-12-06T13:37:10.862Z API_REQUEST code=ERR_UNAUTHORIZED status=401 path=/api/notifications message="Invalid access token" method=GET durationMs=2
+[WebServer] [WARN] 2026-12-06T13:37:10.883Z API_REQUEST code=ERR_UNAUTHORIZED status=401 path=/api/notifications message="Invalid access token" method=GET durationMs=2
+[WebServer] [WARN] 2026-12-06T13:37:10.904Z API_REQUEST code=ERR_UNAUTHORIZED status=401 path=/api/profile message="Invalid access token" method=GET durationMs=2
+[WebServer] [browser] [ERROR] 2026-12-06T13:37:10.914Z CLIENT_ACTION code=ERR_UNAUTHORIZED status=401 path=/api/profile message="Invalid access token"
+[WebServer]     at Logger.write (src/lib/logger.ts:123:22)
+[WebServer]     at Logger.error (src/lib/logger.ts:164:10)
+[WebServer]     at callApi (src/lib/api/call.ts:97:12)
+[WebServer]     at async useApiAction.useCallback[execute] (src/hooks/use-api-action.ts:106:22)
+[WebServer]   121 |     if (typeof window !== "undefined") {
+[WebServer]   122 |       const prefix = `[${level}] ${timestamp} ${context}`
+[WebServer] > 123 |       console[method](
+[WebServer]       |                      ^
+[WebServer]   124 |         `%c${prefix}`,
+[WebServer]   125 |         `color: ${LEVEL_DEV_COLOR[level]}; font-weight: 700`,
+[WebServer]   126 |         body, (src/lib/logger.ts:123:22)
+[WebServer] [WARN] 2026-12-06T13:37:10.936Z API_REQUEST code=ERR_UNAUTHORIZED status=401 path=/api/listings/mine message="Authentication required" method=GET durationMs=2
+[WebServer] [ERROR] 2026-12-06T13:37:11.817Z API_REQUEST code=ERR_STORAGE status=503 path=/api/profile/image message="Storage unavailable" method=POST durationMs=1
+[WebServer] [ERROR] 2026-12-06T13:37:11.889Z API_REQUEST code=ERR_STORAGE status=503 path=/api/profile/image message="Storage unavailable" method=POST durationMs=2
+[WebServer] [browser] Detected `scroll-behavior: smooth` on the `<html>` element. To disable smooth scrolling during route transitions, add `data-scroll-behavior="smooth"` to your <html> element. Learn more: https://nextjs.org/docs/messages/missing-data-scroll-behavior
+[WebServer] [browser] Detected `scroll-behavior: smooth` on the `<html>` element. To disable smooth scrolling during route transitions, add `data-scroll-behavior="smooth"` to your <html> element. Learn more: https://nextjs.org/docs/messages/missing-data-scroll-behavior
+  1) [chromium] › tests/e2e/search/category-sizes.spec.ts:47:1 › changing categories updates sizes immediately, preserves valid sizes and clears incompatible ones
+    Error: expect(locator).toHaveCount(expected) failed
+    Locator:  locator('aside').filter({ has: locator('input[name="gender"]') }).locator('[data-multiselect="sizeIds"]').locator('input[name="sizeIds"][value="s2"]')
+    Expected: 1
+    Received: 0
+    Timeout:  5000ms
+    Call log:
+      - Expect "toHaveCount" locator('aside').filter({ has: locator('input[name="gender"]') }).locator('[data-multiselect="sizeIds"]').locator('input[name="sizeIds"][value="s2"]') with timeout 5000ms
+      - waiting for locator('aside').filter({ has: locator('input[name="gender"]') }).locator('[data-multiselect="sizeIds"]').locator('input[name="sizeIds"][value="s2"]')
+        14 × locator resolved to 0 elements
+           - unexpected value "0"
+      68 |   const option = (id: string) =>
+      69 |     size.locator(`[role="option"]:has([data-option-value="${id}"])`)
+    > 70 |   await expect(saved("s2")).toHaveCount(1)
+         |                             ^
+      71 |   await expect(saved("s3")).toHaveCount(1)
+      72 |   await input.click()
+      73 |   await expect(option("shoe40")).toHaveCount(1)
+        at /Users/yola/Documents/vestyy/web-app/tests/e2e/search/category-sizes.spec.ts:70:29
+    attachment #1: screenshot (image/png) ──────────────────────────────────────
+    test-results/search-category-sizes-chan-a77a8-nd-clears-incompatible-ones-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────
+    Error Context: test-results/search-category-sizes-chan-a77a8-nd-clears-incompatible-ones-chromium/error-context.md
+[WebServer] [ERROR] 2026-12-06T13:37:19.003Z API_REQUEST code=NOT_FOUND status=404 path=/api/listings/00000000-0000-4000-8000-000000000099 message="Listing not found" method=GET durationMs=30
+[WebServer] [browser] Detected `scroll-behavior: smooth` on the `<html>` element. To disable smooth scrolling during route transitions, add `data-scroll-behavior="smooth"` to your <html> element. Learn more: https://nextjs.org/docs/messages/missing-data-scroll-behavior
+[WebServer] [browser] Detected `scroll-behavior: smooth` on the `<html>` element. To disable smooth scrolling during route transitions, add `data-scroll-behavior="smooth"` to your <html> element. Learn more: https://nextjs.org/docs/messages/missing-data-scroll-behavior
+[WebServer] [browser] Detected `scroll-behavior: smooth` on the `<html>` element. To disable smooth scrolling during route transitions, add `data-scroll-behavior="smooth"` to your <html> element. Learn more: https://nextjs.org/docs/messages/missing-data-scroll-behavior
+[WebServer] [browser] Detected `scroll-behavior: smooth` on the `<html>` element. To disable smooth scrolling during route transitions, add `data-scroll-behavior="smooth"` to your <html> element. Learn more: https://nextjs.org/docs/messages/missing-data-scroll-behavior
+[95/106] …multiple dropdown filters survive reload, pagination and clearin
+   2) [chromium] › tests/e2e/search/search.spec.ts:219:3 › multiple dropdown filters survive reload, pagination and clearing (en)
+    Test timeout of 30000ms exceeded.
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for locator('aside').filter({ has: locator('input[name="gender"]') }).locator('[data-multiselect="cityIds"]').visible().getByRole('combobox')
+      368 |     .filter({ visible: true })
+      369 |   const input = field.getByRole("combobox")
+    > 370 |   await input.click()
+          |               ^
+      371 |   const option = field.locator(
+      372 |     `[role="option"]:has([data-option-value="${value}"])`,
+      373 |   )
+        at setMulti (/Users/yola/Documents/vestyy/web-app/tests/e2e/search/search.spec.ts:370:15)
+        at /Users/yola/Documents/vestyy/web-app/tests/e2e/search/search.spec.ts:241:41
+    attachment #1: screenshot (image/png) ──────────────────────────────────────
+    test-results/search-search-multiple-dro-37ab7-pagination-and-clearing-en--chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────
+    Error Context: test-results/search-search-multiple-dro-37ab7-pagination-and-clearing-en--chromium/error-context.md
+[96/106] …3:3 › header search changes city and preserves other filters (de
+  3) [chromium] › tests/e2e/search/search.spec.ts:219:3 › multiple dropdown filters survive reload, pagination and clearing (ar)
+    Test timeout of 30000ms exceeded.
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for locator('aside').filter({ has: locator('input[name="gender"]') }).locator('[data-multiselect="cityIds"]').visible().getByRole('combobox')
+      368 |     .filter({ visible: true })
+      369 |   const input = field.getByRole("combobox")
+    > 370 |   await input.click()
+          |               ^
+      371 |   const option = field.locator(
+      372 |     `[role="option"]:has([data-option-value="${value}"])`,
+      373 |   )
+        at setMulti (/Users/yola/Documents/vestyy/web-app/tests/e2e/search/search.spec.ts:370:15)
+        at /Users/yola/Documents/vestyy/web-app/tests/e2e/search/search.spec.ts:241:41
+    attachment #1: screenshot (image/png) ──────────────────────────────────────
+    test-results/search-search-multiple-dro-37d12-pagination-and-clearing-ar--chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────
+    Error Context: test-results/search-search-multiple-dro-37d12-pagination-and-clearing-ar--chromium/error-context.md
+[97/106] …03:3 › header search changes city and preserves other filters (m
+[WebServer] [browser] Detected `scroll-behavior: smooth` on the `<html>` element. To disable smooth scrolling during route transitions, add `data-scroll-behavior="smooth"` to your <html> element. Learn more: https://nextjs.org/docs/messages/missing-data-scroll-behavior
+[98/106] …spec.ts:336:1 › category redirects preserve repeated filter sele
+[99/106] …c.ts:383:1 › dropdowns support search, keyboard selection and cl
+[WebServer] [browser] Detected `scroll-behavior: smooth` on the `<html>` element. To disable smooth scrolling during route transitions, add `data-scroll-behavior="smooth"` to your <html> element. Learn more: https://nextjs.org/docs/messages/missing-data-scroll-behavior
+[100/106] …12:3 › category dropdown groups parents and selects one categor
+[WebServer] [browser] Detected `scroll-behavior: smooth` on the `<html>` element. To disable smooth scrolling during route transitions, add `data-scroll-behavior="smooth"` to your <html> element. Learn more: https://nextjs.org/docs/messages/missing-data-scroll-behavior
+[101/106] …12:3 › category dropdown groups parents and selects one categor
+[WebServer] [browser] Detected `scroll-behavior: smooth` on the `<html>` element. To disable smooth scrolling during route transitions, add `data-scroll-behavior="smooth"` to your <html> element. Learn more: https://nextjs.org/docs/messages/missing-data-scroll-behavior
+[WebServer] [browser] Detected `scroll-behavior: smooth` on the `<html>` element. To disable smooth scrolling during route transitions, add `data-scroll-behavior="smooth"` to your <html> element. Learn more: https://nextjs.org/docs/messages/missing-data-scroll-behavior
+[102/106] …› multiple color swatches match any selection and can be cleare
+[103/106] …› multiple color swatches match any selection and can be cleare
+  4) [chromium] › tests/e2e/search/search.spec.ts:476:3 › multiple color swatches match any selection and can be cleared (en)
+    Error: expect(locator).toBeChecked() failed
+    Locator: locator('aside').filter({ has: locator('input[name="gender"]') }).locator('fieldset').filter({ has: locator('input[name="colors"]') }).locator('input[value="Brown"]')
+    Expected: checked
+    Timeout: 5000ms
+    Error: element(s) not found
+    Call log:
+      - Expect "toBeChecked" locator('aside').filter({ has: locator('input[name="gender"]') }).locator('fieldset').filter({ has: locator('input[name="colors"]') }).locator('input[value="Brown"]') with timeout 5000ms
+      - waiting for locator('aside').filter({ has: locator('input[name="gender"]') }).locator('fieldset').filter({ has: locator('input[name="colors"]') }).locator('input[value="Brown"]')
+      494 |       .filter({ has: page.locator('input[name="colors"]') })
+      495 |     const color = (value: string) => colors.locator(`input[value="${value}"]`)
+    > 496 |     await expect(color("Brown")).toBeChecked()
+          |                                  ^
+      497 |     await expect(color("Gray")).toBeChecked()
+      498 |     await expect(
+      499 |       page.getByRole("heading", { name: "Sac en cuir vintage" }),
+        at /Users/yola/Documents/vestyy/web-app/tests/e2e/search/search.spec.ts:496:34
+    attachment #1: screenshot (image/png) ──────────────────────────────────────
+    test-results/search-search-multiple-col-01959-tion-and-can-be-cleared-en--chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────
+    Error Context: test-results/search-search-multiple-col-01959-tion-and-can-be-cleared-en--chromium/error-context.md
+[104/106] …3 › Welcome Page › should load welcome page for unauthenticated
+  5) [chromium] › tests/e2e/search/search.spec.ts:476:3 › multiple color swatches match any selection and can be cleared (ar)
+    Error: expect(locator).toBeChecked() failed
+    Locator: locator('aside').filter({ has: locator('input[name="gender"]') }).locator('fieldset').filter({ has: locator('input[name="colors"]') }).locator('input[value="Brown"]')
+    Expected: checked
+    Timeout: 5000ms
+    Error: element(s) not found
+    Call log:
+      - Expect "toBeChecked" locator('aside').filter({ has: locator('input[name="gender"]') }).locator('fieldset').filter({ has: locator('input[name="colors"]') }).locator('input[value="Brown"]') with timeout 5000ms
+      - waiting for locator('aside').filter({ has: locator('input[name="gender"]') }).locator('fieldset').filter({ has: locator('input[name="colors"]') }).locator('input[value="Brown"]')
+      494 |       .filter({ has: page.locator('input[name="colors"]') })
+      495 |     const color = (value: string) => colors.locator(`input[value="${value}"]`)
+    > 496 |     await expect(color("Brown")).toBeChecked()
+          |                                  ^
+      497 |     await expect(color("Gray")).toBeChecked()
+      498 |     await expect(
+      499 |       page.getByRole("heading", { name: "Sac en cuir vintage" }),
+        at /Users/yola/Documents/vestyy/web-app/tests/e2e/search/search.spec.ts:496:34
+    attachment #1: screenshot (image/png) ──────────────────────────────────────
+    test-results/search-search-multiple-col-20521-tion-and-can-be-cleared-ar--chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────
+    Error Context: test-results/search-search-multiple-col-20521-tion-and-can-be-cleared-ar--chromium/error-context.md
+[105/106] …e/welcome.spec.ts:10:3 › Welcome Page › should be publicly acce
+[106/106] … listings under four parent categories, including their subcate
+[WebServer] [browser] Detected `scroll-behavior: smooth` on the `<html>` element. To disable smooth scrolling during route transitions, add `data-scroll-behavior="smooth"` to your <html> element. Learn more: https://nextjs.org/docs/messages/missing-data-scroll-behavior
+  5 failed
+    [chromium] › tests/e2e/search/category-sizes.spec.ts:47:1 › changing categories updates sizes immediately, preserves valid sizes and clears incompatible ones
+    [chromium] › tests/e2e/search/search.spec.ts:219:3 › multiple dropdown filters survive reload, pagination and clearing (en)
+    [chromium] › tests/e2e/search/search.spec.ts:219:3 › multiple dropdown filters survive reload, pagination and clearing (ar)
+    [chromium] › tests/e2e/search/search.spec.ts:476:3 › multiple color swatches match any selection and can be cleared (en)
+    [chromium] › tests/e2e/search/search.spec.ts:476:3 › multiple color swatches match any selection and can be cleared (ar)
+  5 skipped
+  96 passed (1.8m)
+  Serving HTML report at http://localhost:9323. Press Ctrl+C to quit.
+^C

@@ -53,9 +53,7 @@ test("changing categories updates sizes immediately, preserves valid sizes and c
       { name: "vestio_locale", value: "en", domain: "localhost", path: "/" },
     ])
   await page.goto("/search?query=jacket&sizeIds=s2&sizeIds=s3")
-  const panel = page
-    .locator("aside")
-    .filter({ has: page.locator('input[name="gender"]') })
+  const panel = page.locator('aside[aria-label="Filters"], aside[aria-label="الفلاتر"]')
   const category = panel.locator("[data-category-select]").getByRole("combobox")
   const selectCategory = async (name: string) => {
     await category.click()
