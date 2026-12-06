@@ -3,14 +3,12 @@ import { Page, Locator } from '@playwright/test';
 export class HeaderComponent {
   readonly page: Page;
   readonly categoriesButton: Locator;
-  readonly allCategoriesLink: Locator;
   readonly userMenuButton: Locator;
   readonly languageSwitcher: Locator;
 
   constructor(page: Page) {
     this.page = page;
-    this.categoriesButton = page.locator('nav[aria-label] >> div.group').first();
-    this.allCategoriesLink = page.locator('nav[aria-label] >> a').filter({ hasText: /TOUTES|CATEGORIES/i }).first();
+    this.categoriesButton = page.locator('button:has-text("TOUTES"), button:has-text("Toutes"), button:has-text("All")').first();
     this.userMenuButton = page.locator('[aria-haspopup="true"]').filter({ has: page.locator('img, svg') }).first();
     this.languageSwitcher = page.locator('button').filter({ hasText: /FR|AR/ }).first();
   }
