@@ -252,7 +252,7 @@ export default function Header({
                   {parent.subCategories && parent.subCategories.length > 0 && (
                     <div className="absolute top-full end-0 start-0 hidden border-t border-black/10 bg-background shadow-[0_22px_50px_rgba(0,0,0,0.16)] group-hover:block">
                       <div className="mx-auto max-w-[1440px] py-10 content-padding">
-                        <ul className="grid grid-cols-5 gap-x-8 gap-y-4 text-[13px] font-medium tracking-normal normal-case text-black/60">
+                        <ul className="grid grid-flow-col grid-rows-4 gap-x-8 gap-y-4 text-[13px] font-medium tracking-normal normal-case text-black/60">
                           {parent.subCategories.map((child) => (
                             <li key={child.id}>
                               <Link

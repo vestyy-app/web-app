@@ -50,11 +50,6 @@ export default function FilterPanel({
 }: FilterPanelProps) {
   const t = useTranslations()
   const label = useMetadataLabel()
-  const [genders, setGenders] = useState<string[]>(
-    filters.gender === "MALE" || filters.gender === "FEMALE"
-      ? [filters.gender]
-      : [],
-  )
   const [showAllColors, setShowAllColors] = useState(false)
   const colorsId = useId()
   const [selectedColors, setSelectedColors] = useState(() => [
@@ -128,43 +123,7 @@ export default function FilterPanel({
             </button>
           </div>
         )}
-        <fieldset className="min-w-0 border-b border-primary/8 pb-5 pt-0">
-          <legend className="float-start mb-3 w-full text-sm font-bold">
-            {t("filters.gender")}
-          </legend>
-          <input
-            type="hidden"
-            name="gender"
-            value={genders.length === 1 ? genders[0] : ""}
-          />
-          <div className="grid clear-both grid-cols-2 gap-2">
-            {(["MALE", "FEMALE"] as const).map((gender) => (
-              <label key={gender} className="cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={genders.includes(gender)}
-                  onChange={(event) =>
-                    setGenders(
-                      event.target.checked
-                        ? [...genders, gender]
-                        : genders.filter((value) => value !== gender),
-                    )
-                  }
-                  className="peer sr-only"
-                />
-                <span className="flex min-h-10 items-center justify-center gap-2 rounded-xl border border-primary/10 px-2 py-2 text-sm font-semibold text-primary/65 transition hover:border-primary/25 peer-checked:border-deep-accent peer-checked:bg-deep-accent/6 peer-checked:text-deep-accent peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-deep-accent">
-                  {gender === "MALE" ? (
-                    <MaleIcon className="size-4" />
-                  ) : (
-                    <FemaleIcon className="size-4" />
-                  )}
-                  {t(gender === "MALE" ? "filters.male" : "filters.female")}
-                </span>
-              </label>
-            ))}
-          </div>
-        </fieldset>
-        <div className="border-b border-primary/8 py-5">
+        <div className="border-b border-primary/8 pb-5 pt-0">
           <MultiSelect
             name="cityIds"
             label={t("sell.cities")}
