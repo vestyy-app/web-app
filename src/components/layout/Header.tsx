@@ -29,7 +29,6 @@ import { categoryHref } from "@/lib/category-utils"
 import HeaderSearch from "@/components/layout/HeaderSearch"
 import {
   HeaderNavSkeleton,
-  MegaMenuSkeleton,
 } from "@/components/layout/HeaderSkeletons"
 
 interface HeaderProps {
@@ -50,7 +49,6 @@ export default function Header({
   const t = useTranslations()
   const label = useMetadataLabel()
   const [mobileOpen, setMobileOpen] = useState(false)
-  const [megaOpen, setMegaOpen] = useState(false)
   const [selectedCityId, setSelectedCityId] = useState(
     searchCityIds.split(",")[0] ?? "",
   )
@@ -224,7 +222,6 @@ export default function Header({
           mobileOpen={mobileOpen}
           onMenuToggle={() => {
             setCitySelectorOpen(false)
-            setMegaOpen(false)
             setMobileOpen(!mobileOpen)
           }}
         />
@@ -239,78 +236,57 @@ export default function Header({
               className="flex h-12 min-w-0 flex-1 items-center gap-5 overflow-x-auto text-[11px] font-bold tracking-[0.06em] whitespace-nowrap uppercase sm:gap-8 sm:text-xs"
               aria-label={t("header.categoriesAria")}
             >
-              <div
-                className="group hidden h-full lg:block"
-                onMouseEnter={() => setMegaOpen(true)}
-                onMouseLeave={() => setMegaOpen(false)}
-                onFocus={() => setMegaOpen(true)}
-                onBlur={(event) => {
-                  if (!event.currentTarget.contains(event.relatedTarget))
-                    setMegaOpen(false)
-                }}
+              <Link
+                href="/"
+                className="flex h-full items-center hover:text-deep-accent"
               >
-                <button
-                  className="flex h-full items-center gap-1.5 text-deep-accent"
-                  aria-expanded={megaOpen}
-                >
-                  {t("header.allCategories")}{" "}
-                  <ChevronIcon
-                    className={`h-4 w-4 transition ${
-                      megaOpen ? "rotate-180" : ""
-                    }`}
-                  />
-                </button>
-                {megaOpen &&
-                  (loading ? (
-                    <MegaMenuSkeleton />
-                  ) : (
-                    <div className="absolute top-full end-0 start-0 border-t border-black/10 bg-background shadow-[0_22px_50px_rgba(0,0,0,0.16)]">
-                      <div className="mx-auto grid max-w-[1440px] grid-cols-6 gap-8 py-10 content-padding">
-                        {categories.map((parent, index) => (
-                          <div
-                            key={parent.id}
-                            className={
-                              index < 5
-                                ? "min-w-0 border-e border-black/10 pe-4"
-                                : "min-w-0"
-                            }
+                {t("header.allCategories")}
+              </Link>
+              {categories.map((parent) => (
+                <div key={parent.id} className="group relative h-full">
+                  <Link
+                    href={categoryHref(parent.name)}
+                    className="flex h-full items-center hover:text-deep-accent"
+                  >
+                    {label(parent.name)}
+                  </Link>
+
+                  {parent.subCategories && parent.subCategories.length > 0 && (
+                    <div className="invisible absolute top-full start-0 z-50 min-w-[220px] border-t border-black/10 bg-background opacity-0 shadow-[0_22px_50px_rgba(0,0,0,0.16)] transition-all group-hover:visible group-hover:opacity-100">
+                      <div
+                        className="grid gap-x-8 gap-y-4 p-6"
+                        style={{
+                          gridTemplateColumns: `repeat(${Math.ceil(
+                            parent.subCategories.length / 5,
+                          )}, minmax(150px, 1fr))`,
+                        }}
+                      >
+                        {Array.from({
+                          length: Math.ceil(parent.subCategories.length / 5),
+                        }).map((_, colIndex) => (
+                          <ul
+                            key={colIndex}
+                            className="space-y-2.5 text-[13px] font-medium tracking-normal normal-case text-black/60"
                           >
-                            <Link
-                              href={categoryHref(parent.name)}
-                              title={label(parent.name)}
-                              onClick={() => setMegaOpen(false)}
-                              className="mb-4 block truncate text-base font-black tracking-tight normal-case text-primary hover:text-deep-accent"
-                            >
-                              {label(parent.name)}
-                            </Link>
-                            <ul className="space-y-2.5 text-[13px] font-medium tracking-normal normal-case text-black/60">
-                              {parent.subCategories?.map((child) => (
+                            {parent.subCategories
+                              ?.slice(colIndex * 5, colIndex * 5 + 5)
+                              .map((child) => (
                                 <li key={child.id}>
                                   <Link
                                     href={categoryHref(parent.name, child.name)}
                                     title={label(child.name)}
-                                    onClick={() => setMegaOpen(false)}
                                     className="block truncate hover:text-deep-accent hover:underline"
                                   >
                                     {label(child.name)}
                                   </Link>
                                 </li>
                               ))}
-                            </ul>
-                          </div>
+                          </ul>
                         ))}
                       </div>
                     </div>
-                  ))}
-              </div>
-              {categories.map((parent) => (
-                <Link
-                  key={parent.id}
-                  href={categoryHref(parent.name)}
-                  className="hover:text-deep-accent"
-                >
-                  {label(parent.name)}
-                </Link>
+                  )}
+                </div>
               ))}
             </nav>
           )}
@@ -463,8 +439,8 @@ export default function Header({
               className="mt-6 border-t border-primary/8 pt-5"
             >
               <Link
-                href="/search"
-                className="mb-3 block text-sm font-black text-deep-accent"
+                href="/"
+                className="mb-3 block text-sm font-bold"
               >
                 {t("header.allCategories")}
               </Link>
