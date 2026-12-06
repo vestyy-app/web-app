@@ -1,5 +1,6 @@
 "use client"
 
+import { DEFAULT_PAGE_SIZE } from "@/lib/pagination"
 import { useRef, useState } from "react"
 import { useTranslations } from "next-intl"
 import { useNotifications } from "@/components/shared/NotificationProvider"
@@ -20,7 +21,7 @@ export function useFavorites(enabled = true, visibleIds?: string[]) {
     () =>
       listingsApi.favorites(
         visibleIds ? 0 : page,
-        visibleIds ? 100 : 12,
+        visibleIds ? 100 : DEFAULT_PAGE_SIZE,
         visibleIds,
       ),
     {

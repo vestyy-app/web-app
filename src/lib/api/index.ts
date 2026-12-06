@@ -1,3 +1,4 @@
+import { DEFAULT_PAGE_SIZE } from "@/lib/pagination"
 import { metadataApi } from "@/lib/api/metadata"
 import {
   createListingAction,
@@ -56,7 +57,7 @@ export const authApi = {
  */
 export const listingsApi = {
   /** Get paginated listings */
-  list: (page = 0, size = 12) => getListingsAction(page, size),
+  list: (page = 0, size = DEFAULT_PAGE_SIZE) => getListingsAction(page, size),
   /** Get single listing by ID */
   get: (id: string) => getListingAction(id),
   mine: getMyListingsAction,

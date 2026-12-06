@@ -1,5 +1,6 @@
 "use client"
 
+import { DEFAULT_PAGE_SIZE } from "@/lib/pagination"
 import { useState } from "react"
 import Header from "@/components/layout/Header"
 import Footer from "@/components/layout/Footer"
@@ -42,14 +43,17 @@ function ProfileContent() {
   const [imageUploading, setImageUploading] = useState(false)
   const [uploadedImageKey, setUploadedImageKey] = useState<string | null>()
   const profileQuery = useApiQuery(profileApi.get, { loading: false })
-  const listingsQuery = useApiQuery(() => listingsApi.mine(page, 12), {
-    deps: [page],
-    onSuccess: (result) => {
-      if (page > 0 && page >= result.totalPages)
-        setPage(Math.max(0, result.totalPages - 1))
+  const listingsQuery = useApiQuery(
+    () => listingsApi.mine(page, DEFAULT_PAGE_SIZE),
+    {
+      deps: [page],
+      onSuccess: (result) => {
+        if (page > 0 && page >= result.totalPages)
+          setPage(Math.max(0, result.totalPages - 1))
+      },
+      loading: false,
     },
-    loading: false,
-  })
+  )
 
   const profile = profileQuery.data
   const imageKey =

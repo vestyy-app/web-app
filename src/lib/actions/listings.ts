@@ -2,6 +2,7 @@
 
 /** Partial listing payload returned by the backend before normalization. */
 
+import { DEFAULT_PAGE_SIZE } from "@/lib/pagination"
 import { z } from "zod"
 
 import { runAction, type ApiResult } from "@/lib/api/action-result.ts"
@@ -49,7 +50,7 @@ function normalizeListing(data: ListingResponse): Listing {
 
 export async function getListingsAction(
   page = 0,
-  size = 12,
+  size = DEFAULT_PAGE_SIZE,
 ): Promise<ApiResult<PaginatedResponse<ListingSummary>>> {
   return runAction(async () => {
     const response = await request<unknown>(
@@ -59,6 +60,21 @@ export async function getListingsAction(
     )
     return paginatedResponseSchema(ListingSummarySchema).parse(response)
   })
+}
+
+export async function getLatestListingsAction(
+  page = 0,
+  size = DEFAULT_PAGE_SIZE,
+): Promise<ApiResult<PaginatedResponse<ListingSummary>>> {
+  return runAction(async () =>
+    paginatedResponseSchema(ListingSummarySchema).parse(
+      await request<unknown>(
+        `/api/listings/latest?page=${page}&size=${size}`,
+        {},
+        false,
+      ),
+    ),
+  )
 }
 
 export async function searchListingsAction(
@@ -93,7 +109,7 @@ export async function getListingAction(
 
 export async function getFavoritesAction(
   page = 0,
-  size = 12,
+  size = DEFAULT_PAGE_SIZE,
   listingIds?: string[],
 ): Promise<ApiResult<PaginatedResponse<ListingSummary>>> {
   return runAction(async () => {
@@ -129,7 +145,7 @@ export async function getPendingListingsAction(
 
 export async function getMyListingsAction(
   page = 0,
-  size = 12,
+  size = DEFAULT_PAGE_SIZE,
 ): Promise<ApiResult<PaginatedResponse<ListingSummary>>> {
   return runAction(async () =>
     paginatedResponseSchema(ListingSummarySchema).parse(

@@ -1,5 +1,6 @@
 "use client"
 
+import { DEFAULT_PAGE_SIZE } from "@/lib/pagination"
 import Link from "next/link"
 import { useState, useEffect } from "react"
 import { useRealtimeNotifications } from "@/components/shared/RealtimeProvider"
@@ -9,7 +10,7 @@ import ListingGrid from "@/components/shared/ListingGrid"
 import { useApiQuery } from "@/hooks/use-api-query"
 import { listingsApi } from "@/lib/api"
 
-const pageSize = 12
+const pageSize = DEFAULT_PAGE_SIZE
 export default function PendingListings({ columns }: { columns?: string }) {
   const t = useTranslations()
   const [page, setPage] = useState(0)

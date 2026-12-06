@@ -1,5 +1,6 @@
 "use client"
 
+import { DEFAULT_PAGE_SIZE } from "@/lib/pagination"
 import { useState } from "react"
 import { ArrowIcon } from "@/components/shared/Icons"
 import { listingsApi, ListingSummary } from "@/lib/api"
@@ -22,7 +23,7 @@ interface ProductGridProps {
 export default function ProductGrid({
   title,
   subtitle,
-  limit = 12,
+  limit = DEFAULT_PAGE_SIZE,
   compact = false,
   authenticated = false,
 }: ProductGridProps) {

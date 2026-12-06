@@ -59,7 +59,7 @@ test("search pages preserve filters, stop at the last page, and recover stale UR
   page,
   request,
 }) => {
-  const { prefix, items } = await seed(request, 13)
+  const { prefix, items } = await seed(request, 21)
   try {
     await session(page)
     await page.goto(`/search?query=${prefix}&cityIds=1`)
@@ -75,7 +75,7 @@ test("search pages preserve filters, stop at the last page, and recover stale UR
       .click()
     await expect(page).toHaveURL(new RegExp(`query=${prefix}&cityIds=1&page=1`))
     await expect(
-      page.getByRole("img", { name: items[12].title, exact: true }),
+      page.getByRole("img", { name: items[20].title, exact: true }),
     ).toBeVisible()
     await expect(
       page.getByRole("img", { name: items[0].title, exact: true }),
@@ -95,7 +95,7 @@ test("search pages preserve filters, stop at the last page, and recover stale UR
     await page.goto(`/search?query=${prefix}&page=99`)
     await expect(page).toHaveURL(new RegExp(`query=${prefix}&page=1$`))
     await expect(
-      page.getByRole("img", { name: items[12].title, exact: true }),
+      page.getByRole("img", { name: items[20].title, exact: true }),
     ).toBeVisible()
   } finally {
     await cleanup(request, items)
@@ -106,7 +106,7 @@ test("favorites return to the preceding page when its last saved item is removed
   page,
   request,
 }) => {
-  const { items } = await seed(request, 13)
+  const { items } = await seed(request, 21)
   const token = `notification-test-favorites-${randomUUID()}`
   try {
     for (const { id } of items)
@@ -130,7 +130,7 @@ test("favorites return to the preceding page when its last saved item is removed
       page.getByRole("img", { name: items[0].title, exact: true }),
     ).toHaveCount(0)
     await expect(
-      page.getByRole("img", { name: items[12].title, exact: true }),
+      page.getByRole("img", { name: items[20].title, exact: true }),
     ).toBeVisible()
     await expect(pagination).toHaveCount(0)
   } finally {
@@ -188,9 +188,9 @@ test("pending listing pages and offer drawer pages are reachable on mobile", asy
   page,
   request,
 }) => {
-  const { items } = await seed(request, 13, "PENDING")
+  const { items } = await seed(request, 21, "PENDING")
   const token = `notification-test-${randomUUID()}`
-  const offers = Array.from({ length: 13 }, (_, index) => ({
+  const offers = Array.from({ length: 21 }, (_, index) => ({
     offer: {
       id: randomUUID(),
       listingId: randomUUID(),
@@ -220,7 +220,7 @@ test("pending listing pages and offer drawer pages are reachable on mobile", asy
       .getByRole("button", { name: "Next page", exact: true })
       .click()
     await expect(
-      page.getByRole("img", { name: items[12].title, exact: true }),
+      page.getByRole("img", { name: items[20].title, exact: true }),
     ).toBeVisible()
     // The header's offer entry opens the same paginated inbox on mobile.
     await page.getByRole("button", { name: "Open menu", exact: true }).click()
@@ -232,7 +232,7 @@ test("pending listing pages and offer drawer pages are reachable on mobile", asy
     const dialog = page.getByRole("dialog")
     await dialog.getByRole("button", { name: "Next page", exact: true }).click()
     await expect(
-      dialog.getByRole("link", { name: "Paged offer 12", exact: true }),
+      dialog.getByRole("link", { name: "Paged offer 20", exact: true }),
     ).toBeVisible()
     await expect(
       dialog.getByRole("link", { name: "Paged offer 0", exact: true }),

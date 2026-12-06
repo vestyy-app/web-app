@@ -346,6 +346,7 @@ const en: Dictionary = {
     shareMore: "More",
   },
   search: {
+    latestTitle: "Latest listings",
     previewTitle: "Results preview",
     listingSize: "Size: {sizes}",
     viewResults: "View all results",

@@ -235,7 +235,7 @@ export default function Header({
               aria-label={t("header.categoriesAria")}
             >
               <Link
-                href="/search"
+                href="/latest"
                 className="flex h-full items-center gap-1.5 text-deep-accent"
               >
                 {t("header.allCategories")} <ChevronIcon className="h-4 w-4" />
@@ -421,7 +421,7 @@ export default function Header({
               className="mt-6 border-t border-primary/8 pt-5"
             >
               <Link
-                href="/search"
+                href="/latest"
                 className="mb-3 block text-sm font-black text-deep-accent"
               >
                 {t("header.allCategories")}

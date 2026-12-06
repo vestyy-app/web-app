@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation"
 import Pagination from "@/components/shared/Pagination"
-import { paginationPages } from "@/lib/pagination"
+import { DEFAULT_PAGE_SIZE, paginationPages } from "@/lib/pagination"
 import { Suspense } from "react"
 import { cookies } from "next/headers"
 import Link from "next/link"
@@ -15,11 +15,14 @@ import {
   searchGridColumns,
 } from "@/components/shared/ListingSkeletons"
 import { AUTH_INDICATOR_COOKIE } from "@/constants/auth"
-import { searchListingsAction } from "@/lib/actions/listings"
+import {
+  getLatestListingsAction,
+  searchListingsAction,
+} from "@/lib/actions/listings"
 import type { Category } from "@/lib/api/schemas"
 import { categoryHref } from "@/lib/category-utils"
 
-const pageSize = 12
+const pageSize = DEFAULT_PAGE_SIZE
 const searchKeys = [
   "query",
   "brandId",
@@ -38,9 +41,11 @@ export type ListingSearchParams = Record<string, string | string[] | undefined>
 export default async function ListingBrowsePage({
   searchParams,
   categoryPath = [],
+  browsePath = "/search",
 }: {
   searchParams: Promise<ListingSearchParams>
   categoryPath?: Category[]
+  browsePath?: "/search" | "/latest"
 }) {
   const [input, t, cookieStore] = await Promise.all([
     searchParams,
@@ -51,7 +56,7 @@ export default async function ListingBrowsePage({
   const label = (name: string) => metadataLabel(name, locale)
   const category = categoryPath.at(-1)
   const categoryNames = categoryPath.map(({ name }) => name)
-  const path = category ? categoryHref(...categoryNames) : "/search"
+  const path = category ? categoryHref(...categoryNames) : browsePath
   const params = new URLSearchParams()
   for (const key of searchKeys) {
     const value = input[key]
@@ -120,7 +125,9 @@ export default async function ListingBrowsePage({
         )}
         <h1 className="mb-4 break-words text-4xl font-black tracking-tight">
           {(category ? label(category.name) : undefined) ??
-            (query ? t("search.queryTitle", { query }) : t("search.title"))}
+            (query
+              ? t("search.queryTitle", { query })
+              : t(path === "/latest" ? "search.latestTitle" : "search.title"))}
         </h1>
         {category?.description && (
           <p className="mb-4">{category.description}</p>
@@ -195,14 +202,16 @@ async function SearchPageResults({
 }) {
   const params = new URLSearchParams(filters)
   const [result, t] = await Promise.all([
-    searchListingsAction(
-      {
-        ...Object.fromEntries(params),
-        ...(categoryId && { categoryId, includeSubcategories: "true" }),
-      },
-      page,
-      pageSize,
-    ),
+    path === "/latest" && !params.size
+      ? getLatestListingsAction(page, pageSize)
+      : searchListingsAction(
+          {
+            ...Object.fromEntries(params),
+            ...(categoryId && { categoryId, includeSubcategories: "true" }),
+          },
+          page,
+          pageSize,
+        ),
     getTranslations(),
   ])
 

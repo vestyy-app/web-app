@@ -1,5 +1,6 @@
 "use server"
 
+import { DEFAULT_PAGE_SIZE } from "@/lib/pagination"
 import { z } from "zod"
 import { runAction } from "@/lib/api/action-result"
 import { parseInput } from "@/lib/api/validation"
@@ -31,7 +32,7 @@ const OfferSummarySchema = z.object({
 export async function getOffersAction(
   direction: "sent" | "received",
   page = 0,
-  size = 12,
+  size = DEFAULT_PAGE_SIZE,
 ) {
   return runAction(async () => {
     const type = z.enum(["sent", "received"]).parse(direction)

@@ -127,7 +127,7 @@ const categoryNames = Object.fromEntries(
 
 function paginated(items, query) {
   const page = Number(query.get("page") ?? "0")
-  const size = Number(query.get("size") ?? "12")
+  const size = Number(query.get("size") ?? "20")
   return { items: items.slice(page * size, (page + 1) * size), totalPages: Math.ceil(items.length / size), totalElements: items.length, size, page }
 }
 
@@ -772,7 +772,7 @@ async function handle(req, res, pathname, query) {
       }
 
       const page = Number(query.get("page") ?? "0")
-      const size = Number(query.get("size") ?? "12")
+      const size = Number(query.get("size") ?? "20")
       const pendingListings = [
         {
           ...listings[0],
@@ -790,7 +790,7 @@ async function handle(req, res, pathname, query) {
 
     case "GET /api/listings/search": {
       const page = Number(query.get("page") ?? "0")
-      const size = Number(query.get("size") ?? "12")
+      const size = Number(query.get("size") ?? "20")
       const term = (query.get("query") ?? "").trim().toLowerCase()
       const selected = (key) => query.getAll(key).flatMap((value) => value.split(",")).filter(Boolean)
       const colors = selected("colors").map((color) => color.trim().toLowerCase())
@@ -830,6 +830,7 @@ async function handle(req, res, pathname, query) {
       return json(res, 200, paginated(listings.filter((listing) => listing.userId === profile.id && (!status || listing.status === status)).map(listingSummary), query))
     }
 
+    case "GET /api/listings/latest":
     case "GET /api/listings": {
       return json(res, 200, paginated(listings.filter((listing) => listing.status === "AVAILABLE").map(listingSummary), query))
     }

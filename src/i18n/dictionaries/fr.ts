@@ -350,6 +350,7 @@ const fr = {
     shareMore: "More",
   },
   search: {
+    latestTitle: "Dernières annonces",
     previewTitle: "Aperçu des résultats",
     listingSize: "Taille : {sizes}",
     viewResults: "Voir tous les résultats",

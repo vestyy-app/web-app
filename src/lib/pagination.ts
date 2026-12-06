@@ -1,3 +1,5 @@
+export const DEFAULT_PAGE_SIZE = 20
+
 /** Keep navigation bounded even when a result has thousands of pages. */
 export function paginationPages(currentPage: number, totalPages: number) {
   const pages = new Set([1, totalPages])

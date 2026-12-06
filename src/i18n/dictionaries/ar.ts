@@ -341,6 +341,7 @@ const ar: Dictionary = {
     shareMore: "المزيد",
   },
   search: {
+    latestTitle: "أحدث الإعلانات",
     previewTitle: "معاينة النتائج",
     listingSize: "المقاس: {sizes}",
     viewResults: "عرض كل النتائج",
