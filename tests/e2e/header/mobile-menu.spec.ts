@@ -45,7 +45,7 @@ test("mobile navigation fills the viewport and restores the page when dismissed"
     .not.toBe("hidden")
   await toggle.click()
   await menu.getByRole("link", { name: "All categories", exact: true }).click()
-  await expect(page).toHaveURL(/\/search/)
+  await expect(page).toHaveURL(/\/($|welcome)/)
   await expect(menu).toHaveCount(0)
   await toggle.click()
   await page.setViewportSize({ width: 1280, height: 900 })

@@ -10,15 +10,24 @@ test.describe('Header Categories Dropdown', () => {
     await page.goto('/');
   });
 
-  test('should open categories dropdown', async ({ page }) => {
-    // Look for "All Categories" or similar button
-    const categoriesBtn = page.locator('button').filter({ hasText: /TOUT|CATÉGORIES|CATEGORIES/i }).first();
-    if (await categoriesBtn.isVisible()) {
-      await categoriesBtn.click();
-      await page.waitForTimeout(300);
-      // Dropdown should be visible
-      const dropdown = page.locator('[role="menu"], .absolute').first();
+  test('should link "All Categories" to home page', async ({ page }) => {
+    const allCategories = header.allCategoriesLink;
+    await expect(allCategories).toBeVisible();
+    await expect(allCategories).toHaveAttribute('href', '/');
+  });
+
+  test('should show subcategories on hover', async ({ page }) => {
+    const category = header.categoriesButton;
+    if (await category.isVisible()) {
+      await category.hover();
+      
+      const dropdown = category.locator('div.invisible').first();
+      // It becomes visible on hover via group-hover:visible
       await expect(dropdown).toBeVisible();
+      
+      const subcategories = dropdown.locator('a');
+      const count = await subcategories.count();
+      expect(count).toBeGreaterThan(0);
     }
   });
 });
