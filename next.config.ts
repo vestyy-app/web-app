@@ -19,7 +19,7 @@ const nextConfig: NextConfig = {
       },
     ],
   },
-};
+}
 
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts")
 
