@@ -27,9 +27,7 @@ import Link from "next/link"
 import Image from "next/image"
 import { categoryHref } from "@/lib/category-utils"
 import HeaderSearch from "@/components/layout/HeaderSearch"
-import {
-  HeaderNavSkeleton,
-} from "@/components/layout/HeaderSkeletons"
+import { HeaderNavSkeleton } from "@/components/layout/HeaderSkeletons"
 
 interface HeaderProps {
   searchQuery?: string
@@ -438,10 +436,7 @@ export default function Header({
               aria-label={t("header.categoriesAria")}
               className="mt-6 border-t border-primary/8 pt-5"
             >
-              <Link
-                href="/"
-                className="mb-3 block text-sm font-bold"
-              >
+              <Link href="/" className="mb-3 block text-sm font-bold">
                 {t("header.allCategories")}
               </Link>
               {loading ? (
