@@ -28,6 +28,7 @@ const cities = [
   { id: "1", name: "Casablanca" },
   { id: "2", name: "Rabat" },
   { id: "3", name: "Marrakech" },
+  { id: "a8b9fced-0ff9-4a0e-b309-e7c456754e01", name: "Tangier" },
 ]
 
 const categories = [
@@ -83,7 +84,10 @@ for (const category of categories) {
 }
 categories.push(
   { id: "c3", name: "Shoes", parentId: null, sizeGroupId: "sg2", subCategories: [] },
-  { id: "c4", name: "Accessories", parentId: null, sizeGroupId: null, subCategories: [] },
+  // UUID-backed child exercises production listing input validation without changing root categories.
+  { id: "c4", name: "Accessories", parentId: null, sizeGroupId: null, subCategories: [
+    { id: "a8b9fced-0ff9-4a0e-b309-e7c456754e02", name: "Travel", parentId: "c4", sizeGroupId: null, subCategories: [] },
+  ] },
 )
 
 const sizes = [

@@ -595,6 +595,7 @@ const fr = {
       priceInvalid: "Saisissez un prix supérieur à zéro.",
       quantityInvalid:
         "Saisissez une quantité entière entre 1 et 2 147 483 647.",
+      contactTypesRequired: "Sélectionnez au moins un mode de remise.",
       citiesRequired: "Sélectionnez au moins une ville.",
       publishError: "Impossible d’enregistrer votre annonce. Réessayez.",
       uploadError:
@@ -627,6 +628,7 @@ const fr = {
     cities: "Villes",
     quantity: "Quantité disponible",
     contact: "Mode de remise",
+    contactHint: "Sélectionnez tous les modes de remise que vous proposez.",
     contactTypes: {
       MEETUP: "Remise en main propre",
       DELIVERY: "Livraison",

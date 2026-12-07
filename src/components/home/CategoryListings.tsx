@@ -13,6 +13,9 @@ import type { Category } from "@/lib/api/schemas"
 import { searchListingsAction } from "@/lib/actions/listings"
 import { categoryHref } from "@/lib/category-utils"
 
+const welcomeListingColumns = "grid-cols-2 sm:grid-cols-3 lg:grid-cols-5"
+const listingsPerCategory = 5
+
 export default function CategoryListings() {
   const { data, loading } = useApiQuery(profileApi.getCategories, {
     critical: true,
@@ -28,7 +31,11 @@ export default function CategoryListings() {
       className="main-container space-y-[1.6rem] pt-0 pb-16 sm:space-y-8 sm:pb-20"
     >
       {loading ? (
-        <ListingGridSkeleton count={4} compactImages />
+        <ListingGridSkeleton
+          count={listingsPerCategory}
+          columns={welcomeListingColumns}
+          compactImages
+        />
       ) : (
         categories.map((category) => (
           <CategoryListingSection key={category.id} category={category} />
@@ -47,7 +54,7 @@ function CategoryListingSection({ category }: { category: Category }) {
       searchListingsAction(
         { categoryId: category.id, includeSubcategories: "true" },
         0,
-        4,
+        listingsPerCategory,
       ),
     { deps: [category.id], loading: false },
   )
@@ -83,9 +90,14 @@ function CategoryListingSection({ category }: { category: Category }) {
           {t("search.loadError")}
         </p>
       ) : loading ? (
-        <ListingGridSkeleton count={4} compactImages />
+        <ListingGridSkeleton
+          count={listingsPerCategory}
+          columns={welcomeListingColumns}
+          compactImages
+        />
       ) : (
         <ListingGrid
+          columns={welcomeListingColumns}
           compactImages
           listings={data?.items ?? []}
           emptyMessage={t("listings.empty")}
