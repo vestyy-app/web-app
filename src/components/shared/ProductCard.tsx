@@ -179,7 +179,7 @@ export default function ProductCard({
       <div className="pt-4">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0 flex-1">
-            <div className="flex h-18 items-end">
+            <div className="h-18">
               <h3 className="line-clamp-3 break-words font-bold leading-6">
                 {href ? (
                   <Link
@@ -222,7 +222,7 @@ export default function ProductCard({
               firstName={sellerFirstName ?? undefined}
               lastName={sellerLastName ?? undefined}
               size="sm"
-              className="h-5 w-5 text-[8px]"
+              className="h-7 w-7 text-[10px]"
             />
             <span className="truncate">{sellerName}</span>
           </span>
