@@ -28,7 +28,7 @@ export default function NotificationFeed({
   } = useRealtimeNotifications()
   const items = preview ? notifications.slice(0, 5) : notifications
   return (
-    <div aria-busy={loading || loadingMore}>
+    <div aria-busy={loading || loadingMore || saving}>
       {error && (
         <div role="alert" className="px-5 py-4 text-sm">
           <p>{t("loadError")}</p>

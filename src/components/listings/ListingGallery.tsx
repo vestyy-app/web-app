@@ -23,8 +23,15 @@ export default function ListingGallery({
   } | null>(null)
   const visible = photos.slice(0, 5)
   const count = visible.length
-  const columns =
-    count === 5 ? "grid-cols-4" : count > 1 ? "grid-cols-2" : "grid-cols-1"
+  const columns = count > 1 ? "grid-cols-4" : "grid-cols-1"
+
+  function tileLayout(index: number) {
+    if (count <= 1) return ""
+    if (count === 2) return "col-span-2"
+    if (index === 0) return "col-span-2 row-span-2"
+    if (count === 3 || (count === 4 && index === 3)) return "col-span-2"
+    return ""
+  }
 
   const aspect =
     count === 2 ? "aspect-[8/5]" : count > 2 ? "aspect-square" : "aspect-[4/5]"
@@ -75,7 +82,7 @@ export default function ListingGallery({
 
   return (
     <>
-      <div className="min-w-0 self-start overflow-hidden border border-black/10 bg-white md:sticky md:top-4 md:border-e-0">
+      <div className="min-w-0 self-start overflow-hidden border border-black/10 bg-white">
         <div
           className={`grid gap-1 bg-[#e9ecf0] ${aspect} ${columns} ${
             count > 2 ? "grid-rows-2" : "grid-rows-1"
@@ -98,13 +105,9 @@ export default function ListingGallery({
                 })}
                 aria-haspopup="dialog"
                 onClick={() => setActive(index)}
-                className={`group relative min-h-0 min-w-0 cursor-zoom-in overflow-hidden focus-visible:z-10 focus-visible:outline-4 focus-visible:-outline-offset-4 focus-visible:outline-accent ${
-                  index === 0 && (count === 3 || count === 5)
-                    ? count === 5
-                      ? "col-span-2 row-span-2"
-                      : "row-span-2"
-                    : ""
-                }`}
+                className={`group relative min-h-0 min-w-0 cursor-zoom-in overflow-hidden focus-visible:z-10 focus-visible:outline-4 focus-visible:-outline-offset-4 focus-visible:outline-accent ${tileLayout(
+                  index,
+                )}`}
               >
                 {image(
                   index,
@@ -113,25 +116,18 @@ export default function ListingGallery({
                 {index === 4 && photos.length > 5 && (
                   <span
                     aria-hidden="true"
-                    className="absolute inset-0 grid place-items-center bg-black/50 text-2xl font-bold text-white"
+                    className="absolute inset-0 flex flex-col items-center justify-center gap-1 bg-black/60 p-2 text-center font-bold text-white"
                   >
-                    +{photos.length - 5}
+                    <span className="text-2xl">+{photos.length - 5}</span>
+                    <span className="text-xs sm:text-sm">
+                      {t("viewMorePhotos")}
+                    </span>
                   </span>
                 )}
               </button>
             ))
           )}
         </div>
-        {count > 0 && (
-          <button
-            type="button"
-            onClick={() => setActive(0)}
-            aria-haspopup="dialog"
-            className="w-full px-4 py-3 text-sm font-bold hover:bg-background focus-visible:outline-accent"
-          >
-            {t("viewAllPhotos", { count: photos.length })}
-          </button>
-        )}
       </div>
       {active !== null && (
         <Modal title={title} size="full" onClose={() => setActive(null)}>

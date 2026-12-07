@@ -116,6 +116,7 @@ test("saved history, automatic reading, pagination, and AppSync reconnect stay s
         ),
       )
       .toBe(true)
+    await expect(inbox).toHaveAttribute("aria-busy", "false")
   }
   const reloadInbox = async () => {
     await drawer
@@ -174,7 +175,7 @@ test("saved history, automatic reading, pagination, and AppSync reconnect stay s
   ).toBeVisible()
   await expect(
     inbox.getByRole("link", { name: "Voir mon article", exact: true }),
-  ).toHaveAttribute("href", `/listings/${live.listingId}`)
+  ).toHaveAttribute("href", `/listings/live-shirt-${live.listingId}`)
   emit()
   await expect
     .poll(() => logs.filter((line) => line.includes("APPSYNC_EVENT")).length)
@@ -307,7 +308,8 @@ test("saved history, automatic reading, pagination, and AppSync reconnect stay s
     .click()
   await page.setViewportSize({ width: 390, height: 844 })
   await page.locator("#header-mobile-toggle").click()
-  await bell(1).click()
+  await page.locator("#header-mobile-menu").getByRole("button", { name: "Notifications", exact: true }).click()
+  await expect(drawer).toBeVisible()
   await expect(bell(0)).toBeVisible()
   await page.screenshot({ path: "/tmp/vestio-notification-history.png" })
   await page.context().clearCookies()
@@ -953,8 +955,8 @@ for (const locale of ["fr", "ar"] as const) {
       params: null,
       createdAt: new Date().toISOString(),
     }
-    messages.push(incoming)
-    await seed()
+    // Keep the incoming message out of saved history while validating rejection;
+    // a legitimate catch-up request after sending must not make it appear first.
     emit(incoming, randomUUID()) // Invalid envelope/message ID pairing must be ignored.
     await expect
       .poll(() => warnings.some((text) => text.includes("APPSYNC_CHAT")))
@@ -962,6 +964,8 @@ for (const locale of ["fr", "ar"] as const) {
     await expect(
       history.getByText(incoming.content, { exact: true }),
     ).toHaveCount(0)
+    messages.push(incoming)
+    await seed()
     emit(incoming, incoming.id)
     emit(incoming, incoming.id)
     await expect(

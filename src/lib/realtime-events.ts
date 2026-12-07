@@ -1,4 +1,5 @@
 import { z } from "zod"
+import { paginatedResponseSchema } from "@/lib/api/schemas"
 
 export const NotificationSchema = z.object({
   id: z.uuid(),
@@ -32,12 +33,10 @@ export const OfferAcceptedPayloadSchema = z.object({
   listingTitle: z.string(),
 })
 
-export const NotificationPageSchema = z.object({
-  items: z.array(NotificationSchema),
-  page: z.number().int().nonnegative(),
-  size: z.number().int().positive(),
-  totalElements: z.number().int().nonnegative(),
-  totalPages: z.number().int().nonnegative(),
+// The backend page uses the shared contract; the UI combines it with /unread-count.
+export const NotificationPageSchema = paginatedResponseSchema(
+  NotificationSchema,
+).extend({
   unreadCount: z.number().int().nonnegative(),
 })
 

@@ -10,9 +10,17 @@ import type { ListingSummary } from "@/lib/api/schemas"
 export default function SearchResults({
   listings,
   authenticated,
+  columns = searchGridColumns,
+  compactImages = false,
+  compactText = false,
+  layout = "card",
 }: {
   listings: ListingSummary[]
   authenticated: boolean
+  columns?: string
+  compactImages?: boolean
+  compactText?: boolean
+  layout?: "card" | "row"
 }) {
   const t = useTranslations("favorites")
   const router = useRouter()
@@ -37,7 +45,10 @@ export default function SearchResults({
       )}
       <ListingGrid
         listings={listings}
-        columns={searchGridColumns}
+        columns={columns}
+        compactImages={compactImages}
+        compactText={compactText}
+        layout={layout}
         savedIds={favorites.savedIds}
         saveDisabled={authenticated && (favorites.loading || favorites.saving)}
         onToggleSave={

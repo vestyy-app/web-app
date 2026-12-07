@@ -143,6 +143,7 @@ function listingSummary(listing) {
     colors: listing.colors ?? [], cityNames: listing.cityNames ?? [], sizeNames: listing.sizeNames ?? [] }
 }
 
+const listingRelatedControls = new Map()
 const favoriteIdsByAccount = new Map()
 const listings = [
   {
@@ -503,7 +504,6 @@ async function handle(req, res, pathname, query) {
         size,
         totalElements: items.length,
         totalPages: Math.ceil(items.length / size),
-        unreadCount: unread.length,
       })
     }
     if (route === "GET /api/notifications/unread-count")
@@ -874,6 +874,55 @@ async function handle(req, res, pathname, query) {
 
     default:
       break
+  }
+
+  const relatedControl = pathname.match(/^\/__test\/listing-related\/([^/]+)$/)
+  if (relatedControl && req.method === "POST") {
+    listingRelatedControls.set(relatedControl[1], body)
+    return json(res, 200, {})
+  }
+
+  const relatedMatch = pathname.match(/^\/api\/listings\/([^/]+)\/(suggestions|publisher-listings)$/)
+  if (relatedMatch && req.method === "GET") {
+    const source = findListing(decodeURIComponent(relatedMatch[1]))
+    if (!source || source.status !== "AVAILABLE") return apiError(res, 404, "NOT_FOUND", "Listing not found", pathname)
+    const page = Number(query.get("page") ?? "0")
+    const size = Number(query.get("size") ?? "4")
+    if (!Number.isInteger(page) || page < 0 || !Number.isInteger(size) || size < 1 || size > 24) return apiError(res, 400, "BAD_REQUEST", "Invalid pagination", pathname)
+    const control = listingRelatedControls.get(source.id)?.[relatedMatch[2]]
+    if (control?.delayMs) await new Promise((resolve) => setTimeout(resolve, control.delayMs))
+    if (control?.failuresRemaining > 0 && (control.failPage ?? 0) === page) {
+      control.failuresRemaining--
+      return apiError(res, 503, "UNAVAILABLE", "Temporary failure", pathname)
+    }
+    const sharedCity = (item) => (item.cityIds ?? []).some((id) => (source.cityIds ?? []).includes(id))
+    const tier = (item) => item.categoryId === source.categoryId
+      ? similarity(item) >= 0.30 ? sharedCity(item) ? 0 : 1 : sharedCity(item) ? 2 : 3
+      : 4
+    const trigrams = (title) => new Set((title.toLowerCase().replace(/\b(t[- ]?shirts?|tees?)\b/g, "tshirt").match(/[\p{L}\p{N}]+/gu) ?? []).flatMap((word) => {
+      const chars = [...`  ${word} `]
+      return chars.slice(0, -2).map((_, index) => chars.slice(index, index + 3).join(""))
+    }))
+    const sourceTrigrams = trigrams(source.title)
+    const similarity = (item) => {
+      const other = trigrams(item.title)
+      const common = [...other].filter((word) => sourceTrigrams.has(word)).length
+      return common / (sourceTrigrams.size + other.size - common || 1)
+    }
+    const newest = (a, b) => (b.createdAt ?? "").localeCompare(a.createdAt ?? "") || b.id.localeCompare(a.id)
+    const publisherCounts = new Map()
+    const candidates = listings.filter((item) => item.id !== source.id && item.status === "AVAILABLE")
+      .filter((item) => relatedMatch[2] === "publisher-listings" ? item.userId === source.userId : item.categoryId === source.categoryId || sharedCity(item))
+      .sort((a, b) => relatedMatch[2] === "publisher-listings" ? newest(a, b) : tier(a) - tier(b) || similarity(b) - similarity(a) || newest(a, b))
+      .filter((item) => {
+        if (relatedMatch[2] === "publisher-listings") return true
+        const count = publisherCounts.get(item.userId) ?? 0
+        if (count >= 2) return false
+        publisherCounts.set(item.userId, count + 1)
+        return true
+      })
+    const items = candidates.slice(page * size, (page + 1) * size).map(listingSummary)
+    return json(res, 200, { items, page, size, totalElements: candidates.length, totalPages: Math.ceil(candidates.length / size) })
   }
 
   const listingMatch = pathname.match(/^\/api\/listings\/([^/]+)$/)

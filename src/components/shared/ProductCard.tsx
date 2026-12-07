@@ -32,6 +32,8 @@ interface ProductCardProps {
   onToggleSave?: () => void
   saveDisabled?: boolean
   compactImage?: boolean
+  compactText?: boolean
+  layout?: "card" | "row"
 }
 
 export default function ProductCard({
@@ -41,6 +43,8 @@ export default function ProductCard({
   onToggleSave,
   saveDisabled,
   compactImage = false,
+  compactText = false,
+  layout = "card",
 }: ProductCardProps) {
   const t = useTranslations()
   const label = useMetadataLabel()
@@ -97,15 +101,15 @@ export default function ProductCard({
   const flatImage = imageSource
     ? getListingImageUrls(imageSource, "thumbnail")[0]
     : undefined
-  const layout =
+  const imageLayout =
     flatImage && failedImages.includes(flatImage) ? "nested" : "flat"
   const image = imageSource
-    ? getListingImageUrls(imageSource, "thumbnail", layout)[0]
+    ? getListingImageUrls(imageSource, "thumbnail", imageLayout)[0]
     : "image" in product
       ? product.image?.trim()
       : undefined
   const mobileImage = imageSource
-    ? getListingImageUrls(imageSource, "mobile", layout)[0]
+    ? getListingImageUrls(imageSource, "mobile", imageLayout)[0]
     : undefined
   const showFallback = !image || failedImages.includes(image)
   const responsive = !showFallback && mobileImage && mobileImage !== image
@@ -130,7 +134,13 @@ export default function ProductCard({
       ref={imageRef}
       src={showFallback ? fallbackImage : image}
       srcSet={responsive ? `${mobileImage} 480w, ${image} 960w` : undefined}
-      sizes={responsive ? "(max-width: 639px) 50vw, 480px" : undefined}
+      sizes={
+        responsive
+          ? layout === "row"
+            ? "80px"
+            : "(max-width: 639px) 50vw, 480px"
+          : undefined
+      }
       alt={product.title}
       onError={
         showFallback
@@ -144,6 +154,48 @@ export default function ProductCard({
       }
     />
   )
+  if (layout === "row") {
+    return (
+      <article className="group relative flex min-w-0 items-center gap-3 border-b border-black/10 py-3">
+        <div className="size-16 shrink-0 overflow-hidden rounded-xl bg-[#e9ecf0] sm:size-20">
+          {cardImage}
+        </div>
+        <div className="min-w-0 flex-1">
+          <h3 className="line-clamp-2 break-words text-sm font-bold leading-5">
+            {href ? (
+              <Link
+                href={href}
+                className="after:absolute after:inset-0 focus-visible:after:outline-2 focus-visible:after:outline-deep-accent"
+              >
+                {product.title}
+              </Link>
+            ) : (
+              product.title
+            )}
+          </h3>
+          <p className="mt-1 text-sm font-bold">{displayPrice}</p>
+          <p className="mt-1 truncate text-xs text-black/50">
+            {[
+              product.condition && t(`conditions.${product.condition}.label`),
+              displayCities,
+            ]
+              .filter(Boolean)
+              .join(" · ")}
+          </p>
+        </div>
+        {onToggleSave && (
+          <FavoriteButton
+            title={product.title}
+            saved={isSaved}
+            onToggle={onToggleSave}
+            disabled={saveDisabled}
+            compact
+            placement="inline"
+          />
+        )}
+      </article>
+    )
+  }
   return (
     <article className="group relative min-w-0">
       <div
@@ -179,8 +231,12 @@ export default function ProductCard({
       <div className="pt-4">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0 flex-1">
-            <div className="h-12">
-              <h3 className="line-clamp-2 break-words font-bold leading-6">
+            <div className={compactText ? "h-10" : "h-12"}>
+              <h3
+                className={`line-clamp-2 break-words font-bold ${
+                  compactText ? "text-sm leading-5" : "leading-6"
+                }`}
+              >
                 {href ? (
                   <Link
                     href={href}
@@ -193,6 +249,9 @@ export default function ProductCard({
                 )}
               </h3>
             </div>
+            {compactText && (
+              <strong className="mt-1 block text-sm">{displayPrice}</strong>
+            )}
             <div className="mt-2 flex h-3 items-center gap-1.5 overflow-hidden">
               {product.colors?.map((color, index) => (
                 <span
@@ -213,7 +272,7 @@ export default function ProductCard({
               {displaySize}
             </p>
           </div>
-          <strong className="shrink-0">{displayPrice}</strong>
+          {!compactText && <strong className="shrink-0">{displayPrice}</strong>}
         </div>
         <div className="mt-4 grid grid-cols-2 items-center gap-2 border-t border-black/10 pt-3 text-[11px] text-black/55">
           <span className="flex items-center gap-1.5 min-w-0">

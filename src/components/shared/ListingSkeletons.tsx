@@ -1,4 +1,5 @@
 import Skeleton, { SkeletonGroup } from "@/components/shared/Skeleton"
+import { useTranslations } from "next-intl"
 
 export const searchGridColumns = "grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
 
@@ -45,33 +46,87 @@ export function ListingGridSkeleton({
   )
 }
 
+export function ListingRowsSkeleton({ count = 4 }: { count?: number } = {}) {
+  return (
+    <SkeletonGroup className="divide-y divide-black/10">
+      {Array.from({ length: count }, (_, index) => (
+        <div
+          key={index}
+          aria-hidden="true"
+          className="flex items-center gap-3 py-3"
+        >
+          <Skeleton className="size-16 shrink-0 rounded-xl sm:size-20" />
+          <div className="min-w-0 flex-1 space-y-2">
+            <Skeleton className="h-4 w-3/4" />
+            <Skeleton className="h-4 w-16" />
+            <Skeleton className="h-3 w-1/2" />
+          </div>
+        </div>
+      ))}
+    </SkeletonGroup>
+  )
+}
+
+export function ListingSuggestionsSkeleton({ publisher = false }: {
+  publisher?: boolean
+} = {}) {
+  const t = useTranslations("listingDetail")
+
+  return (
+    <section
+      aria-labelledby={
+        publisher ? "listing-publisher-title" : "listing-suggestions-title"
+      }
+      className="mt-8 border-t border-black/10 pt-6 sm:mt-10 sm:pt-8"
+    >
+      <h2
+        id={publisher ? "listing-publisher-title" : "listing-suggestions-title"}
+        className="mb-5 text-2xl font-black tracking-tight sm:mb-6"
+      >
+        {t(publisher ? "publisherListings" : "suggestions")}
+      </h2>
+      {publisher ? (
+        <ListingRowsSkeleton />
+      ) : (
+        <ListingGridSkeleton count={6} columns="grid-cols-3" compactImages />
+      )}
+    </section>
+  )
+}
+
 export function ListingDetailSkeleton() {
   return (
-    <SkeletonGroup className="grid items-stretch md:grid-cols-[1.2fr_1fr]">
-      <Skeleton className="aspect-[4/5] rounded-none md:aspect-auto" />
-      <div
-        aria-hidden="true"
-        className="min-w-0 space-y-5 border border-black/10 bg-white p-5 sm:p-6 lg:p-8"
-      >
-        <Skeleton className="h-4 w-24" />
-        <Skeleton className="h-9 w-3/4" />
-        <Skeleton className="h-7 w-24" />
-        <Skeleton className="h-12 w-full rounded-full" />
-        <Skeleton className="h-12 w-full rounded-full" />
-        <div className="space-y-3 border-t border-black/10 pt-4">
-          <Skeleton className="h-5 w-32" />
-          <Skeleton className="h-4 w-full" />
-          <Skeleton className="h-4 w-4/5" />
+    <SkeletonGroup className="grid items-stretch md:grid-cols-[1.2fr_1fr] md:gap-6 lg:gap-8">
+      <div className="min-w-0 self-start">
+        <Skeleton className="aspect-square rounded-none" />
+        <ListingSuggestionsSkeleton />
+      </div>
+      <div className="min-w-0 self-start">
+        <div
+          aria-hidden="true"
+          className="min-w-0 self-start space-y-5 rounded-3xl border border-black/10 bg-white p-5 max-md:mt-8 sm:p-6 lg:p-8"
+        >
+          <Skeleton className="h-4 w-24" />
+          <Skeleton className="h-9 w-3/4" />
+          <Skeleton className="h-7 w-24" />
+          <Skeleton className="h-12 w-full rounded-full" />
+          <Skeleton className="h-12 w-full rounded-full" />
+          <div className="space-y-3 border-t border-black/10 pt-4">
+            <Skeleton className="h-5 w-32" />
+            <Skeleton className="h-4 w-full" />
+            <Skeleton className="h-4 w-4/5" />
+          </div>
+          <div className="space-y-4 border-t border-black/10 pt-4">
+            <Skeleton className="h-5 w-24" />
+            {Array.from({ length: 3 }, (_, index) => (
+              <div key={index} className="grid grid-cols-2 gap-3">
+                <Skeleton className="h-4 w-20" />
+                <Skeleton className="h-4 w-24" />
+              </div>
+            ))}
+          </div>
         </div>
-        <div className="space-y-4 border-t border-black/10 pt-4">
-          <Skeleton className="h-5 w-24" />
-          {Array.from({ length: 3 }, (_, index) => (
-            <div key={index} className="grid grid-cols-2 gap-3">
-              <Skeleton className="h-4 w-20" />
-              <Skeleton className="h-4 w-24" />
-            </div>
-          ))}
-        </div>
+        <ListingSuggestionsSkeleton publisher />
       </div>
     </SkeletonGroup>
   )

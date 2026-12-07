@@ -5,6 +5,7 @@
 import { z } from "zod"
 import { runAction } from "@/lib/api/action-result"
 import { request } from "@/lib/api/request"
+import { paginatedResponseSchema } from "@/lib/api/schemas"
 import {
   NotificationSchema,
   NotificationPageSchema,
@@ -13,11 +14,18 @@ import {
 export async function getNotificationsAction(page = 0) {
   return runAction(async () => {
     const number = z.number().int().nonnegative().parse(page)
-    return NotificationPageSchema.parse(
-      await request(`/api/notifications?page=${number}&size=20`, {
+    const [pageData, countData] = await Promise.all([
+      request(`/api/notifications?page=${number}&size=20`, {
         cache: "no-store",
       }),
-    )
+      request(`/api/notifications/unread-count`, { cache: "no-store" }),
+    ])
+    const notifications =
+      paginatedResponseSchema(NotificationSchema).parse(pageData)
+    const { unreadCount } = z
+      .object({ unreadCount: z.number().int().nonnegative() })
+      .parse(countData)
+    return NotificationPageSchema.parse({ ...notifications, unreadCount })
   })
 }
 
@@ -34,7 +42,7 @@ export async function getUnreadOffersAction() {
   return runAction(async () => {
     const offers = []
     for (let page = 0; ; page++) {
-      const data = NotificationPageSchema.parse(
+      const data = paginatedResponseSchema(NotificationSchema).parse(
         await request(
           `/api/notifications?unreadOnly=true&page=${page}&size=100`,
           {

@@ -21,6 +21,36 @@ import {
 } from "@/lib/api/schemas"
 import { parseInput } from "@/lib/api/validation"
 
+export async function getListingSuggestionsAction(
+  id: string,
+  page = 0,
+): Promise<ApiResult<PaginatedResponse<ListingSummary>>> {
+  return runAction(async () =>
+    paginatedResponseSchema(ListingSummarySchema).parse(
+      await request<unknown>(
+        `/api/listings/${encodeURIComponent(id)}/suggestions?page=${page}&size=6`,
+        {},
+        false,
+      ),
+    ),
+  )
+}
+
+export async function getPublisherListingsAction(
+  id: string,
+  page = 0,
+): Promise<ApiResult<PaginatedResponse<ListingSummary>>> {
+  return runAction(async () =>
+    paginatedResponseSchema(ListingSummarySchema).parse(
+      await request<unknown>(
+        `/api/listings/${encodeURIComponent(id)}/publisher-listings?page=${page}&size=4`,
+        {},
+        false,
+      ),
+    ),
+  )
+}
+
 const ListingResponseSchema = z.object({
   category: z.object({ id: z.string() }).nullish(),
   cities: z

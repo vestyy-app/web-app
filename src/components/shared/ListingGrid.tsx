@@ -3,7 +3,7 @@
 import { listingHref } from "@/lib/listing-urls"
 import ProductCard from "./ProductCard"
 import type { ListingSummary } from "@/lib/api/schemas"
-import { ListingGridSkeleton } from "./ListingSkeletons"
+import { ListingGridSkeleton, ListingRowsSkeleton } from "./ListingSkeletons"
 import { useTranslations } from "next-intl"
 import Link from "next/link"
 import { OfferIcon } from "./Icons"
@@ -17,6 +17,8 @@ interface ListingGridProps {
   onToggleSave?: (listing: ListingSummary) => void
   saveDisabled?: boolean
   compactImages?: boolean
+  compactText?: boolean
+  layout?: "card" | "row"
 }
 
 export default function ListingGrid({
@@ -28,10 +30,13 @@ export default function ListingGrid({
   onToggleSave,
   saveDisabled,
   compactImages = false,
+  compactText = false,
+  layout = "card",
 }: ListingGridProps) {
   const t = useTranslations()
 
   if (isLoading) {
+    if (layout === "row") return <ListingRowsSkeleton />
     return (
       <ListingGridSkeleton
         count={8}
@@ -70,12 +75,20 @@ export default function ListingGrid({
   }
 
   return (
-    <div className={`grid ${columns} gap-x-4 gap-y-9 lg:gap-6`}>
+    <div
+      className={
+        layout === "row"
+          ? "grid grid-cols-1"
+          : `grid ${columns} gap-x-4 gap-y-9 lg:gap-6`
+      }
+    >
       {listings.map((listing) => (
         <ProductCard
           key={listing.id}
           product={listing}
           compactImage={compactImages}
+          compactText={compactText}
+          layout={layout}
           href={
             !listing.status ||
             listing.status === "AVAILABLE" ||

@@ -9,6 +9,7 @@ export default function FavoriteButton({
   saved,
   disabled,
   compact,
+  placement = "overlay",
   loginRequired,
   onToggle,
 }: {
@@ -16,12 +17,15 @@ export default function FavoriteButton({
   saved: boolean
   disabled?: boolean
   compact?: boolean
+  placement?: "overlay" | "inline"
   loginRequired?: boolean
   onToggle: () => void
 }) {
   const t = useTranslations()
   const className = compact
-    ? `group/favorite absolute top-3 end-3 z-10 rounded-full p-2.5 backdrop-blur transition disabled:cursor-wait disabled:opacity-60 ${
+    ? `group/favorite ${
+        placement === "inline" ? "relative shrink-0" : "absolute top-3 end-3"
+      } z-10 rounded-full p-2.5 backdrop-blur transition disabled:cursor-wait disabled:opacity-60 ${
         saved ? "bg-accent text-white" : "bg-white/90 hover:bg-white"
       }`
     : "group/favorite inline-flex w-full items-center justify-center gap-2 rounded-full border border-primary px-5 py-3.5 text-sm font-bold transition hover:bg-primary/5 disabled:opacity-50"

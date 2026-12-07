@@ -74,10 +74,18 @@ export default function Hero() {
           <div className="mt-6 flex flex-wrap items-center justify-center gap-x-7 gap-y-4 text-xs font-bold sm:text-sm">
             <a
               href="#shop"
-              className="inline-flex items-center gap-2 py-2 hover:text-[#173fdb]"
+              className="group flex flex-col gap-1 py-2 text-start hover:text-[#173fdb]"
             >
-              {t("home.hero.explore")}
-              <ArrowIcon aria-hidden="true" className="size-4 rtl:rotate-180" />
+              <span className="inline-flex items-center gap-2">
+                {t("home.hero.explore")}
+                <ArrowIcon
+                  aria-hidden="true"
+                  className="size-4 rtl:rotate-180"
+                />
+              </span>
+              <span className="text-xs font-normal text-black/65 group-hover:text-[#173fdb]">
+                {t("home.hero.exploreSubtitle")}
+              </span>
             </a>
             <Link
               href="/register"

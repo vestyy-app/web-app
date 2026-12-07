@@ -26,6 +26,7 @@ import { ContactTypeSchema } from "@/lib/api/schemas"
 import { categoryHref, findCategoryPath } from "@/lib/category-utils"
 import { getListingImageUrls } from "@/lib/listing-images"
 import ListingGallery from "@/components/listings/ListingGallery"
+import ListingRelatedSection from "@/components/listings/ListingRelatedSection"
 import ListingShare from "@/components/listings/ListingShare"
 
 export default async function ListingPage({
@@ -119,141 +120,164 @@ export default async function ListingPage({
           {t("listingDetail.back")}
         </Link>
 
-        <article className="grid items-stretch md:grid-cols-[1.2fr_1fr]">
-          <ListingGallery
-            key={listing.id}
-            photos={photos}
-            legacyPhotos={legacyPhotos}
-            title={listing.title}
-          />
+        <article className="grid items-stretch md:grid-cols-[1.2fr_1fr] md:gap-6 lg:gap-8">
+          <div className="min-w-0 self-start">
+            <ListingGallery
+              key={listing.id}
+              photos={photos}
+              legacyPhotos={legacyPhotos}
+              title={listing.title}
+            />
+            <ListingRelatedSection
+              key={`suggestions-${listing.id}`}
+              listingId={listing.id}
+              kind="suggestions"
+              authenticated={authenticated}
+            />
+          </div>
 
-          <div className="min-w-0 border border-black/10 bg-white px-5 pt-4 pb-5 max-md:rounded-b-3xl max-md:border-t-0 sm:px-6 sm:pb-6 md:rounded-e-3xl md:border-s-0 lg:px-8 lg:pt-6 lg:pb-8">
-            <div className="mb-2 flex flex-wrap items-center gap-2 empty:hidden">
-              {breadcrumbs.length > 0 && (
-                <nav aria-label={t("listingDetail.categoryBreadcrumb")}>
-                  <ol className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-primary/70">
-                    {breadcrumbs.map(({ id, name, href }, index) => (
-                      <li key={id} className="flex min-w-0 items-center gap-2">
-                        {index > 0 && (
-                          <ChevronIcon className="size-3.5 shrink-0 -rotate-90 rtl:rotate-90" />
-                        )}
-                        {href ? (
-                          <Link
-                            href={href}
-                            className="break-words font-semibold hover:text-primary hover:underline"
-                          >
-                            {name}
-                          </Link>
-                        ) : (
-                          <span>{name}</span>
-                        )}
-                      </li>
-                    ))}
-                  </ol>
-                </nav>
-              )}
-              {listing.status === "SOLD" && (
-                <span className="rounded-full bg-primary px-3 py-1 text-sm font-bold text-white">
-                  {t("listingDetail.sold")}
-                </span>
-              )}
-            </div>
-            <h1
-              id="listing-title"
-              className="break-words text-2xl font-black tracking-tight lg:text-4xl"
-            >
-              {listing.title}
-            </h1>
-            <p className="mt-2 text-2xl font-black lg:text-3xl">
-              {format.number(listing.price)} {t("common.currency")}
-            </p>
-            <div className="mt-4 grid gap-2">
-              <ListingDetailActions
-                key={listing.id}
-                listing={listing}
-                deliveryTypes={deliveryTypes}
-                authenticated={authenticated}
-              />
-            </div>
-
-            <ListingShare key={listing.id} title={listing.title} />
-
-            {(listing.sellerFirstName || listing.sellerLastName) && (
-              <div className="mt-4 flex items-center gap-2 border-t border-black/10 pt-4">
-                <ProfileAvatar
-                  src={getProfileImageUrl(listing.sellerProfileImageKey)}
-                  firstName={listing.sellerFirstName ?? undefined}
-                  lastName={listing.sellerLastName ?? undefined}
-                  size="sm"
-                />
-                <div>
-                  <span className="text-sm font-semibold">
-                    {[listing.sellerFirstName, listing.sellerLastName]
-                      .filter(Boolean)
-                      .join(" ")}
+          <div className="min-w-0 self-start">
+            <div className="min-w-0 self-start rounded-3xl border border-black/10 bg-white px-5 pt-4 pb-5 max-md:mt-8 sm:px-6 sm:pb-6 lg:px-8 lg:pt-6 lg:pb-8">
+              <div className="mb-2 flex flex-wrap items-center gap-2 empty:hidden">
+                {breadcrumbs.length > 0 && (
+                  <nav aria-label={t("listingDetail.categoryBreadcrumb")}>
+                    <ol className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-primary/70">
+                      {breadcrumbs.map(({ id, name, href }, index) => (
+                        <li
+                          key={id}
+                          className="flex min-w-0 items-center gap-2"
+                        >
+                          {index > 0 && (
+                            <ChevronIcon className="size-3.5 shrink-0 -rotate-90 rtl:rotate-90" />
+                          )}
+                          {href ? (
+                            <Link
+                              href={href}
+                              className="break-words font-semibold hover:text-primary hover:underline"
+                            >
+                              {name}
+                            </Link>
+                          ) : (
+                            <span>{name}</span>
+                          )}
+                        </li>
+                      ))}
+                    </ol>
+                  </nav>
+                )}
+                {listing.status === "SOLD" && (
+                  <span className="rounded-full bg-primary px-3 py-1 text-sm font-bold text-white">
+                    {t("listingDetail.sold")}
                   </span>
-                  {listing.createdAt && (
-                    <p className="text-xs text-black/50">
-                      <PublishedDate dateTime={listing.createdAt} />
-                    </p>
-                  )}
-                </div>
+                )}
               </div>
-            )}
+              <h1
+                id="listing-title"
+                className="break-words text-xl font-black tracking-tight lg:text-2xl"
+              >
+                {listing.title}
+              </h1>
+              <p className="mt-2 text-lg font-black lg:text-xl">
+                {format.number(listing.price)} {t("common.currency")}
+              </p>
+              <div className="mt-4 grid gap-2">
+                <ListingDetailActions
+                  key={listing.id}
+                  listing={listing}
+                  deliveryTypes={deliveryTypes}
+                  authenticated={authenticated}
+                />
+              </div>
 
-            {listing.description?.trim() && (
-              <section className="mt-4 border-t border-black/10 pt-4">
-                <h2 className="text-lg font-black">{t("sell.description")}</h2>
-                <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-relaxed text-primary/75">
-                  {listing.description}
-                </p>
-              </section>
-            )}
+              <ListingShare key={listing.id} title={listing.title} />
 
-            <section className="mt-4 border-t border-black/10 pt-4">
-              <h2 className="text-lg font-black">
-                {t("listingDetail.details")}
-              </h2>
-              <dl className="mt-2 divide-y divide-black/10 text-sm">
-                {details
-                  .filter(([, value]) => value)
-                  .map(([label, value]) => (
-                    <div key={label} className="grid grid-cols-2 gap-3 py-2">
-                      <dt className="text-primary/70">{label}</dt>
-                      <dd className="break-words font-bold">{value}</dd>
-                    </div>
-                  ))}
-                <ListingDetailValues
-                  label={t("filters.size")}
-                  values={listing.sizeNames ?? []}
-                />
-                <ListingDetailValues
-                  label={t("sell.cities")}
-                  values={(listing.cityNames ?? []).map(label)}
-                />
-                <ListingDetailValues
-                  label={t("listingDetail.colors")}
-                  values={colors}
-                  swatches
-                />
-                <div className="grid grid-cols-2 items-center gap-3 py-2">
-                  <dt className="text-primary/70">{t("preferences.gender")}</dt>
-                  <dd className="flex items-center gap-2 font-bold">
-                    {gender === "MALE" && (
-                      <MaleIcon className="size-5 shrink-0 text-blue-600" />
+              {(listing.sellerFirstName || listing.sellerLastName) && (
+                <div className="mt-4 flex items-center gap-2 border-t border-black/10 pt-4">
+                  <ProfileAvatar
+                    src={getProfileImageUrl(listing.sellerProfileImageKey)}
+                    firstName={listing.sellerFirstName ?? undefined}
+                    lastName={listing.sellerLastName ?? undefined}
+                    size="sm"
+                  />
+                  <div>
+                    <span className="text-sm font-semibold">
+                      {[listing.sellerFirstName, listing.sellerLastName]
+                        .filter(Boolean)
+                        .join(" ")}
+                    </span>
+                    {listing.createdAt && (
+                      <p className="text-xs text-black/50">
+                        <PublishedDate dateTime={listing.createdAt} />
+                      </p>
                     )}
-                    {gender === "FEMALE" && (
-                      <FemaleIcon className="size-5 shrink-0 text-pink-600" />
-                    )}
-                    {gender === "MALE" ||
-                    gender === "FEMALE" ||
-                    gender === "UNISEX"
-                      ? t(`preferences.genders.${gender}`)
-                      : t("listingDetail.genderUnspecified")}
-                  </dd>
+                  </div>
                 </div>
-              </dl>
-            </section>
+              )}
+
+              {listing.description?.trim() && (
+                <section className="mt-4 border-t border-black/10 pt-4">
+                  <h2 className="text-lg font-black">
+                    {t("sell.description")}
+                  </h2>
+                  <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-relaxed text-primary/75">
+                    {listing.description}
+                  </p>
+                </section>
+              )}
+
+              <section className="mt-4 border-t border-black/10 pt-4">
+                <h2 className="text-lg font-black">
+                  {t("listingDetail.details")}
+                </h2>
+                <dl className="mt-2 divide-y divide-black/10 text-sm">
+                  {details
+                    .filter(([, value]) => value)
+                    .map(([label, value]) => (
+                      <div key={label} className="grid grid-cols-2 gap-3 py-2">
+                        <dt className="text-primary/70">{label}</dt>
+                        <dd className="break-words font-bold">{value}</dd>
+                      </div>
+                    ))}
+                  <ListingDetailValues
+                    label={t("filters.size")}
+                    values={listing.sizeNames ?? []}
+                  />
+                  <ListingDetailValues
+                    label={t("sell.cities")}
+                    values={(listing.cityNames ?? []).map(label)}
+                  />
+                  <ListingDetailValues
+                    label={t("listingDetail.colors")}
+                    values={colors}
+                    swatches
+                  />
+                  <div className="grid grid-cols-2 items-center gap-3 py-2">
+                    <dt className="text-primary/70">
+                      {t("preferences.gender")}
+                    </dt>
+                    <dd className="flex items-center gap-2 font-bold">
+                      {gender === "MALE" && (
+                        <MaleIcon className="size-5 shrink-0 text-blue-600" />
+                      )}
+                      {gender === "FEMALE" && (
+                        <FemaleIcon className="size-5 shrink-0 text-pink-600" />
+                      )}
+                      {gender === "MALE" ||
+                      gender === "FEMALE" ||
+                      gender === "UNISEX"
+                        ? t(`preferences.genders.${gender}`)
+                        : t("listingDetail.genderUnspecified")}
+                    </dd>
+                  </div>
+                </dl>
+              </section>
+            </div>
+            <ListingRelatedSection
+              key={`publisher-${listing.id}`}
+              listingId={listing.id}
+              kind="publisher"
+              authenticated={authenticated}
+            />
           </div>
         </article>
       </main>
