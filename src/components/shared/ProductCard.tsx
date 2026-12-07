@@ -179,18 +179,20 @@ export default function ProductCard({
       <div className="pt-4">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0 flex-1">
-            <h3 className="line-clamp-3 h-18 break-words font-bold leading-6">
-              {href ? (
-                <Link
-                  href={href}
-                  className="after:absolute after:inset-0 focus-visible:after:outline-2 focus-visible:after:outline-deep-accent"
-                >
-                  {product.title}
-                </Link>
-              ) : (
-                product.title
-              )}
-            </h3>
+            <div className="flex h-18 items-end">
+              <h3 className="line-clamp-3 break-words font-bold leading-6">
+                {href ? (
+                  <Link
+                    href={href}
+                    className="after:absolute after:inset-0 focus-visible:after:outline-2 focus-visible:after:outline-deep-accent"
+                  >
+                    {product.title}
+                  </Link>
+                ) : (
+                  product.title
+                )}
+              </h3>
+            </div>
             <div className="mt-2 flex h-3 items-center gap-1.5 overflow-hidden">
               {product.colors?.map((color, index) => (
                 <span

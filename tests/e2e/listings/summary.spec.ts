@@ -53,6 +53,9 @@ test("listing cards keep equal heights across rows with different content", asyn
           return {
             height: element.getBoundingClientRect().height,
             titleHeight: heading.getBoundingClientRect().height,
+            titleBottomOffset:
+              heading.getBoundingClientRect().bottom -
+              element.getBoundingClientRect().top,
             lineHeight: parseFloat(getComputedStyle(heading).lineHeight),
             clamp: getComputedStyle(heading).webkitLineClamp,
             footerOffset:
@@ -66,7 +69,10 @@ test("listing cards keep equal heights across rows with different content", asyn
         expect(
           Math.abs(card.footerOffset - measurements[0].footerOffset),
         ).toBeLessThan(1)
-        expect(card.titleHeight).toBe(card.lineHeight * 3)
+        expect(card.titleHeight).toBeLessThanOrEqual(card.lineHeight * 3)
+        expect(
+          Math.abs(card.titleBottomOffset - measurements[0].titleBottomOffset),
+        ).toBeLessThan(1)
         expect(card.clamp).toBe("3")
       }
     }
