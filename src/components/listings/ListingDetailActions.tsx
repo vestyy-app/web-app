@@ -9,110 +9,11 @@ import { ChevronIcon } from "@/components/shared/Icons"
 import { getProfileAction } from "@/lib/actions/profile"
 import { useApiQuery } from "@/hooks/use-api-query"
 import { useFormatter, useTranslations } from "next-intl"
-import { ArrowIcon } from "@/components/shared/Icons"
 import OfferFormModal from "@/components/offers/OfferFormModal"
 import FavoriteButton from "@/components/shared/FavoriteButton"
 import { useFavorites } from "@/hooks/use-favorites"
 import { createOfferAction, deleteListingAction } from "@/lib/actions/listings"
 import type { ContactType, Listing } from "@/lib/api/schemas"
-
-function ListingDetailBackdrop({ photo }: { photo: string }) {
-  const [loaded, setLoaded] = useState(false)
-  const imageRef = useRef<HTMLImageElement>(null)
-
-  useEffect(() => {
-    const image = imageRef.current
-    if (image?.complete && image.naturalWidth > 0) setLoaded(true)
-  }, [])
-
-  return (
-    <div
-      aria-hidden="true"
-      className={`pointer-events-none absolute inset-0 overflow-hidden transition-opacity duration-500 motion-reduce:transition-none ${
-        loaded ? "opacity-100" : "opacity-0"
-      }`}
-    >
-      <img
-        ref={imageRef}
-        src={photo}
-        alt=""
-        className="absolute inset-0 size-full scale-105 object-cover opacity-80 blur-md"
-        onLoad={() => setLoaded(true)}
-      />
-      <div className="absolute inset-0 bg-black/55" />
-    </div>
-  )
-}
-
-export function ListingDetailCarousel({
-  photos,
-  legacyPhotos,
-  title,
-}: {
-  photos: string[]
-  legacyPhotos: string[]
-  title: string
-}) {
-  const t = useTranslations("listingDetail")
-  const [index, setIndex] = useState(0)
-  const [failedImages, setFailedImages] = useState<string[]>([])
-  const photo = photos[index]
-  const source =
-    photo && failedImages.includes(photo) ? legacyPhotos[index] : photo
-  const hasPhoto = source && !failedImages.includes(source)
-  const canNavigate = photos.length > 1
-  const controlClass =
-    "absolute top-1/2 grid size-9 -translate-y-1/2 place-items-center rounded-full border border-black/10 bg-white text-primary shadow-sm transition enabled:hover:bg-background disabled:cursor-default disabled:opacity-50 sm:size-10"
-
-  return (
-    <div className="relative isolate aspect-[4/5] min-w-0 overflow-hidden border border-black/10 bg-[#e9ecf0] md:aspect-auto md:border-e-0">
-      {hasPhoto && (
-        <ListingDetailBackdrop key={`backdrop-${source}`} photo={source} />
-      )}
-      <img
-        key={source}
-        src={hasPhoto ? source : "/listing-image-unavailable.png"}
-        alt={hasPhoto ? title : ""}
-        className="absolute inset-0 h-full w-full object-contain"
-        onError={
-          hasPhoto
-            ? () => setFailedImages((failed) => [...failed, source])
-            : undefined
-        }
-      />
-      <button
-        type="button"
-        aria-label={t("previousPhoto")}
-        disabled={!canNavigate}
-        onClick={() =>
-          setIndex((current) => (current + photos.length - 1) % photos.length)
-        }
-        className={`${controlClass} start-3`}
-      >
-        <ArrowIcon aria-hidden="true" className="size-5 rotate-180" />
-      </button>
-      <button
-        type="button"
-        aria-label={t("nextPhoto")}
-        disabled={!canNavigate}
-        onClick={() => setIndex((current) => (current + 1) % photos.length)}
-        className={`${controlClass} end-3`}
-      >
-        <ArrowIcon aria-hidden="true" className="size-5" />
-      </button>
-      {canNavigate && (
-        <p
-          className="absolute inset-x-0 bottom-3 text-center"
-          aria-live="polite"
-        >
-          <span className="rounded-full bg-primary/80 px-3 py-1 text-xs font-bold text-white">
-            {t("photoPosition", { current: index + 1, total: photos.length })}
-          </span>
-        </p>
-      )}
-    </div>
-  )
-}
 
 export function ListingDetailOffer({
   listingId,

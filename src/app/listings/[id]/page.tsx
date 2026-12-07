@@ -8,7 +8,6 @@ import Footer from "@/components/layout/Footer"
 import Header from "@/components/layout/Header"
 import {
   ListingDetailActions,
-  ListingDetailCarousel,
   ListingDetailValues,
 } from "@/components/listings/ListingDetailActions"
 import ProfileAvatar from "@/components/shared/ProfileAvatar"
@@ -26,6 +25,7 @@ import { getCategoriesAction } from "@/lib/actions/profile"
 import { ContactTypeSchema } from "@/lib/api/schemas"
 import { categoryHref, findCategoryPath } from "@/lib/category-utils"
 import { getListingImageUrls } from "@/lib/listing-images"
+import ListingGallery from "@/components/listings/ListingGallery"
 import ListingShare from "@/components/listings/ListingShare"
 
 export default async function ListingPage({
@@ -120,7 +120,7 @@ export default async function ListingPage({
         </Link>
 
         <article className="grid items-stretch md:grid-cols-[1.2fr_1fr]">
-          <ListingDetailCarousel
+          <ListingGallery
             key={listing.id}
             photos={photos}
             legacyPhotos={legacyPhotos}

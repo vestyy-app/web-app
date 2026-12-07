@@ -321,6 +321,8 @@ const ar: Dictionary = {
     offerSignIn: "سجّل الدخول لإرسال عرض.",
     offerInvalidAmount: "أدخل مبلغًا أكبر من صفر.",
     offerFailed: "تعذّر إرسال العرض. حاول مرة أخرى.",
+    openPhoto: "فتح الصورة {current, number} من {total, number}",
+    viewAllPhotos: "عرض كل الصور ({count, number})",
     previousPhoto: "الصورة السابقة",
     nextPhoto: "الصورة التالية",
     photoPosition: "{current, number} من {total, number}",

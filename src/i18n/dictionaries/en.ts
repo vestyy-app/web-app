@@ -326,6 +326,8 @@ const en: Dictionary = {
     offerSignIn: "Sign in to send an offer.",
     offerInvalidAmount: "Enter an amount greater than zero.",
     offerFailed: "Unable to send the offer. Try again.",
+    openPhoto: "Open photo {current, number} of {total, number}",
+    viewAllPhotos: "View all {count, number} photos",
     previousPhoto: "Previous photo",
     nextPhoto: "Next photo",
     photoPosition: "{current, number} of {total, number}",

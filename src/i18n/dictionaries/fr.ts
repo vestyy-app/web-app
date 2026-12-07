@@ -330,6 +330,8 @@ const fr = {
     offerSignIn: "Connectez-vous pour envoyer une offre.",
     offerInvalidAmount: "Saisissez un montant supérieur à zéro.",
     offerFailed: "Impossible d’envoyer l’offre. Réessayez.",
+    openPhoto: "Ouvrir la photo {current, number} sur {total, number}",
+    viewAllPhotos: "Voir les {count, number} photos",
     previousPhoto: "Photo précédente",
     nextPhoto: "Photo suivante",
     photoPosition: "{current, number} sur {total, number}",
