@@ -124,7 +124,9 @@ test("opens a listing from search as a guest on mobile", async ({ page }) => {
   await expect(main.getByText("380 DH")).toBeVisible()
   await expect(main.getByText("Magnifique sac en cuir vintage.")).toBeVisible()
   await expect(main.getByText("Très bon état")).toBeVisible()
-  await expect(main.getByText("Casablanca")).toBeVisible()
+  await expect(
+    main.locator("dl").getByText("Casablanca", { exact: true }),
+  ).toBeVisible()
   await expect(
     main.getByRole("link", { name: "Ajouter aux favoris" }),
   ).toHaveAttribute("href", "/login")
