@@ -191,8 +191,8 @@ export default function ProductCard({
       </div>
       <div className="pt-4">
         <div className="flex items-start justify-between gap-3">
-          <div>
-            <h3 className="font-bold">
+          <div className="min-w-0 flex-1">
+            <h3 className="line-clamp-3 h-18 break-words font-bold leading-6">
               {href ? (
                 <Link
                   href={href}
