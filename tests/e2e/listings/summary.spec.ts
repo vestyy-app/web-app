@@ -20,6 +20,7 @@ test("listing cards keep equal heights across rows with different content", asyn
             price: 90,
             cityIds: index % 2 ? ["1", "2", "3"] : [],
             sizeIds: index % 2 ? ["s1", "s2", "s3"] : [],
+            colors: index % 2 ? ["#FFFFFF", "#173fdb", "#151515"] : [],
           },
         },
       )

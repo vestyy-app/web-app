@@ -175,19 +175,6 @@ export default function ProductCard({
             compact
           />
         )}
-
-        {product.colors && product.colors.length > 0 && (
-          <div className="pointer-events-none absolute bottom-3 start-3 z-[2] flex gap-1.5">
-            {product.colors.map((color, index) => (
-              <span
-                key={index}
-                className="h-3 w-3 rounded-full border border-white/50 shadow-sm"
-                style={{ backgroundColor: color }}
-                title={color}
-              />
-            ))}
-          </div>
-        )}
       </div>
       <div className="pt-4">
         <div className="flex items-start justify-between gap-3">
@@ -204,6 +191,16 @@ export default function ProductCard({
                 product.title
               )}
             </h3>
+            <div className="mt-2 flex h-3 items-center gap-1.5 overflow-hidden">
+              {product.colors?.map((color, index) => (
+                <span
+                  key={index}
+                  className="h-3 w-3 shrink-0 rounded-full border border-black/15 shadow-sm"
+                  style={{ backgroundColor: color }}
+                  title={color}
+                />
+              ))}
+            </div>
             <p className="mt-1 h-4 truncate text-xs leading-4 text-black/50">
               {product.condition && t(`conditions.${product.condition}.label`)}
             </p>
