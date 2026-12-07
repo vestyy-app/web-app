@@ -145,7 +145,7 @@ export default function ProductCard({
     />
   )
   return (
-    <article className="group relative">
+    <article className="group relative min-w-0">
       <div
         className={`relative ${
           compactImage ? "aspect-square" : "aspect-[4/5]"
@@ -204,18 +204,19 @@ export default function ProductCard({
                 product.title
               )}
             </h3>
-            {product.condition && (
-              <p className="mt-1 text-xs text-black/50">
-                {t(`conditions.${product.condition}.label`)}
-              </p>
-            )}
-            {displaySize && (
-              <p className="mt-1 text-xs text-black/50">{displaySize}</p>
-            )}
+            <p className="mt-1 h-4 truncate text-xs leading-4 text-black/50">
+              {product.condition && t(`conditions.${product.condition}.label`)}
+            </p>
+            <p
+              className="mt-1 h-4 truncate text-xs leading-4 text-black/50"
+              title={displaySize || undefined}
+            >
+              {displaySize}
+            </p>
           </div>
           <strong className="shrink-0">{displayPrice}</strong>
         </div>
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-x-2 gap-y-1 border-t border-black/10 pt-3 text-[11px] text-black/55">
+        <div className="mt-4 grid grid-cols-2 items-center gap-2 border-t border-black/10 pt-3 text-[11px] text-black/55">
           <span className="flex items-center gap-1.5 min-w-0">
             <ProfileAvatar
               src={sellerAvatarSrc}
@@ -228,15 +229,11 @@ export default function ProductCard({
           </span>
           {displayCities && (
             <span
-              className="flex items-center gap-1"
-              title={
-                hiddenCityCount > 0
-                  ? cityNames.join(t("productCard.citySeparator"))
-                  : undefined
-              }
+              className="flex min-w-0 items-center justify-end gap-1"
+              title={cityNames.join(t("productCard.citySeparator"))}
             >
               <PinIcon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span>
+              <span className="truncate">
                 {displayCities}
                 {hiddenCityCount > 0 && (
                   <>
