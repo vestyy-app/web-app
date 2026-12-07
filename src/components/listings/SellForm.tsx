@@ -28,7 +28,6 @@ import {
   ConditionSchema,
   ContactTypeSchema,
   ListingInputSchema,
-  type ContactType,
   type ListingInput,
   type Listing,
 } from "@/lib/api/schemas"
@@ -52,9 +51,9 @@ type Photo = {
   file: File
   url: string
 }
-type FormError = "photosRequired" | "photosInvalid" | "titleRequired" | "categoryRequired" | "priceInvalid" | "quantityInvalid" | "citiesRequired" | "publishError" | "uploadError"
+type FormError = "photosRequired" | "photosInvalid" | "titleRequired" | "categoryRequired" | "priceInvalid" | "quantityInvalid" | "citiesRequired" | "contactTypesRequired" | "publishError" | "uploadError"
 
-function toggleSelection(ids: string[], id: string) {
+function toggleSelection<T extends string>(ids: T[], id: T) {
   return ids.includes(id) ? ids.filter((value) => value !== id) : [...ids, id]
 }
 
@@ -284,7 +283,12 @@ export default function SellForm({ listing }: { listing?: Listing }) {
             .success
         )
           return "quantityInvalid"
-        return formData.cityIds.length ? null : "citiesRequired"
+        if (!formData.cityIds.length) return "citiesRequired"
+        return ListingInputSchema.shape.contactTypes.safeParse(
+          formData.contactTypes,
+        ).success
+          ? null
+          : "contactTypesRequired"
       default:
         return null
     }
@@ -770,30 +774,36 @@ export default function SellForm({ listing }: { listing?: Listing }) {
                     ))}
                   </div>
                 </fieldset>
-                <Field
-                  label={
-                    <>
-                      {t("sell.contact")}
-                      <RequiredMark />
-                    </>
-                  }
-                >
-                  <NativeSelect
-                    required
-                    value={formData.contactTypes[0]}
-                    onChange={(event) =>
-                      changeDetails({
-                        contactTypes: [event.target.value as ContactType],
-                      })
-                    }
+                <fieldset aria-describedby="contact-types-hint">
+                  <legend className="mb-3 text-sm font-bold">
+                    {t("sell.contact")}
+                    <RequiredMark />
+                  </legend>
+                  <p
+                    id="contact-types-hint"
+                    className="mb-3 text-sm text-black/60"
                   >
+                    {t("sell.contactHint")}
+                  </p>
+                  <div className="flex flex-wrap gap-2">
                     {ContactTypeSchema.options.map((type) => (
-                      <option key={type} value={type}>
+                      <Choice
+                        key={type}
+                        selected={formData.contactTypes.includes(type)}
+                        onClick={() =>
+                          changeDetails({
+                            contactTypes: toggleSelection(
+                              formData.contactTypes,
+                              type,
+                            ),
+                          })
+                        }
+                      >
                         {t(`sell.contactTypes.${type}`)}
-                      </option>
+                      </Choice>
                     ))}
-                  </NativeSelect>
-                </Field>
+                  </div>
+                </fieldset>
               </>
             )}
 
@@ -869,7 +879,9 @@ export default function SellForm({ listing }: { listing?: Listing }) {
                       [t("sell.quantity"), formData.quantity],
                       [
                         t("sell.contact"),
-                        t(`sell.contactTypes.${formData.contactTypes[0]}`),
+                        formData.contactTypes
+                          .map((type) => t(`sell.contactTypes.${type}`))
+                          .join(", "),
                       ],
                     ].map(([label, value]) => (
                       <div

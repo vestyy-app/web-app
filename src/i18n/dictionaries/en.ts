@@ -582,6 +582,7 @@ const en: Dictionary = {
       categoryRequired: "Select a category and a subcategory if available.",
       priceInvalid: "Enter a price greater than zero.",
       quantityInvalid: "Enter a whole number between 1 and 2,147,483,647.",
+      contactTypesRequired: "Select at least one handover method.",
       citiesRequired: "Select at least one city.",
       publishError: "Unable to save your listing. Try again.",
       uploadError:
@@ -614,6 +615,7 @@ const en: Dictionary = {
     cities: "Cities",
     quantity: "Available quantity",
     contact: "Handover method",
+    contactHint: "Select all the handover methods you offer.",
     contactTypes: {
       MEETUP: "Meet in person",
       DELIVERY: "Delivery",

@@ -575,6 +575,7 @@ const ar: Dictionary = {
       categoryRequired: "اختر فئة وفئة فرعية إن وجدت.",
       priceInvalid: "أدخل سعراً أكبر من صفر.",
       quantityInvalid: "أدخل كمية صحيحة من 1 إلى 2147483647.",
+      contactTypesRequired: "اختر طريقة تسليم واحدة على الأقل.",
       citiesRequired: "اختر مدينة واحدة على الأقل.",
       publishError: "تعذّر حفظ الإعلان. حاول مجدداً.",
       uploadError: "تم حفظ إعلانك. أعد رفع الصور لإتمام النشر.",
@@ -605,6 +606,7 @@ const ar: Dictionary = {
     cities: "المدن",
     quantity: "الكمية المتاحة",
     contact: "طريقة التسليم",
+    contactHint: "اختر جميع طرق التسليم التي توفرها.",
     contactTypes: {
       MEETUP: "التسليم يداً بيد",
       DELIVERY: "التوصيل",

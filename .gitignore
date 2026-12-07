@@ -39,6 +39,7 @@ tests/e2e/listings/*
 !tests/e2e/listings/summary.spec.ts
 !tests/e2e/listings/slugs.spec.ts
 !tests/e2e/listings/catalog.spec.ts
+!tests/e2e/listings/contact-types.spec.ts
 !tests/e2e/listings/pagination.spec.ts
 !tests/e2e/listings/rejected-content.spec.ts
 
