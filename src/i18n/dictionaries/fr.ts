@@ -177,6 +177,48 @@ const fr = {
     copyright: "© {year} VESTYY. Fait avec soin au Maroc.",
   },
   home: {
+    giveaway: {
+      preview:
+        "Ajoutez des photos claires et décrivez votre article avant de le publier. Découvrez comment participer et multiplier vos chances lors de notre giveaway hebdomadaire.",
+      learnMore: "En savoir plus",
+      detailsTitle: "Comment participer au Giveaway",
+      steps: {
+        publish: {
+          title: "Publiez un article",
+          description:
+            "Mettez en ligne un article à vendre depuis votre compte.",
+        },
+        chances: {
+          title: "Multipliez vos chances",
+          description:
+            "Publiez davantage d’articles pour augmenter vos chances de gagner.",
+        },
+        prizes: {
+          title: "Des gains chaque semaine",
+          description:
+            "Participez au giveaway pour tenter de remporter des prix en argent chaque semaine.",
+        },
+      },
+      label: "Giveaway",
+      title: "Publiez.",
+      highlight: "Gagnez.",
+      prize: "Des gains en argent chaque semaine.",
+      description:
+        "Publiez un article pour participer au giveaway. Plus vous publiez d’articles, plus vous avez de chances de gagner.",
+      action: "Publier un article",
+      signInHint: "Connectez-vous pour publier votre article.",
+    },
+    sellingTips: {
+      title: "Vendez plus vite",
+      photos: "Ajoutez des photos claires",
+      description: "Décrivez l’état et la taille",
+      price: "Fixez un prix attractif",
+    },
+    browseLogin: {
+      title: "Bienvenue sur Vestyy",
+      description:
+        "Connectez-vous pour enregistrer vos favoris, faire des offres et discuter avec les vendeurs.",
+    },
     hero: {
       imageAlt: "Rue marocaine bordée de tapis colorés",
       eyebrow: "La mode circule au Maroc",
@@ -438,6 +480,11 @@ const fr = {
     },
   },
   productCard: {
+    moreSizes:
+      "{count, plural, one {# taille supplémentaire} other {# tailles supplémentaires}}",
+    joined: "Membre depuis {date}",
+    openProfile: "Ouvrir le profil",
+    openSeller: "Ouvrir le profil de {name}",
     citySeparator: ", ",
     moreCities: "{count, plural, one {+ # autre} other {+ # autres}}",
     addFavorite: "Ajouter {title} aux favoris",
@@ -521,6 +568,12 @@ const fr = {
       alreadyMember: "Déjà membre ?",
       loginLink: "Se connecter à mon compte",
     },
+  },
+  publicProfile: {
+    productCount:
+      "{count, plural, one {# produit disponible} other {# produits disponibles}}",
+    listings: "Annonces",
+    empty: "Ce vendeur n’a pas encore d’annonces disponibles.",
   },
   profile: {
     notFound: "Profil non trouvé",

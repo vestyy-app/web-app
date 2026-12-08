@@ -1,12 +1,22 @@
 import { redirect } from "next/navigation"
 import Pagination from "@/components/shared/Pagination"
 import { DEFAULT_PAGE_SIZE, paginationPages } from "@/lib/pagination"
-import { Suspense } from "react"
+import { Fragment, Suspense } from "react"
+import {
+  Breadcrumb,
+  BreadcrumbList,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from "@/components/ui/breadcrumb"
 import { cookies } from "next/headers"
 import Link from "next/link"
 import { metadataLabel } from "@/i18n/metadata-labels"
 import { getTranslations, getLocale } from "next-intl/server"
+import FilterPill from "@/components/shared/FilterPill"
 import FilterPanel from "@/components/home/FilterPanel"
+import BrowseSidebar from "@/components/home/BrowseSidebar"
 import Header from "@/components/layout/Header"
 import Footer from "@/components/layout/Footer"
 import SearchResults from "@/components/listings/SearchResults"
@@ -103,25 +113,46 @@ export default async function ListingBrowsePage({
       />
       <main id="shop" className="main-container pt-6 pb-12">
         {category && (
-          <nav
+          <Breadcrumb
             aria-label={t("listingDetail.categoryBreadcrumb")}
-            className="mb-3 flex flex-wrap items-center gap-2 text-sm font-semibold"
+            className="mb-3"
           >
-            <Link href="/search" className="hover:underline">
-              {t("search.title")}
-            </Link>
-            {categoryPath.slice(0, -1).map((parent, index) => (
-              <span key={parent.id} className="flex items-center gap-2">
-                <span aria-hidden="true">/</span>
-                <Link
-                  href={categoryHref(...categoryNames.slice(0, index + 1))}
-                  className="hover:underline"
-                >
-                  {label(parent.name)}
-                </Link>
-              </span>
-            ))}
-          </nav>
+            <BreadcrumbList className="flex-nowrap">
+              <BreadcrumbItem className="min-w-0">
+                <BreadcrumbLink asChild className="truncate">
+                  <Link href="/latest" title={t("header.allCategories")}>
+                    {t("header.allCategories")}
+                  </Link>
+                </BreadcrumbLink>
+              </BreadcrumbItem>
+              {categoryPath.map((item, index) => (
+                <Fragment key={item.id}>
+                  <BreadcrumbSeparator />
+                  <BreadcrumbItem className="min-w-0">
+                    {index === categoryPath.length - 1 ? (
+                      <BreadcrumbPage
+                        className="truncate"
+                        title={label(item.name)}
+                      >
+                        {label(item.name)}
+                      </BreadcrumbPage>
+                    ) : (
+                      <BreadcrumbLink asChild className="truncate">
+                        <Link
+                          href={categoryHref(
+                            ...categoryNames.slice(0, index + 1),
+                          )}
+                          title={label(item.name)}
+                        >
+                          {label(item.name)}
+                        </Link>
+                      </BreadcrumbLink>
+                    )}
+                  </BreadcrumbItem>
+                </Fragment>
+              ))}
+            </BreadcrumbList>
+          </Breadcrumb>
         )}
         <h1 className="mb-4 break-words text-4xl font-black tracking-tight">
           {(category ? label(category.name) : undefined) ??
@@ -138,47 +169,52 @@ export default async function ListingBrowsePage({
             className="mb-6 flex flex-wrap gap-2"
           >
             {category?.subCategories?.map((child) => (
-              <Link
+              <FilterPill
                 key={child.id}
-                href={categoryHref(...categoryNames, child.name)}
-                className="rounded-full border border-black/15 px-4 py-2 text-sm font-bold hover:border-deep-accent hover:text-deep-accent"
+                asChild
+                className="bg-white hover:bg-white"
               >
-                {label(child.name)}
-              </Link>
+                <Link href={categoryHref(...categoryNames, child.name)}>
+                  {label(child.name)}
+                </Link>
+              </FilterPill>
             ))}
           </nav>
         )}
-        <div className="mt-8 flex flex-col gap-10 lg:flex-row">
-          <FilterPanel
-            key={`${path}:${params}`}
-            query={query}
-            filters={filters}
-            action={path}
-            showCategoryFilter={!category}
-            categoryId={category?.id}
-          />
-          <div className="min-w-0 flex-1">
-            {invalidRange ? (
-              <p
-                role="alert"
-                className="rounded-xl border border-black/10 bg-white p-5"
-              >
-                {t("search.invalidPrice")}
-              </p>
-            ) : (
-              <Suspense
-                key={`${params}:${page}`}
-                fallback={<ListingGridSkeleton columns={searchGridColumns} />}
-              >
-                <SearchPageResults
-                  filters={params.toString()}
-                  path={path}
-                  categoryId={category?.id}
-                  page={page}
-                  authenticated={authenticated}
-                />
-              </Suspense>
-            )}
+        <div className="mt-6 flex flex-col gap-8 lg:flex-row">
+          <BrowseSidebar authenticated={authenticated} />
+          <div className="order-1 flex min-w-0 flex-1 flex-col gap-6 lg:order-0">
+            <FilterPanel
+              key={`${path}:${params}`}
+              query={query}
+              filters={filters}
+              action={path}
+              showCategoryFilter={!category}
+              categoryId={category?.id}
+            />
+            <div className="min-w-0 flex-1">
+              {invalidRange ? (
+                <p
+                  role="alert"
+                  className="rounded-xl border border-black/10 bg-white p-5"
+                >
+                  {t("search.invalidPrice")}
+                </p>
+              ) : (
+                <Suspense
+                  key={`${params}:${page}`}
+                  fallback={<ListingGridSkeleton columns={searchGridColumns} />}
+                >
+                  <SearchPageResults
+                    filters={params.toString()}
+                    path={path}
+                    categoryId={category?.id}
+                    page={page}
+                    authenticated={authenticated}
+                  />
+                </Suspense>
+              )}
+            </div>
           </div>
         </div>
       </main>

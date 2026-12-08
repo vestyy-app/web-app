@@ -69,3 +69,12 @@ tests/e2e/search/*
 !tests/e2e/profile/
 tests/e2e/profile/*
 !tests/e2e/profile/delete-profile.spec.ts
+
+# Shared filter toolbar browser interactions.
+!tests/helpers/
+tests/helpers/*
+!tests/helpers/filter-panel.ts
+
+!tests/e2e/listings/seller-profile.spec.ts
+
+!tests/e2e/listings/card-layout.spec.ts

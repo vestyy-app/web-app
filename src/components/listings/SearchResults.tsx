@@ -10,6 +10,7 @@ import type { ListingSummary } from "@/lib/api/schemas"
 export default function SearchResults({
   listings,
   authenticated,
+  emptyMessage,
   columns = searchGridColumns,
   compactImages = false,
   compactText = false,
@@ -17,6 +18,7 @@ export default function SearchResults({
 }: {
   listings: ListingSummary[]
   authenticated: boolean
+  emptyMessage?: string
   columns?: string
   compactImages?: boolean
   compactText?: boolean
@@ -45,6 +47,7 @@ export default function SearchResults({
       )}
       <ListingGrid
         listings={listings}
+        emptyMessage={emptyMessage}
         columns={columns}
         compactImages={compactImages}
         compactText={compactText}

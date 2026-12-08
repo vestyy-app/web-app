@@ -11,10 +11,13 @@ export default function Loading() {
     <PageSkeleton>
       <main className="main-container pt-6 pb-12">
         <Skeleton className="mb-8 h-10 w-64 max-w-full" />
-        <div className="flex flex-col gap-10 lg:flex-row">
-          <FilterPanelSkeleton />
-          <div className="min-w-0 flex-1">
-            <ListingGridSkeleton columns={searchGridColumns} />
+        <div className="flex flex-col gap-8 lg:flex-row">
+          <div aria-hidden="true" className="hidden w-72 shrink-0 lg:block" />
+          <div className="flex min-w-0 flex-1 flex-col gap-6">
+            <FilterPanelSkeleton />
+            <div className="min-w-0 flex-1">
+              <ListingGridSkeleton columns={searchGridColumns} />
+            </div>
           </div>
         </div>
       </main>

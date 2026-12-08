@@ -3,7 +3,9 @@
 // A server-rendered image can fail before hydration attaches onError.
 import { PinIcon, ClockIcon } from "@/components/shared/Icons"
 import FavoriteButton from "@/components/shared/FavoriteButton"
-import ProfileAvatar from "@/components/shared/ProfileAvatar"
+import { Badge } from "@/components/ui/badge"
+import SellerHoverCard from "@/components/shared/SellerHoverCard"
+import { TagIcon } from "lucide-react"
 import type { Condition, ListingSummary } from "@/lib/api/schemas"
 import { getListingImageUrls } from "@/lib/listing-images"
 import { getProfileImageUrl } from "@/lib/profile-images"
@@ -48,12 +50,28 @@ export default function ProductCard({
 }: ProductCardProps) {
   const t = useTranslations()
   const label = useMetadataLabel()
+  const conditionLabel = product.condition
+    ? t(`conditions.${product.condition}.label`)
+    : undefined
+  const conditionBadge = conditionLabel ? (
+    <Badge
+      variant="secondary"
+      className="min-w-0 max-w-full shrink border-primary/10"
+      title={conditionLabel}
+    >
+      <span className="truncate">{conditionLabel}</span>
+    </Badge>
+  ) : null
   const [failedImages, setFailedImages] = useState<string[]>([])
   const imageRef = useRef<HTMLImageElement>(null)
-  const displaySize =
+  const sizes =
     "sizeNames" in product
-      ? product.sizeNames?.join(", ") || ""
-      : (product as any).size || ""
+      ? (product.sizeNames?.filter(Boolean) ?? [])
+      : "size" in product && product.size
+        ? [product.size]
+        : []
+  const displaySize = sizes[0]
+  const extraSizes = sizes.slice(1)
   const displayPrice =
     typeof product.price === "number"
       ? `${product.price} ${t("common.currency")}`
@@ -79,9 +97,8 @@ export default function ProductCard({
       ? product.sellerProfileImageKey
       : undefined
   const sellerAvatarSrc = getProfileImageUrl(sellerProfileImageKey)
-  const sellerName = sellerFirstName
-    ? [sellerFirstName, sellerLastName].filter(Boolean).join(" ")
-    : displaySeller
+  const sellerName =
+    [sellerFirstName, sellerLastName].filter(Boolean).join(" ") || displaySeller
   const listing = "id" in product ? product : undefined
   const isRefused = listing?.status === "REJECTED_CONTENT"
   const pendingLabel = isRefused
@@ -173,15 +190,21 @@ export default function ProductCard({
               product.title
             )}
           </h3>
-          <p className="mt-1 text-sm font-bold">{displayPrice}</p>
-          <p className="mt-1 truncate text-xs text-black/50">
-            {[
-              product.condition && t(`conditions.${product.condition}.label`),
-              displayCities,
-            ]
-              .filter(Boolean)
-              .join(" · ")}
+          <p className="mt-1 text-sm font-bold">
+            <TagIcon
+              aria-hidden="true"
+              className="me-1.5 inline size-[1em] align-[-0.125em] text-primary/30"
+            />
+            {displayPrice}
           </p>
+          <div className="mt-1 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+            {conditionBadge}
+            {displayCities && (
+              <span className="min-w-0 truncate text-xs text-black/50">
+                {displayCities}
+              </span>
+            )}
+          </div>
         </div>
         {onToggleSave && (
           <FavoriteButton
@@ -197,9 +220,9 @@ export default function ProductCard({
     )
   }
   return (
-    <article className="group relative min-w-0">
+    <article className="group relative flex min-w-0 flex-col">
       <div
-        className={`relative ${
+        className={`relative shrink-0 ${
           compactImage ? "aspect-square" : "aspect-[4/5]"
         } overflow-hidden ${showFallback ? "bg-[#e9ecf0]" : "bg-[#e9e4d9]"}`}
       >
@@ -228,63 +251,81 @@ export default function ProductCard({
           />
         )}
       </div>
-      <div className="pt-4">
-        <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0 flex-1">
-            <div className={compactText ? "h-10" : "h-12"}>
-              <h3
-                className={`line-clamp-2 break-words font-bold ${
-                  compactText ? "text-sm leading-5" : "leading-6"
-                }`}
-              >
-                {href ? (
-                  <Link
-                    href={href}
-                    className="after:absolute after:inset-0 focus-visible:after:outline-2 focus-visible:after:outline-deep-accent"
-                  >
-                    {product.title}
-                  </Link>
-                ) : (
-                  product.title
-                )}
-              </h3>
-            </div>
-            {compactText && (
-              <strong className="mt-1 block text-sm">{displayPrice}</strong>
-            )}
-            <div className="mt-2 flex h-3 items-center gap-1.5 overflow-hidden">
-              {product.colors?.map((color, index) => (
-                <span
-                  key={index}
-                  className="h-3 w-3 shrink-0 rounded-full border border-black/15 shadow-sm"
-                  style={{ backgroundColor: color }}
-                  title={color}
-                />
-              ))}
-            </div>
-            <p className="mt-1 h-4 truncate text-xs leading-4 text-black/50">
-              {product.condition && t(`conditions.${product.condition}.label`)}
-            </p>
-            <p
-              className="mt-1 h-4 truncate text-xs leading-4 text-black/50"
-              title={displaySize || undefined}
+      <div className="flex flex-1 flex-col pt-4">
+        <h3
+          className={`w-full shrink-0 line-clamp-2 break-words font-bold ${
+            compactText ? "text-sm leading-5" : "leading-6"
+          }`}
+        >
+          {href ? (
+            <Link
+              href={href}
+              className="after:absolute after:inset-0 focus-visible:after:outline-2 focus-visible:after:outline-deep-accent"
             >
-              {displaySize}
-            </p>
+              {product.title}
+            </Link>
+          ) : (
+            product.title
+          )}
+        </h3>
+        {(conditionBadge || displaySize) && (
+          <div className="mt-3 flex h-6 min-w-0 shrink-0 items-center gap-2">
+            {conditionBadge}
+            {displaySize && (
+              <Badge
+                variant="outline"
+                className="min-w-0 max-w-full shrink"
+                title={displaySize}
+              >
+                <span className="truncate">{displaySize}</span>
+              </Badge>
+            )}
+            {extraSizes.length > 0 && (
+              <Badge
+                variant="outline"
+                className="shrink-0 tabular-nums"
+                title={extraSizes.join(", ")}
+                aria-label={t("productCard.moreSizes", {
+                  count: extraSizes.length,
+                })}
+              >
+                +{extraSizes.length}
+              </Badge>
+            )}
           </div>
-          {!compactText && <strong className="shrink-0">{displayPrice}</strong>}
-        </div>
-        <div className="mt-4 grid grid-cols-2 items-center gap-2 border-t border-black/10 pt-3 text-[11px] text-black/55">
-          <span className="flex items-center gap-1.5 min-w-0">
-            <ProfileAvatar
-              src={sellerAvatarSrc}
-              firstName={sellerFirstName ?? undefined}
-              lastName={sellerLastName ?? undefined}
-              size="sm"
-              className="h-7 w-7 text-[10px]"
-            />
-            <span className="truncate">{sellerName}</span>
-          </span>
+        )}
+        {Boolean(product.colors?.length) && (
+          <div className="mt-3 flex h-3 shrink-0 items-center gap-1.5 overflow-hidden">
+            {product.colors?.map((color, index) => (
+              <span
+                key={index}
+                className="size-3 shrink-0 rounded-full border border-black/15 shadow-sm"
+                style={{ backgroundColor: color }}
+                title={color}
+              />
+            ))}
+          </div>
+        )}
+        <strong
+          className={`mt-3 block shrink-0 tabular-nums ${
+            compactText ? "text-sm" : "text-base"
+          }`}
+        >
+          <TagIcon
+            aria-hidden="true"
+            className="me-1.5 inline size-[1em] align-[-0.125em] text-primary/30"
+          />
+          {displayPrice}
+        </strong>
+        <div aria-hidden="true" className="min-h-4 flex-1" />
+        <div className="grid shrink-0 grid-cols-2 items-center gap-2 border-t border-black/10 pt-3 text-[11px] text-black/55">
+          <SellerHoverCard
+            userId={listing?.userId}
+            name={sellerName}
+            firstName={sellerFirstName}
+            lastName={sellerLastName}
+            avatarSrc={sellerAvatarSrc}
+          />
           {displayCities && (
             <span
               className="flex min-w-0 items-center justify-end gap-1"

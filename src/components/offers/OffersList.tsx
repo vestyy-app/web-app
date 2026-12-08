@@ -1,5 +1,12 @@
 "use client"
 
+import {
+  Empty,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyDescription,
+} from "@/components/ui/empty"
+import { OfferIcon } from "@/components/shared/Icons"
 import { listingHref } from "@/lib/listing-urls"
 import { useEffect, useRef, useState } from "react"
 import { useRealtimeNotifications } from "@/components/shared/RealtimeProvider"
@@ -101,9 +108,20 @@ export default function OffersList({
 
   if (!data?.items.length) {
     return (
-      <p className="rounded-2xl border border-dashed border-black/10 bg-white p-8 text-center text-primary/70">
-        {t(direction === "sent" ? "offers.emptySent" : "offers.emptyReceived")}
-      </p>
+      <Empty className="border border-primary/10 bg-white">
+        <EmptyHeader>
+          <EmptyMedia variant="icon">
+            <OfferIcon />
+          </EmptyMedia>
+          <EmptyDescription>
+            {t(
+              direction === "sent"
+                ? "offers.emptySent"
+                : "offers.emptyReceived",
+            )}
+          </EmptyDescription>
+        </EmptyHeader>
+      </Empty>
     )
   }
 

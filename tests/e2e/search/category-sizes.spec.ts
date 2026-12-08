@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test"
+import { openFilter } from "../../helpers/filter-panel"
 import { categorySizeGroups } from "../../../src/lib/category-sizes"
 
 test("size groups include descendants, embedded groups and direct category sizes without unrelated sizes", () => {
@@ -58,6 +59,7 @@ test("changing categories updates sizes immediately, preserves valid sizes and c
   )
   const category = panel.locator("[data-category-select]").getByRole("combobox")
   const selectCategory = async (name: string) => {
+    await openFilter(panel, "category")
     await category.click()
     await panel.getByRole("option", { name, exact: true }).click()
   }
@@ -69,12 +71,14 @@ test("changing categories updates sizes immediately, preserves valid sizes and c
     size.locator(`[role="option"]:has([data-option-value="${id}"])`)
   await expect(saved("s2")).toHaveCount(1)
   await expect(saved("s3")).toHaveCount(1)
+  await openFilter(panel, "sizeIds")
   await input.click()
   await expect(option("shoe40")).toHaveCount(1)
   await input.press("Escape")
   await selectCategory("Women")
   await expect(saved("s2")).toHaveCount(1)
   await expect(saved("s3")).toHaveCount(1)
+  await openFilter(panel, "sizeIds")
   await input.click()
   await expect(option("shoe40")).toHaveCount(0)
   await input.press("Escape")
@@ -82,12 +86,14 @@ test("changing categories updates sizes immediately, preserves valid sizes and c
   await expect(saved("s2")).toHaveCount(1)
   await selectCategory("Shoes")
   await expect(saved("s2")).toHaveCount(0)
+  await openFilter(panel, "sizeIds")
   await input.click()
   await expect(option("shoe40")).toHaveAttribute("aria-selected", "false")
   await input.press("Escape")
   await selectCategory("Men")
   await expect(saved("s2")).toHaveCount(0)
   await selectCategory("Shoes")
+  await openFilter(panel, "sizeIds")
   await input.click()
   await option("shoe41").click()
   await input.press("Escape")
@@ -103,6 +109,7 @@ test("changing categories updates sizes immediately, preserves valid sizes and c
   await page.goto("/categories/homme?sizeIds=shoe41")
   await expect(saved("shoe41")).toHaveCount(0)
   await page.goto("/categories/accessories")
+  await openFilter(panel, "sizeIds")
   await expect(size.locator("input[disabled]")).toHaveCount(1)
   await expect(
     size.getByText("No sizes available for this category"),

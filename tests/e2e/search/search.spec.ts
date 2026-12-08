@@ -1,6 +1,8 @@
 import { test, expect, type Page, type Locator } from "@playwright/test"
+import { openFilter } from "../../helpers/filter-panel"
 
 async function limitPrice(page: Page) {
+  await openFilter(page, "price")
   const max = page.getByRole("slider", { name: "Max", exact: true })
   await max.scrollIntoViewIfNeeded()
   const thumb = (await max.boundingBox())!
@@ -56,7 +58,7 @@ test("searches from the desktop header and applies filters to the same query", a
   await expect(page.locator('aside input[name="cityIds"]')).toHaveValue("1")
 
   await limitPrice(page)
-  await page.getByRole("button", { name: "Appliquer les filtres" }).click()
+  await page.locator('[data-filter-actions] button[type="submit"]').click()
   await expect(
     page
       .getByRole("main")
@@ -159,6 +161,12 @@ test("browses a category and returns from a subcategory to its parent", async ({
 
   await expect(page).toHaveURL(/\/categories\/homme$/)
   const main = page.getByRole("main")
+  const breadcrumb = main.locator('[data-slot="breadcrumb"]')
+  await expect(
+    breadcrumb.getByRole("link", { name: "Toutes les catégories" }),
+  ).toHaveAttribute("href", "/latest")
+  await expect(breadcrumb.locator('[aria-current="page"]')).toHaveText("Homme")
+  await expect(breadcrumb).not.toContainText("Résultats de recherche")
   await expect(
     main.getByRole("heading", { name: "Homme", exact: true }),
   ).toBeVisible()
@@ -174,6 +182,12 @@ test("browses a category and returns from a subcategory to its parent", async ({
 
   await main.getByRole("link", { name: "T-shirts" }).click()
   await expect(page).toHaveURL(/\/categories\/homme\/t-shirts$/)
+  await expect(breadcrumb.locator('[aria-current="page"]')).toHaveText(
+    "T-shirts",
+  )
+  await expect(
+    breadcrumb.getByRole("link", { name: "Homme", exact: true }),
+  ).toHaveAttribute("href", "/categories/homme")
   await expect(
     main.getByRole("heading", { name: "Baskets rétro" }),
   ).toBeVisible()
@@ -182,7 +196,7 @@ test("browses a category and returns from a subcategory to its parent", async ({
   ).toHaveCount(0)
 
   await limitPrice(page)
-  await main.getByRole("button", { name: "Appliquer les filtres" }).click()
+  await main.locator('[data-filter-actions] button[type="submit"]').click()
   await expect(page).toHaveURL(/\/categories\/homme\/t-shirts\?/)
   await expect(
     main.getByRole("heading", { name: "Aucune annonce trouvée", exact: true }),
@@ -200,11 +214,12 @@ test("uses category names in search URLs and redirects older links", async ({
 }) => {
   await page.goto("/search?query=baskets")
   const main = page.getByRole("main")
+  await openFilter(main, "category")
   await main.getByRole("combobox", { name: "Catégories" }).click()
   await main
     .getByRole("option", { name: "Homme / T-shirts", exact: true })
     .click()
-  await main.getByRole("button", { name: "Appliquer les filtres" }).click()
+  await main.locator('[data-filter-actions] button[type="submit"]').click()
   await expect(page).toHaveURL(/\/categories\/homme\/t-shirts\?/)
   expect(new URL(page.url()).searchParams.get("query")).toBe("baskets")
   expect(new URL(page.url()).searchParams.has("categoryId")).toBe(false)
@@ -248,7 +263,7 @@ for (const locale of ["en", "ar"] as const) {
     for (const [name, values] of Object.entries(selections)) {
       for (const value of values) await setMulti(panel, name, value)
     }
-    await panel.locator('button[type="submit"]').first().click()
+    await panel.locator('details[open] button[type="submit"]').click()
     await expect(
       page.getByRole("heading", { name: "Sac en cuir vintage" }),
     ).toBeVisible()
@@ -262,7 +277,7 @@ for (const locale of ["en", "ar"] as const) {
       expect(selected(page.url(), name)).toEqual([...values].sort())
     await setMulti(panel, "sizeIds", "s1")
     await setMulti(panel, "sizeIds", "s2")
-    await panel.locator('button[type="submit"]').first().click()
+    await panel.locator('details[open] button[type="submit"]').click()
     await expect(
       page.getByRole("heading", { name: "Hoodie gris essentiel" }),
     ).toBeVisible()
@@ -293,7 +308,7 @@ for (const locale of ["en", "ar"] as const) {
     })) {
       for (const value of values) await setMulti(panel, name, value, false)
     }
-    await panel.locator('button[type="submit"]').first().click()
+    await panel.locator('details[open] button[type="submit"]').click()
     await expect(
       page.getByRole("heading", { name: "Baskets rétro" }),
     ).toBeVisible()
@@ -371,6 +386,7 @@ async function setMulti(
   value: string,
   selected = true,
 ) {
+  await openFilter(scope, name)
   const field = scope
     .locator(`[data-multiselect="${name}"]`)
     .filter({ visible: true })
@@ -397,6 +413,7 @@ test("dropdowns support search, keyboard selection and clearing", async ({
       { name: "vestio_locale", value: "en", domain: "localhost", path: "/" },
     ])
   await page.goto("/search")
+  await openFilter(page, "cityIds")
   const cities = page.locator('aside [data-multiselect="cityIds"]')
   const input = cities.getByRole("combobox")
   await input.fill("Rabat")
@@ -443,6 +460,7 @@ for (const locale of ["en", "ar"] as const) {
     ])
     if (locale === "ar") await page.setViewportSize({ width: 390, height: 844 })
     await page.goto("/search?query=baskets")
+    await openFilter(page, "category")
     const field = page.locator("[data-category-select]")
     const input = field.getByRole("combobox")
     await input.click()
@@ -466,7 +484,9 @@ for (const locale of ["en", "ar"] as const) {
     await field
       .getByRole("option", { name: labels.category, exact: true })
       .click()
-    await page.locator('aside button[type="submit"]').click()
+    await page
+      .locator('aside [data-filter-actions] button[type="submit"]')
+      .click()
     await expect(page).toHaveURL(/\/categories\/homme\/t-shirts\?/)
     await expect(
       page.getByRole("heading", { name: "Baskets rétro" }),
@@ -496,6 +516,7 @@ for (const locale of ["en", "ar"] as const) {
     const panel = page.locator(
       'aside[aria-label="Filters"], aside[aria-label="الفلاتر"]',
     )
+    await openFilter(panel, "colors")
     const colors = panel
       .locator("fieldset")
       .filter({ has: page.locator('input[name="colors"]') })
@@ -511,12 +532,10 @@ for (const locale of ["en", "ar"] as const) {
     await expect(
       page.getByRole("heading", { name: "Baskets rétro" }),
     ).toHaveCount(0)
-    await colors.locator('button[type="button"]').click()
     await color("Blue").locator("..").click()
-    await colors.locator('button[type="button"]').click()
     await expect(color("Blue")).toBeVisible()
     await expect(color("Blue")).toBeChecked()
-    await panel.locator('button[type="submit"]').first().click()
+    await panel.locator('details[open] button[type="submit"]').click()
     await expect
       .poll(() => selected(page.url(), "colors"))
       .toEqual(["Blue", "Brown", "Gray"])
@@ -535,8 +554,9 @@ for (const locale of ["en", "ar"] as const) {
       page.getByRole("heading", { name: "Hoodie gris essentiel" }),
     ).toBeVisible()
     expect(selected(page.url(), "colors")).toEqual(["Blue", "Brown", "Gray"])
+    await openFilter(panel, "colors")
     await color("").locator("..").click()
-    await panel.locator('button[type="submit"]').first().click()
+    await panel.locator('details[open] button[type="submit"]').click()
     await expect(
       page.getByRole("heading", { name: "Baskets rétro" }),
     ).toBeVisible()

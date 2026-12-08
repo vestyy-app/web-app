@@ -1,21 +1,21 @@
 import { expect, test } from "@playwright/test"
+import { openFilter } from "../../helpers/filter-panel"
 
 for (const locale of ["en", "ar"] as const) {
   test(`price slider supports keyboard, persistence, unlimited prices and mobile dragging (${locale})`, async ({
     page,
   }) => {
-    await page
-      .context()
-      .addCookies([
-        {
-          name: "vestio_locale",
-          value: locale,
-          domain: "localhost",
-          path: "/",
-        },
-      ])
+    await page.context().addCookies([
+      {
+        name: "vestio_locale",
+        value: locale,
+        domain: "localhost",
+        path: "/",
+      },
+    ])
     await page.goto("/search?query=jacket&cityIds=1&minPrice=100&maxPrice=500")
     const panel = page.getByRole("complementary")
+    await openFilter(panel, "price")
     const sliders = panel.getByRole("slider")
     const min = sliders.nth(0)
     const max = sliders.nth(1)
@@ -27,13 +27,14 @@ for (const locale of ["en", "ar"] as const) {
     await max.press(locale === "en" ? "ArrowLeft" : "ArrowRight")
     await expect(min).toHaveAttribute("aria-valuenow", "101")
     await expect(max).toHaveAttribute("aria-valuenow", "499")
-    await panel.locator('button[type="submit"]').click()
+    await panel.locator('[data-filter-actions] button[type="submit"]').click()
     await expect
       .poll(() => new URL(page.url()).searchParams.get("minPrice"))
       .toBe("101")
     expect(new URL(page.url()).searchParams.get("maxPrice")).toBe("499")
     expect(new URL(page.url()).searchParams.get("cityIds")).toBe("1")
     await page.reload()
+    await openFilter(panel, "price")
     await expect(min).toHaveAttribute("aria-valuenow", "101")
     await expect(max).toHaveAttribute("aria-valuenow", "499")
     await min.focus()
@@ -49,10 +50,11 @@ for (const locale of ["en", "ar"] as const) {
       "aria-valuetext",
       locale === "en" ? "No limit" : "بدون حد",
     )
-    await panel.locator('button[type="submit"]').click()
+    await panel.locator('[data-filter-actions] button[type="submit"]').click()
     await expect
       .poll(() => new URL(page.url()).searchParams.get("maxPrice"))
       .toBe("")
+    await openFilter(panel, "price")
     await page.setViewportSize({ width: 390, height: 844 })
     await max.scrollIntoViewIfNeeded()
     const bounds = (await max.boundingBox())!
@@ -87,6 +89,7 @@ test("saved high and fractional prices are preserved and defaults stay unrestric
       { name: "vestio_locale", value: "en", domain: "localhost", path: "/" },
     ])
   await page.goto("/search?minPrice=125.5&maxPrice=12000")
+  await openFilter(page, "price")
   await expect(page.getByRole("slider").nth(0)).toHaveAttribute(
     "aria-valuenow",
     "125.5",
@@ -99,6 +102,7 @@ test("saved high and fractional prices are preserved and defaults stay unrestric
     "12000",
   )
   await page.goto("/search")
+  await openFilter(page, "price")
   await expect(page.getByRole("slider")).toHaveCount(2)
   await expect(page.locator('aside input[name="minPrice"]')).toHaveValue("")
   await expect(page.locator('aside input[name="maxPrice"]')).toHaveValue("")

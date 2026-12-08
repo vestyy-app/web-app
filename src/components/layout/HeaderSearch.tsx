@@ -1,5 +1,6 @@
 "use client"
 
+import { Empty, EmptyHeader, EmptyDescription } from "@/components/ui/empty"
 import { listingHref } from "@/lib/listing-urls"
 import { useMetadataLabel } from "@/hooks/use-metadata-label"
 import { SearchPreviewSkeleton } from "@/components/layout/HeaderSkeletons"
@@ -208,13 +209,20 @@ export default function HeaderSearch({
                 ))}
               </ul>
             ) : currentPreview ? (
-              <p className="px-4 py-5 text-sm text-black/65" role="status">
-                {t(
-                  currentPreview.listings
-                    ? "listings.empty"
-                    : "search.loadError",
-                )}
-              </p>
+              currentPreview.listings ? (
+                <Empty
+                  role="status"
+                  className="gap-2 px-4 py-5 md:px-4 md:py-5"
+                >
+                  <EmptyHeader>
+                    <EmptyDescription>{t("listings.empty")}</EmptyDescription>
+                  </EmptyHeader>
+                </Empty>
+              ) : (
+                <p className="px-4 py-5 text-sm text-black/65" role="status">
+                  {t("search.loadError")}
+                </p>
+              )
             ) : (
               <SearchPreviewSkeleton />
             )}

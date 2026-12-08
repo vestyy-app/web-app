@@ -6,11 +6,12 @@ import CategorySelect from "./CategorySelect"
 import MultiSelect from "@/components/shared/MultiSelect"
 import PriceRangeFilter from "./PriceRangeFilter"
 import FilterApplyButton from "./FilterApplyButton"
+import FilterSection from "./FilterSection"
 import FilterPanelSkeleton from "@/components/home/FilterPanelSkeleton"
 import { useId, useState } from "react"
 import Form from "next/form"
 import Link from "next/link"
-import { useTranslations } from "next-intl"
+import { useFormatter, useTranslations } from "next-intl"
 import { conditions, contactTypes } from "@/constants/data"
 import { useApiQuery } from "@/hooks/use-api-query"
 import { profileApi } from "@/lib/api"
@@ -49,9 +50,9 @@ export default function FilterPanel({
   categoryId,
 }: FilterPanelProps) {
   const t = useTranslations()
+  const format = useFormatter()
   const label = useMetadataLabel()
-  const [showAllColors, setShowAllColors] = useState(false)
-  const colorsId = useId()
+  const filterGroup = useId()
   const [selectedColors, setSelectedColors] = useState(() => [
     ...new Set(
       (filters.colors ?? "")
@@ -67,6 +68,28 @@ export default function FilterPanel({
     ),
   ])
   const [categoryPath, setCategoryPath] = useState("")
+  const [priceRange, setPriceRange] = useState(() => {
+    const parse = (value?: string) => {
+      const number = Number(value)
+      return value?.trim() && Number.isFinite(number) && number >= 0
+        ? number
+        : undefined
+    }
+    return {
+      minimum: parse(filters.minPrice) ?? 0,
+      maximum: parse(filters.maxPrice),
+      dirty: false,
+    }
+  })
+  const hasPriceRange =
+    priceRange.minimum > 0 || priceRange.maximum !== undefined
+  const priceLabel = hasPriceRange
+    ? `${format.number(priceRange.minimum)}${
+        priceRange.maximum === undefined
+          ? "+"
+          : `–${format.number(priceRange.maximum)}`
+      } ${t("common.currency")}`
+    : t("filters.price", { currency: t("common.currency") })
   const [sizeIds, setSizeIds] = useState(
     filters.sizeIds?.split(",").filter(Boolean) ?? [],
   )
@@ -111,19 +134,34 @@ export default function FilterPanel({
     return normalize(selected) !== normalize(applied.split(","))
   }
   const activeCount = Object.values(filters).filter(Boolean).length
+  const hasPendingChanges =
+    Boolean(categoryPath) ||
+    priceRange.dirty ||
+    changed(cityIds, filters.cityIds) ||
+    changed(sizeIds, filters.sizeIds) ||
+    changed(selectedConditions, filters.conditions) ||
+    changed(selectedContactTypes, filters.contactTypes) ||
+    changed(selectedColors, filters.colors)
 
   return (
     <aside
       aria-label={t("filters.title")}
-      className="w-full shrink-0 self-start lg:w-64"
+      className="w-full min-w-0 border-b border-primary/10 pb-4"
     >
-      <Form action={action}>
+      <Form
+        action={action}
+        className="relative flex flex-wrap items-start gap-2"
+        onInvalidCapture={(event) => {
+          const section = (event.target as HTMLElement).closest("details")
+          if (section) section.open = true
+        }}
+      >
         {query && <input type="hidden" name="query" value={query} />}
         {filters.brandId && (
           <input type="hidden" name="brandId" value={filters.brandId} />
         )}
         {error && (
-          <div role="status" className="py-4 text-sm text-red-700">
+          <div role="status" className="w-full py-2 text-sm text-red-700">
             {t("search.filtersError")}{" "}
             <button
               type="button"
@@ -134,7 +172,12 @@ export default function FilterPanel({
             </button>
           </div>
         )}
-        <div className="border-b border-primary/8 pb-5 pt-0">
+        <FilterSection
+          name="cityIds"
+          group={filterGroup}
+          label={t("sell.cities")}
+          count={cityIds.length}
+        >
           <MultiSelect
             name="cityIds"
             label={t("sell.cities")}
@@ -148,9 +191,14 @@ export default function FilterPanel({
             placeholder={t("header.allCities")}
           />
           <FilterApplyButton visible={changed(cityIds, filters.cityIds)} />
-        </div>
+        </FilterSection>
         {showCategoryFilter && (
-          <div className="border-b border-primary/8 py-5">
+          <FilterSection
+            name="category"
+            group={filterGroup}
+            label={t("filters.categories")}
+            active={Boolean(categoryPath)}
+          >
             <CategorySelect
               categories={data?.categories ?? []}
               disabled={!data}
@@ -178,13 +226,26 @@ export default function FilterPanel({
               }}
             />
             <FilterApplyButton visible={Boolean(categoryPath)} />
-          </div>
+          </FilterSection>
         )}
-        <PriceRangeFilter
-          minPrice={filters.minPrice}
-          maxPrice={filters.maxPrice}
-        />
-        <div className="border-b border-primary/8 py-5">
+        <FilterSection
+          name="price"
+          group={filterGroup}
+          label={priceLabel}
+          active={hasPriceRange}
+        >
+          <PriceRangeFilter
+            minPrice={filters.minPrice}
+            maxPrice={filters.maxPrice}
+            onChange={setPriceRange}
+          />
+        </FilterSection>
+        <FilterSection
+          name="sizeIds"
+          group={filterGroup}
+          label={t("filters.size")}
+          count={sizeIds.length}
+        >
           <MultiSelect
             name="sizeIds"
             label={t("filters.size")}
@@ -221,8 +282,14 @@ export default function FilterPanel({
             }
           />
           <FilterApplyButton visible={changed(sizeIds, filters.sizeIds)} />
-        </div>
-        <div className="border-b border-primary/8 py-5">
+        </FilterSection>
+        <FilterSection
+          name="conditions"
+          group={filterGroup}
+          label={t("filters.condition")}
+          count={selectedConditions.length}
+          alignEnd
+        >
           <MultiSelect
             name="conditions"
             label={t("filters.condition")}
@@ -236,82 +303,76 @@ export default function FilterPanel({
           <FilterApplyButton
             visible={changed(selectedConditions, filters.conditions)}
           />
-        </div>
-        <fieldset className="min-w-0 border-b border-primary/8 py-5">
-          <legend className="float-start mb-3 w-full text-sm font-bold">
-            {t("filters.color")}
-          </legend>
-          <div id={colorsId} className="grid clear-both grid-cols-3 gap-2">
-            {[
-              ...(selectedColors.length > 0
-                ? [{ value: "", label: t("search.all") }]
-                : []),
-              ...colorOptions
-                .filter(
-                  (option, index) =>
-                    showAllColors ||
-                    index < 5 ||
-                    selectedColors.includes(option.value),
-                )
-                .map(({ value, swatch, label }) => ({
+        </FilterSection>
+        <FilterSection
+          name="colors"
+          group={filterGroup}
+          label={t("filters.color")}
+          count={selectedColors.length}
+          alignEnd
+        >
+          <fieldset className="min-w-0">
+            <legend className="float-start mb-3 w-full text-sm font-bold">
+              {t("filters.color")}
+            </legend>
+            <div className="grid clear-both grid-cols-3 gap-2">
+              {[
+                ...(selectedColors.length > 0
+                  ? [{ value: "", label: t("search.all") }]
+                  : []),
+                ...colorOptions.map(({ value, swatch, label }) => ({
                   value,
                   swatch,
                   label: t(`filters.colors.${label}`),
                 })),
-              ...selectedColors
-                .filter(
-                  (value) =>
-                    !colorOptions.some((option) => option.value === value),
-                )
-                .map((value) => ({ value, label: value })),
-            ].map((option) => (
-              <label key={option.value} className="min-w-0 cursor-pointer">
-                <Checkbox
-                  name={option.value ? "colors" : undefined}
-                  value={option.value}
-                  checked={selectedColors.includes(option.value)}
-                  onChange={() =>
-                    setSelectedColors((selected) =>
-                      !option.value
-                        ? []
-                        : selected.includes(option.value)
-                          ? selected.filter((color) => color !== option.value)
-                          : [...selected, option.value],
-                    )
-                  }
-                  className="peer sr-only"
-                />
-                <span className="flex min-h-10 items-center gap-1.5 rounded-xl border border-primary/10 px-2 py-2 text-xs font-medium text-primary/70 transition hover:border-primary/25 peer-checked:border-deep-accent peer-checked:bg-deep-accent/6 peer-checked:text-deep-accent peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-deep-accent">
-                  {"swatch" in option && (
-                    <span
-                      aria-hidden="true"
-                      className="size-4 shrink-0 rounded-full border border-black/15 shadow-inner"
-                      style={{ backgroundColor: option.swatch }}
-                    />
-                  )}
-                  <span className="break-words">{option.label}</span>
-                </span>
-              </label>
-            ))}
-          </div>
-          <button
-            type="button"
-            aria-expanded={showAllColors}
-            aria-controls={colorsId}
-            onClick={() => setShowAllColors(!showAllColors)}
-            className="mt-3 text-xs font-semibold text-deep-accent hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-deep-accent"
-          >
-            {t(
-              showAllColors
-                ? "filters.showLessColors"
-                : "filters.showAllColors",
-            )}
-          </button>
-          <FilterApplyButton
-            visible={changed(selectedColors, filters.colors)}
-          />
-        </fieldset>
-        <div className="border-b border-primary/8 py-5">
+                ...selectedColors
+                  .filter(
+                    (value) =>
+                      !colorOptions.some((option) => option.value === value),
+                  )
+                  .map((value) => ({ value, label: value })),
+              ].map((option) => (
+                <label key={option.value} className="min-w-0 cursor-pointer">
+                  <Checkbox
+                    name={option.value ? "colors" : undefined}
+                    value={option.value}
+                    checked={selectedColors.includes(option.value)}
+                    onChange={() =>
+                      setSelectedColors((selected) =>
+                        !option.value
+                          ? []
+                          : selected.includes(option.value)
+                            ? selected.filter((color) => color !== option.value)
+                            : [...selected, option.value],
+                      )
+                    }
+                    className="peer sr-only"
+                  />
+                  <span className="flex min-h-10 items-center gap-1.5 rounded-xl border border-primary/10 px-2 py-2 text-xs font-medium text-primary/70 transition hover:border-primary/25 peer-checked:border-deep-accent peer-checked:bg-deep-accent/6 peer-checked:text-deep-accent peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-deep-accent">
+                    {"swatch" in option && (
+                      <span
+                        aria-hidden="true"
+                        className="size-4 shrink-0 rounded-full border border-black/15 shadow-inner"
+                        style={{ backgroundColor: option.swatch }}
+                      />
+                    )}
+                    <span className="break-words">{option.label}</span>
+                  </span>
+                </label>
+              ))}
+            </div>
+            <FilterApplyButton
+              visible={changed(selectedColors, filters.colors)}
+            />
+          </fieldset>
+        </FilterSection>
+        <FilterSection
+          name="contactTypes"
+          group={filterGroup}
+          label={t("sell.contact")}
+          count={selectedContactTypes.length}
+          alignEnd
+        >
           <MultiSelect
             name="contactTypes"
             label={t("sell.contact")}
@@ -325,14 +386,25 @@ export default function FilterPanel({
           <FilterApplyButton
             visible={changed(selectedContactTypes, filters.contactTypes)}
           />
-        </div>
-        {activeCount > 0 && (
-          <Link
-            href={resetHref}
-            className="mt-3 block text-center text-xs font-semibold text-primary/60 transition hover:text-primary hover:underline"
+        </FilterSection>
+        {(activeCount > 0 || hasPendingChanges) && (
+          <div
+            className="ms-auto flex items-center gap-2 self-center"
+            data-filter-actions
           >
-            {t("filters.reset")}
-          </Link>
+            {activeCount > 0 && (
+              <Link
+                href={resetHref}
+                className="px-3 py-2.5 text-xs font-semibold text-primary/60 transition hover:text-primary hover:underline"
+              >
+                {t("filters.reset")}
+              </Link>
+            )}
+            <FilterApplyButton
+              visible={hasPendingChanges}
+              className="flex justify-end"
+            />
+          </div>
         )}
       </Form>
     </aside>

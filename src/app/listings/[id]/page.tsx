@@ -1,3 +1,4 @@
+import { Fragment } from "react"
 import { cookies } from "next/headers"
 import Link from "next/link"
 import { notFound, permanentRedirect } from "next/navigation"
@@ -10,15 +11,10 @@ import {
   ListingDetailActions,
   ListingDetailValues,
 } from "@/components/listings/ListingDetailActions"
-import ProfileAvatar from "@/components/shared/ProfileAvatar"
+import SellerHoverCard from "@/components/shared/SellerHoverCard"
 import PublishedDate from "@/components/shared/PublishedDate"
 import { getProfileImageUrl } from "@/lib/profile-images"
-import {
-  ArrowIcon,
-  ChevronIcon,
-  FemaleIcon,
-  MaleIcon,
-} from "@/components/shared/Icons"
+import { ArrowIcon, FemaleIcon, MaleIcon } from "@/components/shared/Icons"
 import { AUTH_INDICATOR_COOKIE } from "@/constants/auth"
 import { getListingAction } from "@/lib/actions/listings"
 import { getCategoriesAction } from "@/lib/actions/profile"
@@ -28,6 +24,14 @@ import { getListingImageUrls } from "@/lib/listing-images"
 import ListingGallery from "@/components/listings/ListingGallery"
 import ListingRelatedSection from "@/components/listings/ListingRelatedSection"
 import ListingShare from "@/components/listings/ListingShare"
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from "@/components/ui/breadcrumb"
 
 export default async function ListingPage({
   params,
@@ -114,11 +118,45 @@ export default async function ListingPage({
       <main className="main-container flex-1 pt-6 pb-7 sm:pb-10">
         <Link
           href="/search"
-          className="mb-6 inline-flex items-center gap-2 text-sm font-bold hover:underline sm:mb-8"
+          className="inline-flex items-center gap-2 text-sm font-bold hover:underline"
         >
           <ArrowIcon aria-hidden="true" className="size-4 rotate-180" />
           {t("listingDetail.back")}
         </Link>
+
+        <Breadcrumb
+          aria-label={t("listingDetail.categoryBreadcrumb")}
+          className="mt-3 mb-6 sm:mb-8"
+        >
+          <BreadcrumbList className="flex-nowrap">
+            {breadcrumbs.map(({ id, name, href }, index) => (
+              <Fragment key={id ?? name}>
+                {index > 0 && <BreadcrumbSeparator className="shrink-0" />}
+                <BreadcrumbItem className="min-w-0">
+                  {href ? (
+                    <BreadcrumbLink asChild className="truncate">
+                      <Link href={href} title={name}>
+                        {name}
+                      </Link>
+                    </BreadcrumbLink>
+                  ) : (
+                    <span className="truncate" title={name}>
+                      {name}
+                    </span>
+                  )}
+                </BreadcrumbItem>
+              </Fragment>
+            ))}
+            {breadcrumbs.length > 0 && (
+              <BreadcrumbSeparator className="shrink-0" />
+            )}
+            <BreadcrumbItem className="min-w-0">
+              <BreadcrumbPage className="truncate" title={listing.title}>
+                {listing.title}
+              </BreadcrumbPage>
+            </BreadcrumbItem>
+          </BreadcrumbList>
+        </Breadcrumb>
 
         <article className="grid items-stretch md:grid-cols-[1.2fr_1fr] md:gap-6 lg:gap-8">
           <div className="min-w-0 self-start">
@@ -139,32 +177,6 @@ export default async function ListingPage({
           <div className="min-w-0 self-start">
             <div className="min-w-0 self-start rounded-3xl border border-black/10 bg-white px-5 pt-4 pb-5 max-md:mt-8 sm:px-6 sm:pb-6 lg:px-8 lg:pt-6 lg:pb-8">
               <div className="mb-2 flex flex-wrap items-center gap-2 empty:hidden">
-                {breadcrumbs.length > 0 && (
-                  <nav aria-label={t("listingDetail.categoryBreadcrumb")}>
-                    <ol className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-primary/70">
-                      {breadcrumbs.map(({ id, name, href }, index) => (
-                        <li
-                          key={id}
-                          className="flex min-w-0 items-center gap-2"
-                        >
-                          {index > 0 && (
-                            <ChevronIcon className="size-3.5 shrink-0 -rotate-90 rtl:rotate-90" />
-                          )}
-                          {href ? (
-                            <Link
-                              href={href}
-                              className="break-words font-semibold hover:text-primary hover:underline"
-                            >
-                              {name}
-                            </Link>
-                          ) : (
-                            <span>{name}</span>
-                          )}
-                        </li>
-                      ))}
-                    </ol>
-                  </nav>
-                )}
                 {listing.status === "SOLD" && (
                   <span className="rounded-full bg-primary px-3 py-1 text-sm font-bold text-white">
                     {t("listingDetail.sold")}
@@ -191,28 +203,25 @@ export default async function ListingPage({
 
               <ListingShare key={listing.id} title={listing.title} />
 
-              {(listing.sellerFirstName || listing.sellerLastName) && (
-                <div className="mt-4 flex items-center gap-2 border-t border-black/10 pt-4">
-                  <ProfileAvatar
-                    src={getProfileImageUrl(listing.sellerProfileImageKey)}
-                    firstName={listing.sellerFirstName ?? undefined}
-                    lastName={listing.sellerLastName ?? undefined}
-                    size="sm"
-                  />
-                  <div>
-                    <span className="text-sm font-semibold">
-                      {[listing.sellerFirstName, listing.sellerLastName]
-                        .filter(Boolean)
-                        .join(" ")}
-                    </span>
-                    {listing.createdAt && (
-                      <p className="text-xs text-black/50">
-                        <PublishedDate dateTime={listing.createdAt} />
-                      </p>
-                    )}
-                  </div>
-                </div>
-              )}
+              <div className="mt-4 border-t border-black/10 pt-4">
+                <SellerHoverCard
+                  userId={listing.userId}
+                  name={
+                    [listing.sellerFirstName, listing.sellerLastName]
+                      .filter(Boolean)
+                      .join(" ") || t("common.seller")
+                  }
+                  firstName={listing.sellerFirstName}
+                  lastName={listing.sellerLastName}
+                  avatarSrc={getProfileImageUrl(listing.sellerProfileImageKey)}
+                  variant="detail"
+                  subtitle={
+                    listing.createdAt ? (
+                      <PublishedDate dateTime={listing.createdAt} />
+                    ) : undefined
+                  }
+                />
+              </div>
 
               {listing.description?.trim() && (
                 <section className="mt-4 border-t border-black/10 pt-4">

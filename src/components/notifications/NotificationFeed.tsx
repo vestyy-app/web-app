@@ -1,5 +1,12 @@
 "use client"
 
+import {
+  Empty,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyDescription,
+} from "@/components/ui/empty"
+import { BellIcon } from "@/components/shared/Icons"
 import { useTranslations } from "next-intl"
 import { useRealtimeNotifications } from "@/components/shared/RealtimeProvider"
 import { useNotificationResolver } from "@/components/events/resolvers/notification-resolver"
@@ -41,11 +48,22 @@ export default function NotificationFeed({
           </button>
         </div>
       )}
-      {!error && items.length === 0 && (
-        <p className="px-5 py-10 text-center text-sm text-primary/60">
-          {loading ? t("loading") : t("empty")}
-        </p>
-      )}
+      {!error &&
+        items.length === 0 &&
+        (loading ? (
+          <p className="px-5 py-10 text-center text-sm text-primary/60">
+            {t("loading")}
+          </p>
+        ) : (
+          <Empty className="px-5 py-10 md:px-5 md:py-10">
+            <EmptyHeader>
+              <EmptyMedia variant="icon">
+                <BellIcon />
+              </EmptyMedia>
+              <EmptyDescription>{t("empty")}</EmptyDescription>
+            </EmptyHeader>
+          </Empty>
+        ))}
       <ul className="divide-y divide-primary/10">
         {items.map((item) => (
           <NotificationItem

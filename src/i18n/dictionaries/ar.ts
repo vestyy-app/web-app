@@ -175,6 +175,46 @@ const ar: Dictionary = {
     copyright: "© {year} فيستي. صُنع بعناية في المغرب.",
   },
   home: {
+    giveaway: {
+      preview:
+        "أضف صورًا واضحة ووصفًا لقطعتك قبل نشرها. اكتشف كيفية المشاركة وزيادة فرصك في مسابقتنا الأسبوعية.",
+      learnMore: "معرفة المزيد",
+      detailsTitle: "كيفية المشاركة في المسابقة",
+      steps: {
+        publish: {
+          title: "انشر إعلانًا",
+          description: "اعرض قطعة للبيع من حسابك.",
+        },
+        chances: {
+          title: "زد فرصك في الفوز",
+          description: "انشر قطعًا أكثر لزيادة فرصك في الفوز.",
+        },
+        prizes: {
+          title: "جوائز نقدية كل أسبوع",
+          description:
+            "شارك في المسابقة للحصول على فرصة للفوز بجوائز نقدية كل أسبوع.",
+        },
+      },
+      label: "مسابقة",
+      title: "انشر.",
+      highlight: "واربح.",
+      prize: "جوائز نقدية للفوز بها كل أسبوع.",
+      description:
+        "انشر إعلانًا للمشاركة. كلما نشرت قطعًا أكثر، زادت فرصك في الفوز.",
+      action: "نشر إعلان",
+      signInHint: "سجّل الدخول لنشر إعلانك.",
+    },
+    sellingTips: {
+      title: "بع بشكل أسرع",
+      photos: "أضف صورًا واضحة",
+      description: "اذكر الحالة والمقاس",
+      price: "حدد سعرًا جذابًا",
+    },
+    browseLogin: {
+      title: "مرحبًا بك في Vestyy",
+      description:
+        "سجّل الدخول لحفظ المفضلات وتقديم العروض والتواصل مع البائعين.",
+    },
     hero: {
       imageAlt: "شارع مغربي مزين بالزرابي الملونة",
       eyebrow: "الستايل كيدور فالمغرب",
@@ -428,6 +468,11 @@ const ar: Dictionary = {
     },
   },
   productCard: {
+    moreSizes:
+      "{count, plural, zero {لا مقاسات إضافية} one {مقاس إضافي واحد} two {مقاسان إضافيان} few {# مقاسات إضافية} many {# مقاسًا إضافيًا} other {# مقاس إضافي}}",
+    joined: "عضو منذ {date}",
+    openProfile: "فتح الملف الشخصي",
+    openSeller: "فتح الملف الشخصي لـ {name}",
     citySeparator: "، ",
     moreCities:
       "{count, plural, one {+ مدينة أخرى} two {+ مدينتان أخريان} few {+ # مدن أخرى} other {+ # مدينة أخرى}}",
@@ -505,6 +550,12 @@ const ar: Dictionary = {
       alreadyMember: "عضو بالفعل؟",
       loginLink: "تسجيل الدخول إلى حسابي",
     },
+  },
+  publicProfile: {
+    productCount:
+      "{count, plural, zero {لا توجد منتجات متاحة} one {منتج واحد متاح} two {منتجان متاحان} few {# منتجات متاحة} many {# منتجًا متاحًا} other {# منتج متاح}}",
+    listings: "الإعلانات",
+    empty: "لا توجد إعلانات متاحة لهذا البائع حاليًا.",
   },
   profile: {
     notFound: "الملف الشخصي غير موجود",

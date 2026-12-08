@@ -1,5 +1,12 @@
 "use client"
 
+import {
+  Empty,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+  EmptyDescription,
+} from "@/components/ui/empty"
 import { useEffect, useState } from "react"
 import Link from "next/link"
 import { useTranslations } from "next-intl"
@@ -90,10 +97,15 @@ function Inbox({ id }: InboxProps) {
               ))}
             </ul>
           )}
-          {list.data?.items.length === 0 && (
-            <p className="px-5 py-10 text-center text-sm leading-6 text-primary/50">
-              {t("empty")}
-            </p>
+          {!list.loading && !list.error && list.data?.items.length === 0 && (
+            <Empty className="px-5 py-10 md:px-5 md:py-10">
+              <EmptyHeader>
+                <EmptyMedia variant="icon">
+                  <MessageIcon />
+                </EmptyMedia>
+                <EmptyDescription>{t("empty")}</EmptyDescription>
+              </EmptyHeader>
+            </Empty>
           )}
         </nav>
         {list.data && list.data.totalPages > 1 && (
@@ -133,18 +145,17 @@ function Inbox({ id }: InboxProps) {
             onSent={() => void list.refetch()}
           />
         ) : (
-          <div className="m-auto max-w-sm px-8 py-12 text-center">
-            <div className="relative mx-auto mb-7 flex size-24 items-center justify-center rounded-3xl bg-muted-accent/25 text-primary/65">
-              <MessageIcon className="size-10" />
-              <span className="absolute -end-2 -top-2 size-6 rounded-full border-4 border-white bg-accent" />
-            </div>
-            <h2 className="font-display text-2xl font-extrabold tracking-tight">
-              {t("selectConversation")}
-            </h2>
-            <p className="mt-3 text-sm leading-7 text-primary/50">
-              {t("selectHint")}
-            </p>
-          </div>
+          <Empty className="m-auto max-w-sm px-8 py-12 md:px-8 md:py-12">
+            <EmptyHeader>
+              <EmptyMedia variant="icon">
+                <MessageIcon />
+              </EmptyMedia>
+              <EmptyTitle>
+                <h2>{t("selectConversation")}</h2>
+              </EmptyTitle>
+              <EmptyDescription>{t("selectHint")}</EmptyDescription>
+            </EmptyHeader>
+          </Empty>
         )}
       </div>
     </div>
