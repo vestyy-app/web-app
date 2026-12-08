@@ -522,6 +522,18 @@ const ar: Dictionary = {
     avatarAlt: "صورة الملف الشخصي لـ {name}",
   },
   settings: {
+    deleteAccount: "حذف الحساب",
+    deleteTitle: "هل تريد حذف حسابك؟",
+    deleteWarning:
+      "سيتم حذف حسابك وجميع بياناته نهائيًا. لا يمكن التراجع عن هذا الإجراء.",
+    deleteIncludes: "سيتم حذف العناصر التالية:",
+    deleteProfileData: "ملفك الشخصي وصورتك ومعلوماتك الشخصية وتفضيلاتك.",
+    deleteListings: "جميع إعلاناتك وصورها.",
+    deleteActivity: "مفضلاتك وعروضك ومحادثاتك ورسائلك وإشعاراتك.",
+    deleteConfirm: "حذف حسابي نهائيًا",
+    deletingAccount: "جارٍ حذف الحساب…",
+    deleteSuccess: "تم حذف حسابك.",
+    deleteError: "تعذّر حذف حسابك. يُرجى المحاولة مجددًا.",
     profileImage: "صورة الملف الشخصي",
     changeImage: "تغيير الصورة",
     imageUploading: "جارٍ الرفع…",

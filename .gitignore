@@ -64,3 +64,8 @@ tests/e2e/search/*
 !tests/e2e/search/search.spec.ts
 !tests/e2e/search/category-sizes.spec.ts
 .vercel
+
+# Keep self-service account deletion coverage in source control.
+!tests/e2e/profile/
+tests/e2e/profile/*
+!tests/e2e/profile/delete-profile.spec.ts

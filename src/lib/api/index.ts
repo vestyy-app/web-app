@@ -21,6 +21,7 @@ import {
 import {
   getPreferencesAction,
   getProfileAction,
+  deleteProfileAction,
   updatePreferencesAction,
   updateProfileAction,
   uploadProfileImageAction,
@@ -79,6 +80,7 @@ export const listingsApi = {
 export const profileApi = {
   /** Get current user profile */
   get: () => getProfileAction(),
+  delete: () => deleteProfileAction(),
   /** Update user profile */
   update: (profile: Partial<UserProfile>) => updateProfileAction(profile),
   uploadImage: (image: File) => uploadProfileImageAction(image),

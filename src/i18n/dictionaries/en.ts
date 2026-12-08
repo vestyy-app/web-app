@@ -528,6 +528,20 @@ const en: Dictionary = {
     avatarAlt: "{name}’s profile photo",
   },
   settings: {
+    deleteAccount: "Delete account",
+    deleteTitle: "Delete your account?",
+    deleteWarning:
+      "This permanently deletes your account and all its data. This action cannot be undone.",
+    deleteIncludes: "The following will be deleted:",
+    deleteProfileData:
+      "Your profile, photo, personal information, and preferences.",
+    deleteListings: "All your listings and their photos.",
+    deleteActivity:
+      "Your saved items, offers, chats, messages, and notifications.",
+    deleteConfirm: "Permanently delete my account",
+    deletingAccount: "Deleting account…",
+    deleteSuccess: "Your account has been deleted.",
+    deleteError: "Unable to delete your account. Please try again.",
     profileImage: "Profile photo",
     changeImage: "Change photo",
     imageUploading: "Uploading…",

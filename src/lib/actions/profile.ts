@@ -11,7 +11,10 @@
 
 import { z } from "zod"
 import { cookies } from "next/headers"
-import { writeAccountDisplayName } from "@/lib/api/auth-cookies"
+import {
+  clearAuthCookies,
+  writeAccountDisplayName,
+} from "@/lib/api/auth-cookies"
 
 import { runAction, type ApiResult } from "@/lib/api/action-result.ts"
 import { request } from "@/lib/api/request.ts"
@@ -83,6 +86,14 @@ export async function getProfileAction(): Promise<ApiResult<UserProfile>> {
       cityId: profile.city?.id || profile.cityId || null,
       cityName: profile.city?.name || profile.cityName || null,
     }
+  })
+}
+
+export async function deleteProfileAction(): Promise<ApiResult<null>> {
+  return runAction(async () => {
+    await request<void>("/api/profile", { method: "DELETE" })
+    clearAuthCookies(await cookies())
+    return null
   })
 }
 
