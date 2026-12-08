@@ -1,11 +1,11 @@
 "use client"
 
 import { useMetadataLabel } from "@/hooks/use-metadata-label"
-import { MaleIcon, FemaleIcon } from "@/components/shared/Icons"
 import Checkbox from "@/components/shared/forms/Checkbox"
 import CategorySelect from "./CategorySelect"
 import MultiSelect from "@/components/shared/MultiSelect"
 import PriceRangeFilter from "./PriceRangeFilter"
+import FilterApplyButton from "./FilterApplyButton"
 import FilterPanelSkeleton from "@/components/home/FilterPanelSkeleton"
 import { useId, useState } from "react"
 import Form from "next/form"
@@ -99,6 +99,17 @@ export default function FilterPanel({
 
   if (loading) return <FilterPanelSkeleton />
 
+  const changed = (selected: string[], applied = "") => {
+    const normalize = (values: string[]) =>
+      [
+        ...new Set(
+          values.map((value) => value.trim().toLowerCase()).filter(Boolean),
+        ),
+      ]
+        .sort()
+        .join(",")
+    return normalize(selected) !== normalize(applied.split(","))
+  }
   const activeCount = Object.values(filters).filter(Boolean).length
 
   return (
@@ -136,6 +147,7 @@ export default function FilterPanel({
             disabled={!data}
             placeholder={t("header.allCities")}
           />
+          <FilterApplyButton visible={changed(cityIds, filters.cityIds)} />
         </div>
         {showCategoryFilter && (
           <div className="border-b border-primary/8 py-5">
@@ -165,6 +177,7 @@ export default function FilterPanel({
                 setCategoryPath(path)
               }}
             />
+            <FilterApplyButton visible={Boolean(categoryPath)} />
           </div>
         )}
         <PriceRangeFilter
@@ -207,6 +220,7 @@ export default function FilterPanel({
                 : t("search.all")
             }
           />
+          <FilterApplyButton visible={changed(sizeIds, filters.sizeIds)} />
         </div>
         <div className="border-b border-primary/8 py-5">
           <MultiSelect
@@ -219,12 +233,15 @@ export default function FilterPanel({
             value={selectedConditions}
             onChange={setSelectedConditions}
           />
+          <FilterApplyButton
+            visible={changed(selectedConditions, filters.conditions)}
+          />
         </div>
         <fieldset className="min-w-0 border-b border-primary/8 py-5">
           <legend className="float-start mb-3 w-full text-sm font-bold">
             {t("filters.color")}
           </legend>
-          <div id={colorsId} className="grid clear-both grid-cols-2 gap-2">
+          <div id={colorsId} className="grid clear-both grid-cols-3 gap-2">
             {[
               ...(selectedColors.length > 0
                 ? [{ value: "", label: t("search.all") }]
@@ -264,7 +281,7 @@ export default function FilterPanel({
                   }
                   className="peer sr-only"
                 />
-                <span className="flex min-h-10 items-center gap-2 rounded-xl border border-primary/10 px-2.5 py-2 text-xs font-medium text-primary/70 transition hover:border-primary/25 peer-checked:border-deep-accent peer-checked:bg-deep-accent/6 peer-checked:text-deep-accent peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-deep-accent">
+                <span className="flex min-h-10 items-center gap-1.5 rounded-xl border border-primary/10 px-2 py-2 text-xs font-medium text-primary/70 transition hover:border-primary/25 peer-checked:border-deep-accent peer-checked:bg-deep-accent/6 peer-checked:text-deep-accent peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-deep-accent">
                   {"swatch" in option && (
                     <span
                       aria-hidden="true"
@@ -290,6 +307,9 @@ export default function FilterPanel({
                 : "filters.showAllColors",
             )}
           </button>
+          <FilterApplyButton
+            visible={changed(selectedColors, filters.colors)}
+          />
         </fieldset>
         <div className="border-b border-primary/8 py-5">
           <MultiSelect
@@ -302,13 +322,10 @@ export default function FilterPanel({
             value={selectedContactTypes}
             onChange={setSelectedContactTypes}
           />
+          <FilterApplyButton
+            visible={changed(selectedContactTypes, filters.contactTypes)}
+          />
         </div>
-        <button
-          type="submit"
-          className="mt-5 w-full rounded-xl bg-deep-accent px-4 py-3 text-sm font-bold text-white transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-deep-accent"
-        >
-          {t("search.apply")}
-        </button>
         {activeCount > 0 && (
           <Link
             href={resetHref}

@@ -1,6 +1,7 @@
 "use client"
 // The upper end represents no price limit; expand it for saved filters.
 import { useState } from "react"
+import FilterApplyButton from "./FilterApplyButton"
 import * as Slider from "@radix-ui/react-slider"
 import { useFormatter, useLocale, useTranslations } from "next-intl"
 import { localeDirection, type Locale } from "@/i18n/config"
@@ -23,13 +24,23 @@ export default function PriceRangeFilter({
   const locale = useLocale() as Locale
   const initialMin = price(minPrice) ?? 0
   const initialMax = price(maxPrice)
-  const ceiling =
-    Math.ceil(Math.max(5000, initialMin + 1000, initialMax ?? 0) / 1000) * 1000
-  const [values, setValues] = useState([
-    initialMin,
-    Math.max(initialMin, initialMax ?? ceiling),
-  ])
-  const [unlimited, setUnlimited] = useState(initialMax === undefined)
+  const [ceiling, setCeiling] = useState(
+    Math.ceil(Math.max(5000, initialMin + 1000, initialMax ?? 0) / 1000) * 1000,
+  )
+  const [minimumInput, setMinimumInput] = useState(minPrice ?? "")
+  const [maximumInput, setMaximumInput] = useState(maxPrice ?? "")
+  const minimumValue = price(minimumInput) ?? 0
+  const maximumValue = price(maximumInput)
+  const unlimited = maximumValue === undefined
+  const values = [minimumValue, Math.max(minimumValue, maximumValue ?? ceiling)]
+  const expandRange = (value: string) => {
+    const next = price(value)
+    if (next !== undefined) {
+      setCeiling((current) => Math.max(current, Math.ceil(next / 1000) * 1000))
+    }
+  }
+  const inputClass =
+    "mt-1 min-h-10 w-full min-w-0 rounded-lg border border-primary/15 bg-white px-2.5 py-2 text-sm font-semibold tabular-nums outline-none transition focus:border-deep-accent focus:ring-2 focus:ring-deep-accent/15"
   const amount = (value: number) =>
     `${format.number(value)} ${t("common.currency")}`
   const maximum = unlimited ? t("filters.noPriceLimit") : amount(values[1])
@@ -39,29 +50,46 @@ export default function PriceRangeFilter({
       <legend className="float-start mb-3 w-full text-sm font-bold">
         {t("filters.price", { currency: t("common.currency") })}
       </legend>
-      <input
-        type="hidden"
-        name="minPrice"
-        value={values[0] === 0 ? "" : values[0]}
-      />
-      <input type="hidden" name="maxPrice" value={unlimited ? "" : values[1]} />
-      <div className="clear-both flex justify-between gap-3 text-sm">
-        <div>
+      <div className="clear-both grid grid-cols-2 gap-3 text-sm">
+        <label className="min-w-0">
           <span className="block text-xs text-primary/55">
             {t("filters.min")}
           </span>
-          <output className="mt-1 block font-semibold tabular-nums">
-            {amount(values[0])}
-          </output>
-        </div>
-        <div className="text-end">
+          <input
+            type="number"
+            inputMode="decimal"
+            name="minPrice"
+            min={0}
+            max={maximumValue}
+            step="any"
+            value={minimumInput}
+            placeholder="0"
+            onChange={(event) => {
+              setMinimumInput(event.target.value)
+              expandRange(event.target.value)
+            }}
+            className={inputClass}
+          />
+        </label>
+        <label className="min-w-0">
           <span className="block text-xs text-primary/55">
             {t("filters.max")}
           </span>
-          <output className="mt-1 block font-semibold tabular-nums">
-            {maximum}
-          </output>
-        </div>
+          <input
+            type="number"
+            inputMode="decimal"
+            name="maxPrice"
+            min={minimumValue}
+            step="any"
+            value={maximumInput}
+            placeholder={t("filters.noPriceLimit")}
+            onChange={(event) => {
+              setMaximumInput(event.target.value)
+              expandRange(event.target.value)
+            }}
+            className={inputClass}
+          />
+        </label>
       </div>
       <Slider.Root
         data-price-slider
@@ -73,8 +101,10 @@ export default function PriceRangeFilter({
         preserveThumbOrder
         value={values}
         onValueChange={(next) => {
-          if (next[1] !== values[1]) setUnlimited(next[1] === ceiling)
-          setValues(next)
+          setMinimumInput(next[0] === 0 ? "" : String(next[0]))
+          if (next[1] !== values[1]) {
+            setMaximumInput(next[1] === ceiling ? "" : String(next[1]))
+          }
         }}
         className="relative mt-2 flex h-11 w-full touch-none select-none items-center"
       >
@@ -99,6 +129,9 @@ export default function PriceRangeFilter({
         <span>{format.number(0)}</span>
         <span>{format.number(ceiling)}+</span>
       </div>
+      <FilterApplyButton
+        visible={values[0] !== initialMin || maximumValue !== initialMax}
+      />
     </fieldset>
   )
 }

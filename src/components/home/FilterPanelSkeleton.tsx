@@ -31,7 +31,6 @@ export default function FilterPanelSkeleton() {
             <Skeleton className="h-11 rounded-xl" />
           </div>
         </div>
-        <Skeleton className="h-10 w-full rounded-xl" />
       </SkeletonGroup>
     </aside>
   )

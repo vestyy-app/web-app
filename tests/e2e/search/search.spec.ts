@@ -242,7 +242,7 @@ for (const locale of ["en", "ar"] as const) {
     for (const [name, values] of Object.entries(selections)) {
       for (const value of values) await setMulti(panel, name, value)
     }
-    await panel.locator('button[type="submit"]').click()
+    await panel.locator('button[type="submit"]').first().click()
     await expect(
       page.getByRole("heading", { name: "Sac en cuir vintage" }),
     ).toBeVisible()
@@ -256,7 +256,7 @@ for (const locale of ["en", "ar"] as const) {
       expect(selected(page.url(), name)).toEqual([...values].sort())
     await setMulti(panel, "sizeIds", "s1")
     await setMulti(panel, "sizeIds", "s2")
-    await panel.locator('button[type="submit"]').click()
+    await panel.locator('button[type="submit"]').first().click()
     await expect(
       page.getByRole("heading", { name: "Hoodie gris essentiel" }),
     ).toBeVisible()
@@ -287,7 +287,7 @@ for (const locale of ["en", "ar"] as const) {
     })) {
       for (const value of values) await setMulti(panel, name, value, false)
     }
-    await panel.locator('button[type="submit"]').click()
+    await panel.locator('button[type="submit"]').first().click()
     await expect(
       page.getByRole("heading", { name: "Baskets rétro" }),
     ).toBeVisible()
@@ -405,8 +405,7 @@ test("dropdowns support search, keyboard selection and clearing", async ({
   await expect(cities.getByText("No matching options")).toBeVisible()
   await input.press("Escape")
   await input.press("Tab")
-  await page.locator('aside button[type="submit"]').click()
-  await expect(page).toHaveURL(/\/search\?/)
+  await expect(page.locator('aside button[type="submit"]')).toHaveCount(0)
   expect(new URL(page.url()).searchParams.has("cityIds")).toBe(false)
 })
 
@@ -506,12 +505,12 @@ for (const locale of ["en", "ar"] as const) {
     await expect(
       page.getByRole("heading", { name: "Baskets rétro" }),
     ).toHaveCount(0)
-    await colors.getByRole("button").click()
+    await colors.locator('button[type="button"]').click()
     await color("Blue").locator("..").click()
-    await colors.getByRole("button").click()
+    await colors.locator('button[type="button"]').click()
     await expect(color("Blue")).toBeVisible()
     await expect(color("Blue")).toBeChecked()
-    await panel.locator('button[type="submit"]').click()
+    await panel.locator('button[type="submit"]').first().click()
     await expect
       .poll(() => selected(page.url(), "colors"))
       .toEqual(["Blue", "Brown", "Gray"])
@@ -531,7 +530,7 @@ for (const locale of ["en", "ar"] as const) {
     ).toBeVisible()
     expect(selected(page.url(), "colors")).toEqual(["Blue", "Brown", "Gray"])
     await color("").locator("..").click()
-    await panel.locator('button[type="submit"]').click()
+    await panel.locator('button[type="submit"]').first().click()
     await expect(
       page.getByRole("heading", { name: "Baskets rétro" }),
     ).toBeVisible()
