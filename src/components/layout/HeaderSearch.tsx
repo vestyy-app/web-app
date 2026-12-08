@@ -37,7 +37,7 @@ export default function HeaderSearch({
     listings: ListingSummary[] | null
   }>()
   const term = query.trim()
-  const showPreview = open && term.length >= 2
+  const showPreview = open && term.length >= 3
   const params = new URLSearchParams({
     ...filters,
     ...(categoryId && { categoryId, includeSubcategories: "true" }),
