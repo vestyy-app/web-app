@@ -131,9 +131,6 @@ export default function Header({
 
   return (
     <header className="relative z-50 border-b border-primary/8 bg-background">
-      <div className="bg-deep-accent py-2 text-center text-[11px] font-bold tracking-[0.16em] text-white uppercase sm:text-xs content-padding">
-        {t("header.banner")}
-      </div>
       <div className="flex h-20 items-center gap-3 main-container lg:gap-5 xl:gap-7">
         <Link href="/" className="shrink-0" aria-label={t("header.homeAria")}>
           <Image

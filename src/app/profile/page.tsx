@@ -1,5 +1,11 @@
 "use client"
 
+import {
+  Empty,
+  EmptyHeader,
+  EmptyTitle,
+  EmptyContent,
+} from "@/components/ui/empty"
 import { DEFAULT_PAGE_SIZE } from "@/lib/pagination"
 import { useState } from "react"
 import Header from "@/components/layout/Header"
@@ -71,14 +77,22 @@ function ProfileContent() {
 
   if (!profile) {
     return (
-      <main className="main-container pt-6 pb-20 text-center">
-        <h1 className="mb-4 text-2xl font-bold">{t("profile.notFound")}</h1>
-        <Link
-          href="/login"
-          className="font-bold text-deep-accent hover:underline"
-        >
-          {t("profile.pleaseLogin")}
-        </Link>
+      <main className="main-container pt-6 pb-20">
+        <Empty>
+          <EmptyHeader>
+            <EmptyTitle>
+              <h1>{t("profile.notFound")}</h1>
+            </EmptyTitle>
+          </EmptyHeader>
+          <EmptyContent>
+            <Link
+              href="/login"
+              className="font-bold text-deep-accent hover:underline"
+            >
+              {t("profile.pleaseLogin")}
+            </Link>
+          </EmptyContent>
+        </Empty>
       </main>
     )
   }

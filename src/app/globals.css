@@ -8,6 +8,18 @@
   /* Core Colors */
   --color-background: #f7f3ea;
   --color-primary: #151515;
+  --color-foreground: var(--color-primary);
+  --color-popover: white;
+  --color-popover-foreground: var(--color-primary);
+  --color-primary-foreground: white;
+  --color-secondary: var(--color-muted);
+  --color-secondary-foreground: var(--color-primary);
+  --color-border: color-mix(in oklab, var(--color-primary) 15%, transparent);
+  --color-ring: var(--color-deep-accent);
+  --color-destructive: #dc2626;
+  --color-accent-foreground: var(--color-primary);
+  --color-muted: color-mix(in oklab, var(--color-primary) 5%, white);
+  --color-muted-foreground: color-mix(in oklab, var(--color-primary) 65%, transparent);
   --color-accent: #ff5d39;
   --color-sub-accent: #d8f05e;
   --color-muted-accent: #b8c7ba;

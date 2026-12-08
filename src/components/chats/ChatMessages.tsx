@@ -1,8 +1,14 @@
 "use client"
 
+import {
+  Empty,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyDescription,
+} from "@/components/ui/empty"
 import { useTranslations } from "next-intl"
 import { useChatMessages } from "@/hooks/use-chat-messages"
-import { ArrowIcon } from "@/components/shared/Icons"
+import { ArrowIcon, MessageIcon } from "@/components/shared/Icons"
 import ChatMessageItem from "@/components/chats/ChatMessageItem"
 import { useChatMessageGroupsResolver } from "@/components/events/resolvers/chat-resolver"
 import type { Chat } from "@/lib/chat"
@@ -86,8 +92,15 @@ export default function ChatMessages({
                 ),
               )}
               {data?.items.length === 0 && (
-                <li className="py-12 text-center text-sm text-primary/45">
-                  {t("emptyMessages")}
+                <li>
+                  <Empty>
+                    <EmptyHeader>
+                      <EmptyMedia variant="icon">
+                        <MessageIcon />
+                      </EmptyMedia>
+                      <EmptyDescription>{t("emptyMessages")}</EmptyDescription>
+                    </EmptyHeader>
+                  </Empty>
                 </li>
               )}
             </ol>

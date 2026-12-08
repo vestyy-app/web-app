@@ -544,6 +544,25 @@ async function handle(req, res, pathname, query) {
     }
   }
 
+  const publicUserMatch = pathname.match(/^\/api\/users\/([^/]+)(\/listings)?$/)
+  if (publicUserMatch && req.method === "GET") {
+    const id = decodeURIComponent(publicUserMatch[1])
+    const seller = listings.find((item) => item.userId === id)
+    const user = id === profile.id ? profile : seller ? {
+      id, firstName: seller.sellerFirstName ?? "", lastName: seller.sellerLastName ?? "",
+      profileImageKey: seller.sellerProfileImageKey ?? null,
+    } : null
+    if (!user) return apiError(res, 404, "NOT_FOUND", "User not found", pathname)
+    if (!publicUserMatch[2]) return json(res, 200, {
+      id: user.id, firstName: user.firstName, lastName: user.lastName,
+      profileImageKey: user.profileImageKey ?? null, joinedAt: "2024-03-15T12:00:00Z",
+    })
+    return json(res, 200, paginated(listings
+      .filter((item) => item.userId === id && item.status === "AVAILABLE")
+      .sort((a, b) => (b.createdAt ?? "").localeCompare(a.createdAt ?? "") || b.id.localeCompare(a.id))
+      .map(listingSummary), query))
+  }
+
   const favoriteMatch = pathname.match(/^\/api\/listings\/([^/]+)\/favorite$/)
   const listsFavorites = route === "GET /api/listings/favorites"
   if (

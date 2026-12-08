@@ -1,6 +1,6 @@
 "use client"
 // The upper end represents no price limit; expand it for saved filters.
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import FilterApplyButton from "./FilterApplyButton"
 import * as Slider from "@radix-ui/react-slider"
 import { useFormatter, useLocale, useTranslations } from "next-intl"
@@ -15,9 +15,15 @@ function price(value?: string) {
 export default function PriceRangeFilter({
   minPrice,
   maxPrice,
+  onChange,
 }: {
   minPrice?: string
   maxPrice?: string
+  onChange?: (range: {
+    minimum: number
+    maximum: number | undefined
+    dirty: boolean
+  }) => void
 }) {
   const t = useTranslations()
   const format = useFormatter()
@@ -33,6 +39,10 @@ export default function PriceRangeFilter({
   const maximumValue = price(maximumInput)
   const unlimited = maximumValue === undefined
   const values = [minimumValue, Math.max(minimumValue, maximumValue ?? ceiling)]
+  const dirty = minimumValue !== initialMin || maximumValue !== initialMax
+  useEffect(() => {
+    onChange?.({ minimum: minimumValue, maximum: maximumValue, dirty })
+  }, [minimumValue, maximumValue, dirty, onChange])
   const expandRange = (value: string) => {
     const next = price(value)
     if (next !== undefined) {
@@ -46,7 +56,7 @@ export default function PriceRangeFilter({
   const maximum = unlimited ? t("filters.noPriceLimit") : amount(values[1])
 
   return (
-    <fieldset className="min-w-0 border-b border-primary/8 py-5">
+    <fieldset className="min-w-0">
       <legend className="float-start mb-3 w-full text-sm font-bold">
         {t("filters.price", { currency: t("common.currency") })}
       </legend>
@@ -129,9 +139,7 @@ export default function PriceRangeFilter({
         <span>{format.number(0)}</span>
         <span>{format.number(ceiling)}+</span>
       </div>
-      <FilterApplyButton
-        visible={values[0] !== initialMin || maximumValue !== initialMax}
-      />
+      <FilterApplyButton visible={dirty} />
     </fieldset>
   )
 }

@@ -14,7 +14,7 @@ A visitor can discover and search listings and view a public listing detail. Aut
 
 Category URLs use readable paths. Legacy category identifiers and repeated filter parameters are normalized while preserving selections. Parent categories can include descendants. Size options follow the selected category's applicable size groups; changing category preserves compatible sizes and clears incompatible selections.
 
-Multiple values within a filter represent alternatives. The current header city control selects one city and replaces that part of the search; the filter panel supports multiple cities. Other active filters should survive a header search. The price slider supports an unrestricted maximum and preserves saved high or fractional values. Pagination retains filters and provides a way back from an empty shared page.
+Multiple values within a filter represent alternatives. The current header city control selects one city and replaces that part of the search; the horizontal filter bar supports multiple cities. Other active filters should survive a header search. The price slider supports an unrestricted maximum and preserves saved high or fractional values. Pagination retains filters and provides a way back from an empty shared page. Filters sit above the listing grid on search, category, and authenticated home pages. The desktop layout has a left column with a giveaway invitation and selling tips for everyone, plus login and registration links for guests. On mobile this sidebar follows the results. Each pill opens its controls, with one dropdown open at a time; Escape or an outside click dismisses it. The color dropdown shows all colors immediately in three columns. Changed filters expose an apply button inside their dropdown, and submission preserves selections from closed dropdowns. The bar wraps on smaller screens.
 
 ## Listings and favorites
 
@@ -69,3 +69,37 @@ The web client contains no checkout/payment flow among its current app routes. D
 - [testing.md](testing.md): mocks, persistence assertions, and regression coverage.
 
 Account settings include a Delete account action using the shared `Modal`. The dialog explains permanent removal of the profile, photos, listings, saved items, preferences, offers, chats, messages, and notifications, with Cancel focused by default. Only explicit confirmation calls `DELETE /api/profile`; dismissal and cancellation do not send a request. While deletion runs, confirmation and dismissal are disabled. Failures keep the dialog open for retry. Successful deletion clears all authentication cookies and client authentication tracking, then replaces the current route with `/welcome`. The backend derives ownership from the authenticated subject; no target user ID is sent.
+
+On a listing detail page, the shadcn/ui breadcrumb appears directly below the back-to-listings link, above the listing card. Its final item is the current listing title, marked with `aria-current="page"`; the title follows listing edits. Items stay on one aligned row, with long labels truncated visually while retaining their full accessible text and title tooltip.
+
+Empty collections and missing-resource pages use the shared shadcn/ui `Empty` component, including listing results, favorites, pending listings, offers, chats, notifications, and search previews. Each view keeps its existing message and relevant navigation or action. Loading placeholders and request errors render through their respective states.
+
+Listing card prices have a light grey inline tag icon aligned to the price baseline. Hovering or focusing the seller identity opens a shadcn/ui Hover Card with a larger avatar, full name, joined month and year, and linked Open profile badge. The joined date comes from account creation time and is loaded when the preview opens; listing counts are not shown in the hover preview. Clicking the seller also opens `/users/:id/:full-name`, available to guests, showing only the public name, photo, and paginated available listings. Email, phone, and account settings remain private.
+
+Category browse pages use the shared shadcn/ui breadcrumb, starting with All categories (`/latest`), followed by linked ancestors and the current category as the active item. They do not show a Search results label in the breadcrumb.
+
+The public seller profile header displays the name, joined month and year, and total available product count across all pages. The count uses the listing response total and is omitted if listings cannot be loaded.
+
+Pending filter edits also reveal an Apply button at the end of the horizontal filter bar. It submits all draft selections, including price edits, and stays accessible after dropdowns close. Existing per-filter Apply buttons remain available. Reverting every edit hides the toolbar Apply button.
+
+The price filter pill reflects its draft range as inputs or slider values change (for example, 50–300 DH or 50+ DH without a maximum). Its active styling follows the draft range; clearing it restores the default price label.
+
+Filter pills use the shared shadcn/ui Button with an outline variant and rounded shape; selection counts use Badge. Native expandable sections retain one-open-at-a-time behavior, keyboard activation, Escape dismissal, and persistent form inputs.
+
+The shared Modal is backed by shadcn/ui Dialog and retains its title, description, dismissal guard, and default/full-screen sizes. It provides focus containment, restores the opening control on close, locks background scrolling, and blocks dismissal during pending mutations. Confirmation dialogs keep explicit dismissal controls; clicking the backdrop does not confirm or dismiss them. Dialogs opened inside native side panels portal into that panel to remain visible in its top layer.
+
+The listing detail seller identity uses the same hover preview as listing cards, while retaining the listing publication date underneath the name. Seller identities and Open profile badges link to `/users/{id}/{full-name}`. ID-only links and outdated name segments redirect to the current name URL; identity is always resolved by ID and pagination keeps the name segment.
+
+Search filters, category-page filters, and subcategory navigation all use the shared FilterPill component backed by shadcn Button. Their padding, borders, typography, and active styling come from one source. Filter controls have transparent backgrounds; subcategory navigation pills remain white. The filter controls continue sharing FilterPanel across browse routes.
+
+The browse sidebar includes a giveaway invitation above the guest login block, visible to signed-in users and guests on search, category pages, and authenticated home. It asks users to publish an article to participate. The action opens `/listings/new` for signed-in users and `/login` for guests, with a sign-in hint. Copy is translated in French, English, and Arabic. This block promotes participation; giveaway entry tracking, prizes, and winner selection are not implemented by this UI.
+
+Giveaway campaign copy advertises weekly cash prizes and more chances for users who publish more articles. These are promotional terms supplied by the product owner; the sidebar remains an invitation to publish and does not track entries itself.
+
+The giveaway card includes an En savoir plus / Read more action opening the shared Modal with publishing instructions, the benefit of publishing more articles, weekly cash prize messaging, and a publish action. Escape or the close control returns focus to Read more.
+
+Listing grid cards share a uniform height. Titles, the single condition/size row, colors, and price stay compact at the top; titles use only the lines they need, up to two. Spare height appears after the price, above the separator of the bottom-aligned seller footer. Extra sizes collapse into a +N badge whose tooltip lists the hidden sizes. Missing colors or sizes do not shorten the card.
+
+Below the giveaway, a compact selling-tips block recommends clear photos, a description of condition and size, and an attractive price. It appears for guests and signed-in users and is translated in French, English, and Arabic.
+
+The giveaway card includes an additional preview that fades at the bottom, followed by a subdued Read more action opening its details modal. The card uses generous vertical padding while keeping the large headline lines close together.

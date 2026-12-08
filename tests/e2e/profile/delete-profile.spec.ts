@@ -45,6 +45,10 @@ for (const [locale, messages] of Object.entries({ en, fr, ar })) {
     await trigger.click()
     const modal = page.getByRole("dialog", { name: t.deleteTitle, exact: true })
     await expect(modal).toBeVisible()
+    await expect(modal).toHaveAttribute("data-slot", "dialog-content")
+    await expect(
+      modal.getByRole("button", { name: messages.common.cancel, exact: true }),
+    ).toBeFocused()
     await expect(
       modal.getByText(t.deleteWarning, { exact: true }),
     ).toBeVisible()

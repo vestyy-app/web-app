@@ -177,6 +177,47 @@ const en: Dictionary = {
     copyright: "© {year} VESTYY. Made with care in Morocco.",
   },
   home: {
+    giveaway: {
+      preview:
+        "Add clear photos and describe your article before publishing. Discover how to participate and give yourself more chances in our weekly giveaway.",
+      learnMore: "Read more",
+      detailsTitle: "How to join the Giveaway",
+      steps: {
+        publish: {
+          title: "Publish an article",
+          description: "List an article for sale from your account.",
+        },
+        chances: {
+          title: "Give yourself more chances",
+          description:
+            "Publish more articles to increase your chances of winning.",
+        },
+        prizes: {
+          title: "Win cash prizes every week",
+          description:
+            "Take part for a chance to win money in our weekly giveaway.",
+        },
+      },
+      label: "Giveaway",
+      title: "Publish.",
+      highlight: "Win cash.",
+      prize: "Cash prizes to win every week.",
+      description:
+        "Publish an article to enter our giveaway. The more articles you publish, the more chances you have to win.",
+      action: "Publish an article",
+      signInHint: "Sign in to publish your article.",
+    },
+    sellingTips: {
+      title: "Sell faster",
+      photos: "Add clear photos",
+      description: "Describe the condition and size",
+      price: "Set an attractive price",
+    },
+    browseLogin: {
+      title: "Welcome to Vestyy",
+      description:
+        "Sign in to save favorites, make offers, and chat with sellers.",
+    },
     hero: {
       imageAlt: "Moroccan street lined with colorful rugs",
       eyebrow: "Keep fashion moving in Morocco",
@@ -434,6 +475,10 @@ const en: Dictionary = {
     },
   },
   productCard: {
+    moreSizes: "{count, plural, one {# more size} other {# more sizes}}",
+    joined: "Joined {date}",
+    openProfile: "Open profile",
+    openSeller: "Open {name}’s profile",
     citySeparator: ", ",
     moreCities: "{count, plural, one {+ # more} other {+ # more}}",
     addFavorite: "Add {title} to favorites",
@@ -511,6 +556,12 @@ const en: Dictionary = {
       alreadyMember: "Already a member?",
       loginLink: "Sign in to my account",
     },
+  },
+  publicProfile: {
+    productCount:
+      "{count, plural, one {# available product} other {# available products}}",
+    listings: "Listings",
+    empty: "This seller has no available listings yet.",
   },
   profile: {
     notFound: "Profile not found",

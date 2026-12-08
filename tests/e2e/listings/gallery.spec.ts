@@ -118,6 +118,7 @@ for (const count of [0, 1, 2, 3, 4, 5, 7]) {
         const stage = dialog.locator("img").first().locator("..")
         await stage.dispatchEvent("touchstart", {
           touches: [{ identifier: 0, clientX: 300, clientY: 300 }],
+          changedTouches: [{ identifier: 0, clientX: 300, clientY: 300 }],
         })
         await stage.dispatchEvent("touchend", {
           changedTouches: [{ identifier: 0, clientX: 100, clientY: 305 }],
