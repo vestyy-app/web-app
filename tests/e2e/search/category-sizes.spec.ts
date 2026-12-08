@@ -91,7 +91,10 @@ test("changing categories updates sizes immediately, preserves valid sizes and c
   await input.click()
   await option("shoe41").click()
   await input.press("Escape")
-  await panel.locator('button[type="submit"]').click()
+  await size
+    .locator("..")
+    .getByRole("button", { name: "Apply filters", exact: true })
+    .click()
   await expect(page).toHaveURL(/\/categories\/shoes\?/)
   await expect(saved("shoe41")).toHaveCount(1)
   expect(new URL(page.url()).searchParams.get("sizeIds")).toBe("shoe41")

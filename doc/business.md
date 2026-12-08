@@ -67,3 +67,5 @@ The web client contains no checkout/payment flow among its current app routes. D
 - `src/components/shared/RealtimeProvider.tsx`: realtime coordination.
 - Feature panel providers: focus, dismissal, history and session lifecycle.
 - [testing.md](testing.md): mocks, persistence assertions, and regression coverage.
+
+Account settings include a Delete account action using the shared `Modal`. The dialog explains permanent removal of the profile, photos, listings, saved items, preferences, offers, chats, messages, and notifications, with Cancel focused by default. Only explicit confirmation calls `DELETE /api/profile`; dismissal and cancellation do not send a request. While deletion runs, confirmation and dismissal are disabled. Failures keep the dialog open for retry. Successful deletion clears all authentication cookies and client authentication tracking, then replaces the current route with `/welcome`. The backend derives ownership from the authenticated subject; no target user ID is sent.

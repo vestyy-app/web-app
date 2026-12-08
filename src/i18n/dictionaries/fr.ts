@@ -539,6 +539,20 @@ const fr = {
     avatarAlt: "Photo de profil de {name}",
   },
   settings: {
+    deleteAccount: "Supprimer le compte",
+    deleteTitle: "Supprimer votre compte ?",
+    deleteWarning:
+      "Votre compte et toutes ses données seront supprimés définitivement. Cette action est irréversible.",
+    deleteIncludes: "Les éléments suivants seront supprimés :",
+    deleteProfileData:
+      "Votre profil, photo, informations personnelles et préférences.",
+    deleteListings: "Toutes vos annonces et leurs photos.",
+    deleteActivity:
+      "Vos favoris, offres, conversations, messages et notifications.",
+    deleteConfirm: "Supprimer définitivement mon compte",
+    deletingAccount: "Suppression du compte…",
+    deleteSuccess: "Votre compte a été supprimé.",
+    deleteError: "Impossible de supprimer votre compte. Réessayez.",
     profileImage: "Photo de profil",
     changeImage: "Changer la photo",
     imageUploading: "Envoi en cours…",

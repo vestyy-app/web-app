@@ -118,17 +118,23 @@ test("opens a listing from search as a guest on mobile", async ({ page }) => {
     /\/listings\/sac-en-cuir-vintage-00000000-0000-4000-8000-000000000001$/,
   )
   const main = page.getByRole("main")
+  const title = main.getByRole("heading", {
+    name: "Sac en cuir vintage",
+    level: 1,
+    exact: true,
+  })
+  await expect(title).toBeVisible()
+  const details = title.locator("..")
+  await expect(details.getByText("380 DH", { exact: true })).toBeVisible()
   await expect(
-    main.getByRole("heading", { name: "Sac en cuir vintage" }),
+    details.getByText("Magnifique sac en cuir vintage."),
   ).toBeVisible()
-  await expect(main.getByText("380 DH")).toBeVisible()
-  await expect(main.getByText("Magnifique sac en cuir vintage.")).toBeVisible()
-  await expect(main.getByText("Très bon état")).toBeVisible()
+  await expect(details.getByText("Très bon état")).toBeVisible()
   await expect(
-    main.locator("dl").getByText("Casablanca", { exact: true }),
+    details.locator("dl").getByText("Casablanca", { exact: true }),
   ).toBeVisible()
   await expect(
-    main.getByRole("link", { name: "Ajouter aux favoris" }),
+    details.getByRole("link", { name: "Ajouter aux favoris" }),
   ).toHaveAttribute("href", "/login")
 })
 

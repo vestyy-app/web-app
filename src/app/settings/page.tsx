@@ -4,6 +4,7 @@
 
 import ProfileImageUpload from "@/components/profile/ProfileImageUpload"
 import SettingsFormSkeleton from "@/components/profile/SettingsFormSkeleton"
+import DeleteProfileSection from "@/components/profile/DeleteProfileSection"
 import { useState } from "react"
 import Header from "@/components/layout/Header"
 import Footer from "@/components/layout/Footer"
@@ -147,6 +148,7 @@ export default function SettingsPage() {
               </>
             )}
           </div>
+          <DeleteProfileSection />
         </div>
       </main>
 

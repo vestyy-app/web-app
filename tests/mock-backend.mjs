@@ -250,6 +250,7 @@ function findListing(id) {
   return listings.find((l) => l.id === id)
 }
 
+const profileDeletions = new Map()
 const profileImages = new Map()
 const notificationInboxes = new Map()
 const offerInboxes = new Map()
@@ -258,6 +259,17 @@ const chatInboxes = new Map()
 async function handle(req, res, pathname, query) {
   const route = `${req.method} ${pathname}`
   const body = await readBody(req)
+
+  if (pathname === "/__test/profile-deletion") {
+    const token = req.headers.authorization
+    if (!token?.startsWith("Bearer profile-delete-test-")) return apiError(res, 401, "ERR_UNAUTHORIZED", "Unauthorized", pathname)
+    if (req.method === "POST") {
+      const state = { requests: 0, failNext: Boolean(body?.failNext), delayMs: body?.delayMs ?? 0, deleted: false }
+      profileDeletions.set(token, state)
+      return json(res, 200, state)
+    }
+    return json(res, 200, profileDeletions.get(token))
+  }
 
   if (pathname === "/__test/chats" || pathname.startsWith("/api/chats")) {
     const token = req.headers.authorization
@@ -472,7 +484,8 @@ async function handle(req, res, pathname, query) {
       (!["Bearer mock-access-token", "Bearer refreshed-access-token"].includes(
         token,
       ) &&
-        !token.startsWith("Bearer notification-test-"))
+        !token.startsWith("Bearer notification-test-") &&
+        !token.startsWith("Bearer profile-delete-test-"))
     ) {
       return apiError(
         res,
@@ -688,11 +701,15 @@ async function handle(req, res, pathname, query) {
     }
 
     case "GET /api/profile":
+      if (profileDeletions.get(req.headers.authorization)?.deleted) {
+        return apiError(res, 401, "ERR_UNAUTHORIZED", "Account deleted", pathname)
+      }
       if (
         !["Bearer mock-access-token", "Bearer refreshed-access-token"].includes(
           req.headers.authorization,
         ) &&
-        !req.headers.authorization?.startsWith("Bearer notification-test-")
+        !req.headers.authorization?.startsWith("Bearer notification-test-") &&
+        !req.headers.authorization?.startsWith("Bearer profile-delete-test-")
       ) {
         return apiError(
           res,
@@ -707,6 +724,20 @@ async function handle(req, res, pathname, query) {
         profileImageKey: profileImages.get(req.headers.authorization) ?? null,
         id: chatInboxes.get(req.headers.authorization)?.senderId || profile.id,
       })
+
+    case "DELETE /api/profile": {
+      const state = profileDeletions.get(req.headers.authorization)
+      if (!state || state.deleted) return apiError(res, 401, "ERR_UNAUTHORIZED", "Unauthorized", pathname)
+      state.requests++
+      if (state.delayMs) await new Promise((resolve) => setTimeout(resolve, state.delayMs))
+      if (state.failNext) {
+        state.failNext = false
+        return apiError(res, 503, "ERR_SERVICE_UNAVAILABLE", "Could not delete account", pathname)
+      }
+      state.deleted = true
+      res.writeHead(204)
+      return res.end()
+    }
 
     case "POST /api/profile/image": {
       if (!req.headers.authorization) return apiError(res, 401, "ERR_UNAUTHORIZED", "Unauthorized", pathname)
