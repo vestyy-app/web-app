@@ -6,6 +6,7 @@ import Footer from "@/components/layout/Footer"
 import ProfileAvatar from "@/components/shared/ProfileAvatar"
 import SearchResults from "@/components/listings/SearchResults"
 import Pagination from "@/components/shared/Pagination"
+import { profileListingColumns } from "@/components/profile/ProfileSkeleton"
 import {
   getPublicProfileAction,
   getPublicUserListingsAction,
@@ -73,57 +74,71 @@ export default async function PublicProfilePage({
     <div className="flex min-h-screen flex-col bg-background text-primary">
       <Header />
       <main className="main-container flex-1 py-8 sm:py-12">
-        <div className="mb-8 flex items-center gap-5 rounded-2xl border border-primary/10 bg-white p-6">
-          <ProfileAvatar
-            src={getProfileImageUrl(profile.data.profileImageKey)}
-            firstName={profile.data.firstName}
-            lastName={profile.data.lastName}
-            alt={t("profile.avatarAlt", { name })}
-            size="lg"
-          />
-          <div className="min-w-0 space-y-2">
-            <h1 className="break-words text-2xl font-black sm:text-3xl">
-              {name}
-            </h1>
-            <p className="text-sm text-muted-foreground">
-              {t("productCard.joined", {
-                date: format.dateTime(new Date(profile.data.joinedAt), {
-                  month: "long",
-                  year: "numeric",
-                  timeZone: "UTC",
-                }),
-              })}
-            </p>
-            {listings.success && (
-              <p className="text-sm font-semibold">
-                {t("publicProfile.productCount", {
-                  count: listings.data.totalElements,
-                })}
-              </p>
+        <div className="flex flex-col gap-8 lg:flex-row items-start">
+          <div className="order-2 flex-1 min-w-0 w-full lg:order-1">
+            <h2 className="mb-5 text-xl font-bold">
+              {t("publicProfile.listings")}
+            </h2>
+            {listings.success ? (
+              <>
+                <SearchResults
+                  listings={listings.data.items}
+                  authenticated={
+                    cookieStore.get(AUTH_INDICATOR_COOKIE)?.value === "1"
+                  }
+                  emptyMessage={t("publicProfile.empty")}
+                  columns={profileListingColumns}
+                />
+                <Pagination
+                  currentPage={page + 1}
+                  totalPages={totalPages}
+                  pageLinks={pageLinks}
+                />
+              </>
+            ) : (
+              <p role="alert">{t("search.loadError")}</p>
             )}
           </div>
+
+          <aside className="order-1 w-full lg:w-80 xl:w-96 shrink-0 lg:order-2 lg:sticky lg:top-24">
+            <div className="rounded-[2rem] border border-black/5 bg-white p-6 sm:p-8 shadow-sm">
+              <div className="flex flex-col sm:flex-row lg:flex-col items-center sm:items-start lg:items-center text-center sm:text-left lg:text-center gap-5 sm:gap-6">
+                <div className="h-28 w-28 sm:h-32 sm:w-32 rounded-full overflow-hidden border-[#f7f3ea] shrink-0">
+                  <ProfileAvatar
+                    src={getProfileImageUrl(profile.data.profileImageKey)}
+                    firstName={profile.data.firstName}
+                    lastName={profile.data.lastName}
+                    alt={t("profile.avatarAlt", { name })}
+                    size="xl"
+                  />
+                </div>
+                <div className="flex-1 min-w-0 w-full space-y-2">
+                  <h1 className="break-words text-2xl font-black sm:text-3xl">
+                    {name}
+                  </h1>
+                  <p className="text-sm text-muted-foreground sm:text-base">
+                    {t("productCard.joined", {
+                      date: format.dateTime(new Date(profile.data.joinedAt), {
+                        month: "long",
+                        year: "numeric",
+                        timeZone: "UTC",
+                      }),
+                    })}
+                  </p>
+                  {listings.success && (
+                    <div className="pt-3 border-t border-black/10 text-sm">
+                      <p className="font-semibold">
+                        {t("publicProfile.productCount", {
+                          count: listings.data.totalElements,
+                        })}
+                      </p>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          </aside>
         </div>
-        <h2 className="mb-5 text-xl font-bold">
-          {t("publicProfile.listings")}
-        </h2>
-        {listings.success ? (
-          <>
-            <SearchResults
-              listings={listings.data.items}
-              authenticated={
-                cookieStore.get(AUTH_INDICATOR_COOKIE)?.value === "1"
-              }
-              emptyMessage={t("publicProfile.empty")}
-            />
-            <Pagination
-              currentPage={page + 1}
-              totalPages={totalPages}
-              pageLinks={pageLinks}
-            />
-          </>
-        ) : (
-          <p role="alert">{t("search.loadError")}</p>
-        )}
       </main>
       <Footer />
     </div>
