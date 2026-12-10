@@ -41,6 +41,7 @@ export type ResetPasswordInput = z.infer<typeof ResetPasswordInputSchema>
 
 export const SignupInputSchema = LoginInputSchema.extend({
   cityId: z.uuid().nullable().optional(),
+  gender: z.enum(["FEMALE", "MALE", "OTHER"]).nullable().optional(),
   firstName: z.string().trim().min(1),
   lastName: z.string().trim().min(1),
 })

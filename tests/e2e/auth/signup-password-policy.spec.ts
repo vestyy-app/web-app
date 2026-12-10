@@ -19,6 +19,7 @@ for (const [locale, messages] of Object.entries({ en, fr, ar })) {
         path: "/",
       },
     ])
+    if (locale === "ar") await page.setViewportSize({ width: 390, height: 844 })
     await page.goto("/register")
     await page.getByLabel(t.fullName, { exact: true }).fill("Jane Doe")
     await page.getByLabel(t.email, { exact: true }).fill(email)
@@ -27,6 +28,37 @@ for (const [locale, messages] of Object.entries({ en, fr, ar })) {
       .getByRole("combobox", { name: messages.settings.city, exact: true })
       .click()
     await page.locator(`[data-option-value="${cityId}"]`).click()
+    const gender =
+      locale === "en" ? "FEMALE" : locale === "fr" ? "MALE" : "OTHER"
+    const genderLabel =
+      t.genders[
+        gender === "FEMALE" ? "female" : gender === "MALE" ? "male" : "other"
+      ]
+    await expect(
+      page.getByRole("radio", { name: t.genders.unspecified, exact: true }),
+    ).toBeChecked()
+    await page
+      .getByRole("group", { name: t.gender, exact: true })
+      .getByText(genderLabel, { exact: true })
+      .click()
+    await expect(
+      page.getByRole("radio", { name: genderLabel, exact: true }),
+    ).toBeChecked()
+    await expect(
+      page
+        .getByRole("radio", { name: genderLabel, exact: true })
+        .locator("..")
+        .locator("svg"),
+    ).toHaveCount(1)
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true)
+    if (locale === "en" || locale === "ar")
+      await page
+        .locator("[data-auth-card]")
+        .screenshot({ path: `/tmp/vestyy-signup-gender-${locale}.png` })
     await page.getByLabel(t.password, { exact: true }).fill("NoSymbol12345")
     await page.getByRole("button", { name: t.submit, exact: true }).click()
 
@@ -49,6 +81,6 @@ for (const [locale, messages] of Object.entries({ en, fr, ar })) {
     const saved = await request.get(
       `http://localhost:8081/__test/signup-city?email=${encodeURIComponent(email)}`,
     )
-    expect(await saved.json()).toEqual({ cityId })
+    expect(await saved.json()).toEqual({ cityId, gender })
   })
 }

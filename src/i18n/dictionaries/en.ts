@@ -562,6 +562,13 @@ const en: Dictionary = {
       subtitle: "Join Vestyy and start keeping style moving in Morocco.",
       fullName: "Full name",
       fullNamePlaceholder: "First name Last name",
+      gender: "Gender (optional)",
+      genders: {
+        female: "Woman",
+        male: "Man",
+        other: "Other",
+        unspecified: "Prefer not to say",
+      },
       email: "Email",
       emailPlaceholder: "you@email.com",
       password: "Password",

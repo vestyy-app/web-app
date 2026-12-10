@@ -556,6 +556,13 @@ const ar: Dictionary = {
       subtitle: "انضم إلى فيستي وابدأ في إعادة نشر الأناقة في المغرب.",
       fullName: "الاسم الكامل",
       fullNamePlaceholder: "الاسم الأول واللقب",
+      gender: "الجنس (اختياري)",
+      genders: {
+        female: "امرأة",
+        male: "رجل",
+        other: "آخر",
+        unspecified: "أفضل عدم الإجابة",
+      },
       email: "البريد الإلكتروني",
       emailPlaceholder: "بريدك@email.com",
       password: "كلمة المرور",

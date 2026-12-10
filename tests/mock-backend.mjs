@@ -683,12 +683,12 @@ async function handle(req, res, pathname, query) {
       }
       const city = body.cityId == null ? null : cities.find((city) => city.id === body.cityId)
       if (body.cityId != null && !city) return apiError(res, 404, "ERR_RESOURCE_NOT_FOUND", "City not found", pathname)
-      authAccounts.set(email, { password: body.password, verified: false, cityId: city?.id ?? null })
+      authAccounts.set(email, { password: body.password, verified: false, cityId: city?.id ?? null, gender: body.gender ?? null })
       return json(res, 200, "Registration successful")
     }
 
     case "GET /__test/signup-city":
-      return json(res, 200, { cityId: authAccounts.get(query.get("email"))?.cityId ?? null })
+      return json(res, 200, { cityId: authAccounts.get(query.get("email"))?.cityId ?? null, gender: authAccounts.get(query.get("email"))?.gender ?? null })
 
     case "GET /__test/password-reset":
       return json(res, 200, resetPins.get(query.get("email")) ?? null)

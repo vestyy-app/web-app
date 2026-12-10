@@ -4,6 +4,7 @@ import Link from "next/link"
 import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import { useTranslations } from "next-intl"
+import { Mars, Venus, UserRound, CircleUserRound } from "lucide-react"
 import AuthCard from "./AuthCard"
 import styles from "./AuthPage.module.css"
 import Header from "@/components/layout/Header"
@@ -20,6 +21,7 @@ import { useApiQuery } from "@/hooks/use-api-query"
 import { useMetadataLabel } from "@/hooks/use-metadata-label"
 import { markAuthenticated, notifyAuthChanged } from "@/lib/auth"
 import { useNotifications } from "@/components/shared/NotificationProvider"
+import type { SignupInput } from "@/lib/api/schemas"
 
 export type AuthMode = "login" | "register"
 
@@ -35,6 +37,7 @@ export default function AuthPage({ initialMode }: { initialMode: AuthMode }) {
   const [signupPassword, setSignupPassword] = useState("")
   const [name, setName] = useState("")
   const [cityId, setCityId] = useState("")
+  const [gender, setGender] = useState<SignupInput["gender"]>(null)
   const [loginError, setLoginError] = useState("")
   const [signupError, setSignupError] = useState("")
   const cities = useApiQuery(profileApi.getCities, {
@@ -107,6 +110,7 @@ export default function AuthPage({ initialMode }: { initialMode: AuthMode }) {
         email: String(formData.get("email") ?? ""),
         password: String(formData.get("password") ?? ""),
         cityId: String(formData.get("cityId") ?? "") || null,
+        gender,
       })
     },
     {
@@ -226,6 +230,48 @@ export default function AuthPage({ initialMode }: { initialMode: AuthMode }) {
                   }}
                   disabled={cities.loading || pending}
                 />
+              )}
+              {registering && (
+                <fieldset className="min-w-0">
+                  <legend className="mb-2 text-sm font-bold">
+                    {t("auth.register.gender")}
+                  </legend>
+                  <div className="grid grid-cols-2 gap-2">
+                    {([
+                      { value: "FEMALE", icon: Venus, label: "female" },
+                      { value: "MALE", icon: Mars, label: "male" },
+                      { value: "OTHER", icon: UserRound, label: "other" },
+                      {
+                        value: null,
+                        icon: CircleUserRound,
+                        label: "unspecified",
+                      },
+                    ] as const).map(
+                      ({ value, icon: Icon, label: optionLabel }) => (
+                        <label
+                          key={optionLabel}
+                          className="relative cursor-pointer"
+                        >
+                          <input
+                            type="radio"
+                            name="gender"
+                            value={value ?? ""}
+                            checked={gender === value}
+                            onChange={() => setGender(value)}
+                            className="peer sr-only"
+                          />
+                          <span className="flex h-full min-h-12 items-center gap-2 rounded-xl border border-primary/15 px-3 py-2 text-sm font-medium transition peer-checked:border-primary peer-checked:bg-primary peer-checked:text-white peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary peer-disabled:cursor-not-allowed peer-disabled:opacity-60">
+                            <Icon
+                              aria-hidden="true"
+                              className="size-5 shrink-0"
+                            />
+                            {t(`auth.register.genders.${optionLabel}`)}
+                          </span>
+                        </label>
+                      ),
+                    )}
+                  </div>
+                </fieldset>
               )}
               <Field
                 id="password"
