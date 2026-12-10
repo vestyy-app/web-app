@@ -96,22 +96,33 @@ export default function GiveawayBlock({
         <Modal
           title={t("detailsTitle")}
           description={t("prize")}
+          variant="dark"
+          size="large"
+          className="isolate overflow-hidden"
           onClose={() => setDetailsOpen(false)}
         >
-          <ol className="space-y-5">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -end-24 -top-24 -z-10 size-64 rounded-full bg-sub-accent/15 blur-3xl"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -start-24 -bottom-24 -z-10 size-64 rounded-full bg-sub-accent/10 blur-3xl"
+          />
+          <ol className="mt-6 space-y-6 sm:mt-8 sm:space-y-7">
             {(["publish", "chances", "prizes"] as const).map((step, index) => (
-              <li key={step} className="flex items-start gap-3">
+              <li key={step} className="flex items-start gap-4 sm:gap-5">
                 <span
                   aria-hidden="true"
-                  className="grid size-7 shrink-0 place-items-center rounded-full bg-deep-accent/8 text-xs font-bold text-deep-accent"
+                  className="grid size-9 shrink-0 place-items-center rounded-2xl bg-sub-accent/20 text-sm font-black text-sub-accent ring-1 ring-sub-accent/40 sm:size-10 sm:text-base"
                 >
                   {index + 1}
                 </span>
-                <div>
-                  <h3 className="text-sm font-bold">
+                <div className="pt-0.5 sm:pt-1">
+                  <h3 className="text-base font-bold text-white sm:text-lg">
                     {t(`steps.${step}.title`)}
                   </h3>
-                  <p className="mt-1 text-sm leading-relaxed text-primary/65">
+                  <p className="mt-1 text-sm leading-relaxed text-white/75 sm:text-base">
                     {t(`steps.${step}.description`)}
                   </p>
                 </div>
@@ -120,13 +131,17 @@ export default function GiveawayBlock({
           </ol>
           <Button
             asChild
-            className="mt-6 h-auto min-h-11 w-full rounded-full bg-deep-accent py-3 font-bold hover:bg-deep-accent/90"
+            className="group mt-8 h-auto min-h-12 w-full justify-center rounded-full bg-sub-accent py-3.5 text-base font-bold text-primary hover:bg-sub-accent/90"
           >
             <Link
               href={authenticated ? "/listings/new" : "/login"}
               onClick={() => setDetailsOpen(false)}
             >
               {t("action")}
+              <ArrowUpRightIcon
+                aria-hidden="true"
+                className="size-5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transform-none rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5"
+              />
             </Link>
           </Button>
         </Modal>

@@ -17,13 +17,17 @@ export default function Modal({
   onClose,
   dismissDisabled = false,
   size = "default",
+  variant = "default",
+  className,
   children,
 }: {
   title: string
   description?: string
   onClose: () => void
   dismissDisabled?: boolean
-  size?: "default" | "full"
+  size?: "default" | "large" | "full"
+  variant?: "default" | "dark"
+  className?: string
   children: ReactNode
 }) {
   const t = useTranslations("common")
@@ -70,22 +74,56 @@ export default function Modal({
               )
                 onClose()
             }}
-            overlayClassName={size === "full" ? "bg-black/80" : "bg-black/45"}
+            overlayClassName={
+              size === "full"
+                ? "bg-black/80"
+                : variant === "dark"
+                  ? "bg-black/70 backdrop-blur-xs"
+                  : "bg-black/45"
+            }
             className={
               size === "full"
                 ? "inset-0 flex h-dvh max-h-none w-screen max-w-none translate-x-0 translate-y-0 flex-col gap-0 overflow-hidden rounded-none border-0 bg-black/95 p-4 text-white sm:max-w-none sm:p-6"
-                : "block max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-md gap-0 overflow-y-auto rounded-3xl border-0 bg-white p-6 text-primary shadow-xl sm:max-w-md sm:p-8"
+                : variant === "dark"
+                  ? `block max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] ${
+                      size === "large"
+                        ? "max-w-xl sm:max-w-2xl"
+                        : "max-w-md sm:max-w-md"
+                    } gap-0 overflow-y-auto rounded-3xl border border-white/10 bg-primary p-6 text-white shadow-2xl ${
+                      size === "large" ? "sm:p-10" : "sm:p-8"
+                    } ${className ?? ""}`
+                  : `block max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] ${
+                      size === "large"
+                        ? "max-w-xl sm:max-w-2xl"
+                        : "max-w-md sm:max-w-md"
+                    } gap-0 overflow-y-auto rounded-3xl border-0 bg-white p-6 text-primary shadow-xl ${
+                      size === "large" ? "sm:p-10" : "sm:p-8"
+                    } ${className ?? ""}`
             }
           >
-            <div className="mb-5 flex shrink-0 items-start justify-between gap-4">
+            <div
+              className={`mb-5 flex shrink-0 items-start justify-between gap-4 ${
+                size === "large" ? "sm:mb-6" : ""
+              }`}
+            >
               <div className="min-w-0">
-                <DialogTitle className="line-clamp-2 text-xl leading-7 font-black">
+                <DialogTitle
+                  className={`line-clamp-2 ${
+                    size === "large"
+                      ? "text-2xl sm:text-3xl sm:leading-tight"
+                      : "text-xl leading-7"
+                  } font-black ${variant === "dark" ? "text-white" : ""}`}
+                >
                   {title}
                 </DialogTitle>
                 {description && (
                   <DialogDescription
                     id={descriptionId}
-                    className="mt-1 break-words text-sm text-primary/70"
+                    className={`mt-1 break-words ${
+                      size === "large" ? "text-base sm:text-lg" : "text-sm"
+                    } ${
+                      variant === "dark" ? "text-white/70" : "text-primary/70"
+                    }`}
                   >
                     {description}
                   </DialogDescription>
@@ -97,9 +135,9 @@ export default function Modal({
                   aria-label={t("close")}
                   disabled={dismissDisabled}
                   className={`-me-1 -mt-1 grid size-9 shrink-0 place-items-center rounded-full disabled:opacity-60 ${
-                    size === "full"
-                      ? "enabled:hover:bg-white/15"
-                      : "enabled:hover:bg-primary/5"
+                    size === "full" || variant === "dark"
+                      ? "text-white/80 enabled:hover:bg-white/15 enabled:hover:text-white"
+                      : "text-primary enabled:hover:bg-primary/5"
                   }`}
                 >
                   <CloseIcon aria-hidden="true" className="size-5" />
