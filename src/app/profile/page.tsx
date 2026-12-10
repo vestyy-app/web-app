@@ -26,6 +26,7 @@ import Pagination from "@/components/shared/Pagination"
 import ListingGrid from "@/components/shared/ListingGrid"
 import { SettingsIcon, CameraIcon, HeartIcon } from "@/components/shared/Icons"
 import { useTranslations } from "next-intl"
+import ProfileCity from "@/components/profile/ProfileCity"
 import Link from "next/link"
 
 const listingTabs = ["articles", "pending"] as const
@@ -258,6 +259,10 @@ function ProfileContent() {
                 <h1 className="text-2xl sm:text-3xl font-black tracking-tight mb-2 break-words">
                   {profile.firstName} {profile.lastName}
                 </h1>
+                <ProfileCity
+                  city={profile.cityName}
+                  className="mb-2 justify-center text-sm font-medium sm:justify-start lg:justify-center"
+                />
                 <p className="text-black/60 font-medium mb-4 text-sm sm:text-base break-words">
                   {profile.bio || t("profile.noBio")}
                 </p>

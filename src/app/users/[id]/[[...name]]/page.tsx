@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation"
 import { getFormatter, getTranslations } from "next-intl/server"
 import Header from "@/components/layout/Header"
 import Footer from "@/components/layout/Footer"
+import ProfileCity from "@/components/profile/ProfileCity"
 import ProfileAvatar from "@/components/shared/ProfileAvatar"
 import SearchResults from "@/components/listings/SearchResults"
 import Pagination from "@/components/shared/Pagination"
@@ -116,6 +117,10 @@ export default async function PublicProfilePage({
                   <h1 className="break-words text-2xl font-black sm:text-3xl">
                     {name}
                   </h1>
+                  <ProfileCity
+                    city={profile.data.city}
+                    className="justify-center text-sm font-medium sm:justify-start lg:justify-center"
+                  />
                   <p className="text-sm text-muted-foreground sm:text-base">
                     {t("productCard.joined", {
                       date: format.dateTime(new Date(profile.data.joinedAt), {

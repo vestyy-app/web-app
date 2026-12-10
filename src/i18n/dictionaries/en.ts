@@ -579,6 +579,8 @@ const en: Dictionary = {
     avatarAlt: "{name}’s profile photo",
   },
   settings: {
+    city: "City",
+    cityPlaceholder: "Select your city",
     deleteAccount: "Delete account",
     deleteTitle: "Delete your account?",
     deleteWarning:

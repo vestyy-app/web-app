@@ -573,6 +573,8 @@ const ar: Dictionary = {
     avatarAlt: "صورة الملف الشخصي لـ {name}",
   },
   settings: {
+    city: "المدينة",
+    cityPlaceholder: "اختر مدينتك",
     deleteAccount: "حذف الحساب",
     deleteTitle: "هل تريد حذف حسابك؟",
     deleteWarning:

@@ -1,7 +1,5 @@
 "use server"
 
-/** Raw backend profile payload: UserProfile fields plus the nested city object. */
-
 /** Raw backend preferences payload: category refs may be ids or nested objects. */
 
 // Normalize category IDs from backend (which might be objects or strings)
@@ -33,14 +31,8 @@ import type {
 import {
   ProfileUpdateInputSchema,
   UserPreferencesInputSchema,
-  UserProfileSchema,
 } from "@/lib/api/schemas"
 import { parseInput } from "@/lib/api/validation"
-const ProfileResponseSchema = UserProfileSchema.extend({
-  city: z.object({ id: z.string(), name: z.string() }).nullish(),
-})
-
-type ProfileResponse = z.infer<typeof ProfileResponseSchema>
 const CategoryRefSchema = z.union([z.string(), z.object({ id: z.string() })])
 const metadataOptions = {
   cache: "force-cache",
@@ -78,14 +70,10 @@ export async function getStaticDataAction(): Promise<ApiResult<StaticData>> {
 
 export async function getProfileAction(): Promise<ApiResult<UserProfile>> {
   return runAction(async () => {
-    const profile = await request<ProfileResponse>("/api/profile")
+    const profile = await request<UserProfile>("/api/profile")
     const cookieStore = await cookies()
     writeAccountDisplayName(cookieStore, profile)
-    return {
-      ...profile,
-      cityId: profile.city?.id || profile.cityId || null,
-      cityName: profile.city?.name || profile.cityName || null,
-    }
+    return profile
   })
 }
 
@@ -104,10 +92,7 @@ export async function updateProfileAction(
     const input = parseInput(ProfileUpdateInputSchema, profile)
     const updated = await request<UserProfile>("/api/profile", {
       method: "PUT",
-      body: JSON.stringify({
-        ...input,
-        city: input.cityId ? { id: input.cityId } : undefined,
-      }),
+      body: JSON.stringify(input),
     })
     writeAccountDisplayName(await cookies(), updated)
     return updated

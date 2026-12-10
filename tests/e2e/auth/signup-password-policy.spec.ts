@@ -7,6 +7,7 @@ import ar from "../../../src/i18n/dictionaries/ar"
 for (const [locale, messages] of Object.entries({ en, fr, ar })) {
   test(`signup explains password policy and allows correction (${locale})`, async ({
     page,
+    request,
   }) => {
     const t = messages.auth.register
     const email = `policy-${randomUUID()}@example.com`
@@ -21,6 +22,11 @@ for (const [locale, messages] of Object.entries({ en, fr, ar })) {
     await page.goto("/register")
     await page.getByLabel(t.fullName, { exact: true }).fill("Jane Doe")
     await page.getByLabel(t.email, { exact: true }).fill(email)
+    const cityId = "a8b9fced-0ff9-4a0e-b309-e7c456754e01"
+    await page
+      .getByRole("combobox", { name: messages.settings.city, exact: true })
+      .click()
+    await page.locator(`[data-option-value="${cityId}"]`).click()
     await page.getByLabel(t.password, { exact: true }).fill("NoSymbol12345")
     await page.getByRole("button", { name: t.submit, exact: true }).click()
 
@@ -35,9 +41,14 @@ for (const [locale, messages] of Object.entries({ en, fr, ar })) {
       "NoSymbol12345",
     )
 
+    await expect(page.locator('input[name="cityId"]')).toHaveValue(cityId)
     await page.getByLabel(t.password, { exact: true }).fill("NoSymbol12345!")
     await expect(page.locator("#signup-error")).toHaveCount(0)
     await page.getByRole("button", { name: t.submit, exact: true }).click()
     await expect(page).toHaveURL(/\/confirm-email\?email=/)
+    const saved = await request.get(
+      `http://localhost:8081/__test/signup-city?email=${encodeURIComponent(email)}`,
+    )
+    expect(await saved.json()).toEqual({ cityId })
   })
 }

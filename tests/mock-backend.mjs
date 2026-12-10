@@ -252,6 +252,7 @@ function findListing(id) {
 
 const profileDeletions = new Map()
 const profileImages = new Map()
+const profileUpdates = new Map()
 const notificationInboxes = new Map()
 const offerInboxes = new Map()
 const chatInboxes = new Map()
@@ -551,10 +552,12 @@ async function handle(req, res, pathname, query) {
     const user = id === profile.id ? profile : seller ? {
       id, firstName: seller.sellerFirstName ?? "", lastName: seller.sellerLastName ?? "",
       profileImageKey: seller.sellerProfileImageKey ?? null,
+      cityName: seller.sellerCity ?? null,
     } : null
     if (!user) return apiError(res, 404, "NOT_FOUND", "User not found", pathname)
     if (!publicUserMatch[2]) return json(res, 200, {
       id: user.id, firstName: user.firstName, lastName: user.lastName,
+      city: user.cityName ?? null,
       profileImageKey: user.profileImageKey ?? null, joinedAt: "2024-03-15T12:00:00Z",
     })
     return json(res, 200, paginated(listings
@@ -675,9 +678,14 @@ async function handle(req, res, pathname, query) {
       if (!/^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[^A-Za-z0-9\s])\S{12,256}$/.test(body?.password ?? "")) {
         return apiError(res, 400, "ERR_PASSWORD_POLICY", "Password did not conform with policy: Password must have symbol characters", pathname)
       }
-      authAccounts.set(email, { password: body.password, verified: false })
+      const city = body.cityId == null ? null : cities.find((city) => city.id === body.cityId)
+      if (body.cityId != null && !city) return apiError(res, 404, "ERR_RESOURCE_NOT_FOUND", "City not found", pathname)
+      authAccounts.set(email, { password: body.password, verified: false, cityId: city?.id ?? null })
       return json(res, 200, "Registration successful")
     }
+
+    case "GET /__test/signup-city":
+      return json(res, 200, { cityId: authAccounts.get(query.get("email"))?.cityId ?? null })
 
     case "GET /__test/password-reset":
       return json(res, 200, resetPins.get(query.get("email")) ?? null)
@@ -728,7 +736,8 @@ async function handle(req, res, pathname, query) {
           req.headers.authorization,
         ) &&
         !req.headers.authorization?.startsWith("Bearer notification-test-") &&
-        !req.headers.authorization?.startsWith("Bearer profile-delete-test-")
+        !req.headers.authorization?.startsWith("Bearer profile-delete-test-") &&
+        !req.headers.authorization?.startsWith("Bearer profile-city-test-")
       ) {
         return apiError(
           res,
@@ -740,6 +749,7 @@ async function handle(req, res, pathname, query) {
       }
       return json(res, 200, {
         ...profile,
+        ...profileUpdates.get(req.headers.authorization),
         profileImageKey: profileImages.get(req.headers.authorization) ?? null,
         id: chatInboxes.get(req.headers.authorization)?.senderId || profile.id,
       })
@@ -770,15 +780,19 @@ async function handle(req, res, pathname, query) {
     case "PUT /api/profile": {
       const updated = {
         ...profile,
+        ...profileUpdates.get(req.headers.authorization),
         ...(typeof body === "object" && body ? body : {}),
         id: profile.id,
         email: profile.email,
       }
-      if (updated.city && typeof updated.city === "object") {
-        updated.cityId = updated.city.id ?? updated.cityId
-        updated.cityName = updated.city.name ?? updated.cityName
+      if (Object.hasOwn(body ?? {}, "cityId")) {
+        const city = cities.find((city) => city.id === body.cityId)
+        if (body.cityId !== null && !city) return apiError(res, 404, "ERR_RESOURCE_NOT_FOUND", "City not found", pathname)
+        updated.cityId = city?.id ?? null
+        updated.cityName = city?.name ?? null
       }
-      delete updated.city
+      if (body?.city) return apiError(res, 400, "ERR_BAD_REQUEST", "Use cityId", pathname)
+      profileUpdates.set(req.headers.authorization, updated)
       return json(res, 200, updated)
     }
 

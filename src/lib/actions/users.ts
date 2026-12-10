@@ -20,6 +20,7 @@ const PublicProfileSchema = z.object({
   firstName: z.string(),
   lastName: z.string(),
   profileImageKey: z.string().nullish(),
+  city: z.string().nullish(),
   joinedAt: z.iso.datetime(),
 })
 

@@ -40,6 +40,7 @@ export const ResetPasswordInputSchema = ForgotPasswordInputSchema.extend({
 export type ResetPasswordInput = z.infer<typeof ResetPasswordInputSchema>
 
 export const SignupInputSchema = LoginInputSchema.extend({
+  cityId: z.uuid().nullable().optional(),
   firstName: z.string().trim().min(1),
   lastName: z.string().trim().min(1),
 })
@@ -49,7 +50,7 @@ export const ProfileUpdateInputSchema = z.object({
   lastName: z.string().trim().min(1).optional(),
   bio: z.string().nullable().optional(),
   phoneNumber: z.string().nullable().optional(),
-  cityId: z.string().nullable().optional(),
+  cityId: z.uuid().nullable().optional(),
 })
 
 export const UserPreferencesInputSchema = z.object({

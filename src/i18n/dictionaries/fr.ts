@@ -592,6 +592,8 @@ const fr = {
     avatarAlt: "Photo de profil de {name}",
   },
   settings: {
+    city: "Ville",
+    cityPlaceholder: "Sélectionnez votre ville",
     deleteAccount: "Supprimer le compte",
     deleteTitle: "Supprimer votre compte ?",
     deleteWarning:

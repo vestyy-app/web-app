@@ -15,6 +15,8 @@ import { useApiQuery } from "@/hooks/use-api-query"
 import { ArrowIcon, UserIcon } from "@/components/shared/Icons"
 import Input from "@/components/shared/forms/Input"
 import Field from "@/components/shared/forms/Field"
+import SelectInput from "@/components/shared/forms/SelectInput"
+import { useMetadataLabel } from "@/hooks/use-metadata-label"
 import Textarea from "@/components/shared/forms/Textarea"
 import Button from "@/components/shared/Button"
 import { useNotifications } from "@/components/shared/NotificationProvider"
@@ -25,6 +27,9 @@ export default function SettingsPage() {
   const router = useRouter()
   const { notify } = useNotifications()
   const t = useTranslations()
+  const label = useMetadataLabel()
+  const [cityId, setCityId] = useState("")
+  const citiesQuery = useApiQuery(profileApi.getCities, { loading: false })
   const [firstName, setFirstName] = useState("")
   const [lastName, setLastName] = useState("")
   const [bio, setBio] = useState("")
@@ -40,6 +45,7 @@ export default function SettingsPage() {
       setLastName(data.lastName)
       setBio(data.bio || "")
       setPhoneNumber(data.phoneNumber || "")
+      setCityId(data.cityId ?? "")
     },
   })
 
@@ -50,6 +56,7 @@ export default function SettingsPage() {
         lastName: String(formData.get("lastName") ?? ""),
         bio: String(formData.get("bio") ?? ""),
         phoneNumber: String(formData.get("phoneNumber") ?? ""),
+        cityId: String(formData.get("cityId") ?? "") || null,
       }),
     {
       loading: false,
@@ -113,6 +120,19 @@ export default function SettingsPage() {
                       />
                     </Field>
                   </div>
+
+                  <SelectInput
+                    name="cityId"
+                    label={t("settings.city")}
+                    placeholder={t("settings.cityPlaceholder")}
+                    options={(citiesQuery.data ?? []).map((city) => ({
+                      value: city.id,
+                      label: label(city.name),
+                    }))}
+                    value={cityId}
+                    onChange={setCityId}
+                    disabled={citiesQuery.loading || pending}
+                  />
 
                   <Field id="bio" label={t("settings.bio")}>
                     <Textarea

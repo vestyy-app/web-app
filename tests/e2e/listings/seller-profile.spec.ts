@@ -44,6 +44,7 @@ for (const locale of ["en", "ar"] as const) {
                 userId,
                 sellerFirstName: "Nora",
                 sellerLastName: "Benali",
+                sellerCity: "Rabat",
                 sellerProfileImageKey: `${userId}/profile/${randomUUID()}.png`,
               },
             })
@@ -73,6 +74,11 @@ for (const locale of ["en", "ar"] as const) {
       await expect(preview).toBeVisible()
       await expect(preview.getByText(name, { exact: true })).toBeVisible()
       await expect(
+        preview.getByText(locale === "en" ? "Rabat" : "الرباط", {
+          exact: true,
+        }),
+      ).toBeVisible()
+      await expect(
         preview.getByText(
           locale === "en" ? "Joined March 2024" : /عضو منذ.*٢٠٢٤|عضو منذ.*2024/,
         ),
@@ -86,6 +92,12 @@ for (const locale of ["en", "ar"] as const) {
       await profileLink.click()
       await expect(page).toHaveURL(profilePath)
       await expect(page.getByRole("heading", { level: 1 })).toHaveText(name)
+      await expect(
+        page
+          .getByRole("heading", { level: 1 })
+          .locator("..")
+          .getByText(locale === "en" ? "Rabat" : "الرباط", { exact: true }),
+      ).toBeVisible()
       const profileHeader = page
         .getByRole("heading", { level: 1 })
         .locator("..")
@@ -134,6 +146,11 @@ for (const locale of ["en", "ar"] as const) {
       await expect(preview).toBeVisible()
       await expect(preview.getByText(name, { exact: true })).toBeVisible()
       await expect(
+        preview.getByText(locale === "en" ? "Rabat" : "الرباط", {
+          exact: true,
+        }),
+      ).toBeVisible()
+      await expect(
         preview.getByText(
           locale === "en" ? "Joined March 2024" : /عضو منذ.*٢٠٢٤|عضو منذ.*2024/,
         ),
@@ -162,6 +179,12 @@ for (const locale of ["en", "ar"] as const) {
           ),
       ).toBeVisible()
       await expect(page.getByRole("heading", { level: 1 })).toHaveText(name)
+      await expect(
+        page
+          .getByRole("heading", { level: 1 })
+          .locator("..")
+          .getByText(locale === "en" ? "Rabat" : "الرباط", { exact: true }),
+      ).toBeVisible()
       await request.put(`http://localhost:8081/api/listings/${ids[0]}`, {
         data: { sellerFirstName: "نورة", sellerLastName: "بن علي" },
       })

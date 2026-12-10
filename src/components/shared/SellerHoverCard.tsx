@@ -6,6 +6,7 @@ import { useEffect, useState, type ReactNode } from "react"
 import { userProfileHref } from "@/lib/user-urls"
 import { getPublicProfileAction } from "@/lib/actions/users"
 import { ArrowUpRightIcon } from "lucide-react"
+import ProfileCity from "@/components/profile/ProfileCity"
 import ProfileAvatar from "./ProfileAvatar"
 import { Badge } from "@/components/ui/badge"
 import {
@@ -37,13 +38,18 @@ export default function SellerHoverCard({
   const [details, setDetails] = useState<{
     userId: string
     joinedAt: string
+    city?: string | null
   } | null>(null)
   useEffect(() => {
     if (!open || !userId || details?.userId === userId) return
     let active = true
     void getPublicProfileAction(userId).then((result) => {
       if (active && result.success)
-        setDetails({ userId, joinedAt: result.data.joinedAt })
+        setDetails({
+          userId,
+          joinedAt: result.data.joinedAt,
+          city: result.data.city,
+        })
     })
     return () => {
       active = false
@@ -116,6 +122,10 @@ export default function SellerHoverCard({
               <p className="break-words text-sm leading-tight font-semibold text-primary">
                 {name}
               </p>
+              <ProfileCity
+                city={details?.userId === userId ? details?.city : null}
+                className="mt-1 text-xs leading-tight"
+              />
               {joinedAt && (
                 <p className="text-xs leading-tight text-muted-foreground">
                   {t("productCard.joined", {

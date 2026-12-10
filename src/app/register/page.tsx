@@ -7,15 +7,21 @@ import Footer from "@/components/layout/Footer"
 import { ArrowIcon } from "@/components/shared/Icons"
 import Input from "@/components/shared/forms/Input"
 import PasswordInput from "@/components/shared/forms/PasswordInput"
+import SelectInput from "@/components/shared/forms/SelectInput"
+import { useApiQuery } from "@/hooks/use-api-query"
+import { useMetadataLabel } from "@/hooks/use-metadata-label"
 import Field from "@/components/shared/forms/Field"
 import Button from "@/components/shared/Button"
-import { authApi } from "@/lib/api"
+import { authApi, profileApi } from "@/lib/api"
 import { useApiForm } from "@/hooks/use-api-form"
 import { useNotifications } from "@/components/shared/NotificationProvider"
 import { useTranslations } from "next-intl"
 import { useRouter } from "next/navigation"
 
 export default function RegisterPage() {
+  const [cityId, setCityId] = useState("")
+  const citiesQuery = useApiQuery(profileApi.getCities, { loading: false })
+  const label = useMetadataLabel()
   const [signupEmail, setSignupEmail] = useState("")
   const [signupName, setSignupName] = useState("")
   const [signupPassword, setSignupPassword] = useState("")
@@ -35,6 +41,7 @@ export default function RegisterPage() {
         lastName: lastName.join(" "),
         email: String(formData.get("email") ?? ""),
         password: String(formData.get("password") ?? ""),
+        cityId: String(formData.get("cityId") ?? "") || null,
       })
     },
     {
@@ -101,6 +108,21 @@ export default function RegisterPage() {
                 placeholder={t("auth.register.emailPlaceholder")}
               />
             </Field>
+            <SelectInput
+              name="cityId"
+              label={t("settings.city")}
+              placeholder={t("settings.cityPlaceholder")}
+              options={(citiesQuery.data ?? []).map((city) => ({
+                value: city.id,
+                label: label(city.name),
+              }))}
+              value={cityId}
+              onChange={(value) => {
+                setCityId(value)
+                setSignupError("")
+              }}
+              disabled={citiesQuery.loading || pending}
+            />
             <Field
               id="password"
               label={t("auth.register.password")}
