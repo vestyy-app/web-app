@@ -206,6 +206,7 @@ export default async function ListingPage({
               <div className="mt-4 border-t border-black/10 pt-4">
                 <SellerHoverCard
                   userId={listing.userId}
+                  slug={listing.sellerSlug}
                   name={
                     [listing.sellerFirstName, listing.sellerLastName]
                       .filter(Boolean)

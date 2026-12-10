@@ -17,6 +17,7 @@ import {
 
 export default function SellerHoverCard({
   userId,
+  slug,
   name,
   firstName,
   lastName,
@@ -25,6 +26,7 @@ export default function SellerHoverCard({
   subtitle,
 }: {
   userId?: string | null
+  slug?: string | null
   name: string
   firstName?: string | null
   lastName?: string | null
@@ -37,6 +39,7 @@ export default function SellerHoverCard({
   const [open, setOpen] = useState(false)
   const [details, setDetails] = useState<{
     userId: string
+    slug: string
     joinedAt: string
     city?: string | null
   } | null>(null)
@@ -47,6 +50,7 @@ export default function SellerHoverCard({
       if (active && result.success)
         setDetails({
           userId,
+          slug: result.data.slug,
           joinedAt: result.data.joinedAt,
           city: result.data.city,
         })
@@ -57,7 +61,11 @@ export default function SellerHoverCard({
   }, [open, userId, details?.userId])
   const joinedAt = details?.userId === userId ? details?.joinedAt : undefined
   const profileHref = userId
-    ? userProfileHref(userId, [firstName, lastName].filter(Boolean).join(" "))
+    ? userProfileHref(
+        slug ||
+          (details?.userId === userId ? details.slug : undefined) ||
+          userId,
+      )
     : undefined
   const avatarProps = {
     src: avatarSrc,

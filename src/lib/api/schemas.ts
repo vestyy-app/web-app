@@ -164,6 +164,7 @@ export const ListingSchema = z.object({
   sizeIds: z.array(z.string()).nullish(),
   sizeNames: z.array(z.string()).nullish(),
   userId: z.string().nullish(),
+  sellerSlug: z.string().nullish(),
   sellerFirstName: z.string().nullish(),
   sellerLastName: z.string().nullish(),
   sellerProfileImageKey: z.string().nullish(),
@@ -184,6 +185,7 @@ export const ListingSummarySchema = ListingSchema.pick({
   condition: true,
   status: true,
   userId: true,
+  sellerSlug: true,
   sellerFirstName: true,
   sellerLastName: true,
   sellerProfileImageKey: true,
@@ -225,6 +227,7 @@ export const StaticDataSchema = z.object({
 })
 
 export const UserProfileSchema = z.object({
+  slug: z.string().nullish(),
   profileImageKey: z.string().nullish(),
   id: z.string(),
   email: z.string(),

@@ -14,9 +14,10 @@ const UserIdSchema = z
   .string()
   .min(1)
   .max(128)
-  .regex(/^[a-zA-Z0-9_-]+$/)
+  .regex(/^[\p{Letter}\p{Number}]+(?:[-_][\p{Letter}\p{Number}]+)*$/u)
 const PublicProfileSchema = z.object({
   id: z.string(),
+  slug: z.string().min(1),
   firstName: z.string(),
   lastName: z.string(),
   profileImageKey: z.string().nullish(),

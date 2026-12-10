@@ -14,7 +14,7 @@ import {
 } from "@/lib/actions/users"
 import { getProfileImageUrl } from "@/lib/profile-images"
 import { paginationPages } from "@/lib/pagination"
-import { userProfileHref, userProfileSlug } from "@/lib/user-urls"
+import { userProfileHref } from "@/lib/user-urls"
 import { AUTH_INDICATOR_COOKIE } from "@/constants/auth"
 
 export default async function PublicProfilePage({
@@ -27,7 +27,7 @@ export default async function PublicProfilePage({
   }>
   searchParams: Promise<{ page?: string }>
 }) {
-  const [{ id, name: segments }, input, t, cookieStore, format] =
+  const [{ id: rawId, name: segments }, input, t, cookieStore, format] =
     await Promise.all([
       params,
       searchParams,
@@ -35,6 +35,12 @@ export default async function PublicProfilePage({
       cookies(),
       getFormatter(),
     ])
+  let id: string
+  try {
+    id = decodeURIComponent(rawId)
+  } catch {
+    notFound()
+  }
   if (segments && segments.length > 1) notFound()
   const page =
     /^\d+$/.test(input.page ?? "") && Number(input.page) <= 2147483647
@@ -52,16 +58,15 @@ export default async function PublicProfilePage({
     .filter(Boolean)
     .join(" ")
   const name = fullName || t("common.seller")
-  const profilePath = userProfileHref(id, fullName)
+  const profilePath = userProfileHref(profile.data.slug)
   const href = (index: number) =>
     `${profilePath}${index > 0 ? `?page=${index}` : ""}`
   if (listings.success && page > 0 && page >= listings.data.totalPages)
     redirect(href(Math.max(0, listings.data.totalPages - 1)))
-  const canonicalName = userProfileSlug(fullName)
   if (
+    id !== profile.data.slug ||
     segments?.length !== 1 ||
-    (segments[0] !== canonicalName &&
-      segments[0] !== encodeURIComponent(canonicalName))
+    segments[0] !== "profile"
   )
     redirect(href(page))
   const totalPages = listings.success ? listings.data.totalPages : 0

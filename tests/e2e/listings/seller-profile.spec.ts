@@ -9,7 +9,8 @@ for (const locale of ["en", "ar"] as const) {
     const userId = randomUUID()
     const ids: string[] = []
     const name = "Nora Benali"
-    const profilePath = `/users/${userId}/nora-benali`
+    const slug = locale === "en" ? "nora-benali-2" : "نورة-بن-علي-2"
+    const profilePath = `/users/${encodeURIComponent(slug)}/profile`
     const title = `Seller preview ${userId}`
     await page.context().addCookies([
       {
@@ -42,6 +43,7 @@ for (const locale of ["en", "ar"] as const) {
             await request.put(`http://localhost:8081/api/listings/${id}`, {
               data: {
                 userId,
+                sellerSlug: slug,
                 sellerFirstName: "Nora",
                 sellerLastName: "Benali",
                 sellerCity: "Rabat",
@@ -157,6 +159,8 @@ for (const locale of ["en", "ar"] as const) {
       ).toBeVisible()
       await preview.getByRole("link").click()
       await expect(page).toHaveURL(profilePath)
+      await page.goto(`/users/${encodeURIComponent(slug)}`)
+      await expect(page).toHaveURL(profilePath)
       await page.goto(`/users/${userId}`)
       await expect(page).toHaveURL(profilePath)
       await page.goto(`/users/${userId}/old-name?page=99`)
@@ -189,9 +193,7 @@ for (const locale of ["en", "ar"] as const) {
         data: { sellerFirstName: "نورة", sellerLastName: "بن علي" },
       })
       await page.goto(profilePath)
-      await expect(page).toHaveURL(
-        `/users/${userId}/${encodeURIComponent("نورة-بن-علي")}`,
-      )
+      await expect(page).toHaveURL(profilePath)
       await expect(page.getByRole("heading", { level: 1 })).toHaveText(
         "نورة بن علي",
       )

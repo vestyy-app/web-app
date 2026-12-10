@@ -1,6 +1,7 @@
 "use client"
 
-import { useState } from "react"
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { cn } from "@/lib/utils"
 import { UserIcon } from "@/components/shared/Icons"
 
 type ProfileAvatarProps = {
@@ -22,8 +23,6 @@ export default function ProfileAvatar({
   className,
   shape = "circle",
 }: ProfileAvatarProps) {
-  const [failedSrc, setFailedSrc] = useState<string>()
-
   const initials = [firstName, lastName]
     .filter(Boolean)
     .map((name) => name![0])
@@ -38,33 +37,35 @@ export default function ProfileAvatar({
   }
 
   return (
-    <div
-      className={`flex shrink-0 items-center justify-center overflow-hidden bg-background font-bold text-[#173fdb] ${
-        shape === "circle" ? "rounded-full border border-black/15" : ""
-      } ${className ?? sizeClasses[size]}`}
+    <Avatar
+      className={cn(
+        "bg-background font-bold text-[#173fdb]",
+        shape === "circle"
+          ? "rounded-full border border-black/15"
+          : "rounded-none",
+        sizeClasses[size],
+        className,
+      )}
       role="img"
       aria-label={alt}
     >
-      {src && failedSrc !== src ? (
-        <img
-          src={src}
-          alt=""
-          className="h-full w-full object-cover"
-          onError={() => setFailedSrc(src)}
-        />
-      ) : initials ? (
-        <span>{initials}</span>
-      ) : (
-        <UserIcon
-          className={
-            size === "xl"
-              ? "h-12 w-12"
-              : size === "lg"
-                ? "h-10 w-10"
-                : "h-5 w-5"
-          }
-        />
-      )}
-    </div>
+      <AvatarImage src={src ?? undefined} alt="" />
+      <AvatarFallback className="bg-background">
+        {initials ? (
+          <span>{initials}</span>
+        ) : (
+          <UserIcon
+            aria-hidden="true"
+            className={
+              size === "xl"
+                ? "h-12 w-12"
+                : size === "lg"
+                  ? "h-10 w-10"
+                  : "h-5 w-5"
+            }
+          />
+        )}
+      </AvatarFallback>
+    </Avatar>
   )
 }

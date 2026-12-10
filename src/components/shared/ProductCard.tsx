@@ -321,6 +321,7 @@ export default function ProductCard({
         <div className="grid shrink-0 grid-cols-2 items-center gap-2 border-t border-black/10 pt-3 text-[11px] text-black/55">
           <SellerHoverCard
             userId={listing?.userId}
+            slug={listing?.sellerSlug}
             name={sellerName}
             firstName={sellerFirstName}
             lastName={sellerLastName}

@@ -136,9 +136,9 @@ function paginated(items, query) {
 }
 
 function listingSummary(listing) {
-  const { id, title, price, condition, status, userId, sellerFirstName, sellerLastName,
+  const { id, title, price, condition, status, userId, sellerSlug, sellerFirstName, sellerLastName,
     sellerProfileImageKey, createdAt, categoryName } = listing
-  return { id, title, price, condition, status, userId, sellerFirstName, sellerLastName,
+  return { id, title, price, condition, status, userId, sellerSlug, sellerFirstName, sellerLastName,
     sellerProfileImageKey, createdAt, categoryName, descriptionPreview: listing.description?.slice(0, 160) ?? null, coverAssetKey: listing.assetKeys?.[0] ?? null,
     colors: listing.colors ?? [], cityNames: listing.cityNames ?? [], sizeNames: listing.sizeNames ?? [] }
 }
@@ -203,6 +203,7 @@ const listings = [
 ]
 
 const profile = {
+  slug: "test-user",
   id: "user-1",
   email: testUser.email,
   firstName: "Test",
@@ -547,16 +548,18 @@ async function handle(req, res, pathname, query) {
 
   const publicUserMatch = pathname.match(/^\/api\/users\/([^/]+)(\/listings)?$/)
   if (publicUserMatch && req.method === "GET") {
-    const id = decodeURIComponent(publicUserMatch[1])
-    const seller = listings.find((item) => item.userId === id)
-    const user = id === profile.id ? profile : seller ? {
-      id, firstName: seller.sellerFirstName ?? "", lastName: seller.sellerLastName ?? "",
+    const identifier = decodeURIComponent(publicUserMatch[1])
+    const seller = listings.find((item) => item.userId === identifier || item.sellerSlug === identifier)
+    const user = identifier === profile.id || identifier === profile.slug ? profile : seller ? {
+      id: seller.userId, slug: seller.sellerSlug,
+      firstName: seller.sellerFirstName ?? "", lastName: seller.sellerLastName ?? "",
       profileImageKey: seller.sellerProfileImageKey ?? null,
       cityName: seller.sellerCity ?? null,
     } : null
+    const id = user?.id
     if (!user) return apiError(res, 404, "NOT_FOUND", "User not found", pathname)
     if (!publicUserMatch[2]) return json(res, 200, {
-      id: user.id, firstName: user.firstName, lastName: user.lastName,
+      id: user.id, slug: user.slug, firstName: user.firstName, lastName: user.lastName,
       city: user.cityName ?? null,
       profileImageKey: user.profileImageKey ?? null, joinedAt: "2024-03-15T12:00:00Z",
     })

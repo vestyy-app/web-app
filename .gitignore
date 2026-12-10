@@ -78,3 +78,6 @@ tests/helpers/*
 !tests/e2e/listings/seller-profile.spec.ts
 
 !tests/e2e/listings/card-layout.spec.ts
+
+# Profile avatar loading and fallback coverage.
+!tests/e2e/profile/avatar.spec.ts
