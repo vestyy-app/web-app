@@ -566,8 +566,6 @@ const en: Dictionary = {
       genders: {
         female: "Woman",
         male: "Man",
-        other: "Other",
-        unspecified: "Prefer not to say",
       },
       email: "Email",
       emailPlaceholder: "you@email.com",

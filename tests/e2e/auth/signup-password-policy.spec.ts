@@ -28,15 +28,11 @@ for (const [locale, messages] of Object.entries({ en, fr, ar })) {
       .getByRole("combobox", { name: messages.settings.city, exact: true })
       .click()
     await page.locator(`[data-option-value="${cityId}"]`).click()
-    const gender =
-      locale === "en" ? "FEMALE" : locale === "fr" ? "MALE" : "OTHER"
-    const genderLabel =
-      t.genders[
-        gender === "FEMALE" ? "female" : gender === "MALE" ? "male" : "other"
-      ]
-    await expect(
-      page.getByRole("radio", { name: t.genders.unspecified, exact: true }),
-    ).toBeChecked()
+    const gender = locale === "fr" ? "MALE" : "FEMALE"
+    const genderLabel = t.genders[gender === "FEMALE" ? "female" : "male"]
+    const genderGroup = page.getByRole("group", { name: t.gender, exact: true })
+    await expect(genderGroup.getByRole("radio")).toHaveCount(2)
+    await expect(genderGroup.locator("input:checked")).toHaveCount(0)
     await page
       .getByRole("group", { name: t.gender, exact: true })
       .getByText(genderLabel, { exact: true })

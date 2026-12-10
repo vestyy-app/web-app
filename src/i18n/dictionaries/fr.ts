@@ -577,8 +577,6 @@ const fr = {
       genders: {
         female: "Femme",
         male: "Homme",
-        other: "Autre",
-        unspecified: "Je préfère ne pas préciser",
       },
       email: "Email",
       emailPlaceholder: "votre@email.com",

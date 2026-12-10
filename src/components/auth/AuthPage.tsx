@@ -4,7 +4,7 @@ import Link from "next/link"
 import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import { useTranslations } from "next-intl"
-import { Mars, Venus, UserRound, CircleUserRound } from "lucide-react"
+import { Mars, Venus } from "lucide-react"
 import AuthCard from "./AuthCard"
 import styles from "./AuthPage.module.css"
 import Header from "@/components/layout/Header"
@@ -240,12 +240,6 @@ export default function AuthPage({ initialMode }: { initialMode: AuthMode }) {
                     {([
                       { value: "FEMALE", icon: Venus, label: "female" },
                       { value: "MALE", icon: Mars, label: "male" },
-                      { value: "OTHER", icon: UserRound, label: "other" },
-                      {
-                        value: null,
-                        icon: CircleUserRound,
-                        label: "unspecified",
-                      },
                     ] as const).map(
                       ({ value, icon: Icon, label: optionLabel }) => (
                         <label

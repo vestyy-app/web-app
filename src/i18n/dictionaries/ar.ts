@@ -560,8 +560,6 @@ const ar: Dictionary = {
       genders: {
         female: "امرأة",
         male: "رجل",
-        other: "آخر",
-        unspecified: "أفضل عدم الإجابة",
       },
       email: "البريد الإلكتروني",
       emailPlaceholder: "بريدك@email.com",
