@@ -31,9 +31,10 @@ export default function CallToAction({
         }`}
       >
         <Image
-          src="https://images.unsplash.com/photo-1753219882414-4ec16b84cb82?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=85&w=1200"
+          src="/categories/women.png"
           alt={t("home.cta.imageAlt")}
           fill
+          sizes="(min-width: 1024px) 50vw, 100vw"
           className="object-cover"
         />
         <div className="absolute inset-0 bg-[#ff5d39]/25 mix-blend-multiply" />

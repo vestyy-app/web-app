@@ -84,3 +84,6 @@ tests/helpers/*
 
 # Shared sign-in and registration layout regressions.
 !tests/e2e/auth/auth-layout.spec.ts
+
+# Decode local assets in the browser to catch unresolved Git LFS pointers.
+!tests/e2e/home/local-images.spec.ts

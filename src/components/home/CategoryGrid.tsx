@@ -2,7 +2,7 @@
 // Only show root categories in the grid
 import { useMetadataLabel } from "@/hooks/use-metadata-label"
 import Link from "next/link"
-import Image from "next/image"
+import { getCategoryImage } from "@/lib/category-images"
 import { categoryHref } from "@/lib/category-utils"
 import React, { useCallback } from "react"
 import useEmblaCarousel from "embla-carousel-react"
@@ -92,9 +92,9 @@ export default function CategoryGrid() {
                   className="group block"
                 >
                   <div className="aspect-[4/5] overflow-hidden rounded-t-[6rem] bg-gray-200">
-                    {category.image && (
+                    {getCategoryImage(category) && (
                       <img
-                        src={category.image}
+                        src={getCategoryImage(category)!}
                         alt=""
                         className="h-full w-full object-cover mix-blend-multiply transition duration-500 group-hover:scale-105"
                       />

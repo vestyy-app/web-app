@@ -144,3 +144,8 @@
 *.stl                filter=lfs diff=lfs merge=lfs -text
 *.nc                 filter=lfs diff=lfs merge=lfs -text
 *.mat                filter=lfs diff=lfs merge=lfs -text
+
+# Public images ship with the app. Keep their bytes in Git so local development,
+# CI and Vercel CLI deployments do not depend on Git LFS hydration.
+public/**/*.png -filter -diff -merge -text
+public/**/*.ico -filter -diff -merge -text

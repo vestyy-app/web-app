@@ -30,44 +30,9 @@ import {
   getLatestListingsAction,
   searchListingsAction,
 } from "@/lib/actions/listings"
+import { getCategoryImage } from "@/lib/category-images"
 import type { Category } from "@/lib/api/schemas"
-import { categoryHref, categorySlug } from "@/lib/category-utils"
-
-const PARENT_CATEGORY_BACKGROUNDS: Record<string, string> = {
-  femme: "/categories/women.png",
-  women: "/categories/women.png",
-  homme: "/categories/men.png",
-  men: "/categories/men.png",
-  enfant: "/categories/kids.png",
-  enfants: "/categories/kids.png",
-  kids: "/categories/kids.png",
-  children: "/categories/kids.png",
-  maison: "/categories/house.png",
-  home: "/categories/house.png",
-  house: "/categories/house.png",
-  accessoires: "/categories/accessories.png",
-  accessories: "/categories/accessories.png",
-}
-
-function getCategoryBannerImage(
-  category?: Category | null,
-  parentCategory?: Category | null,
-): string | null {
-  if (category?.image) return category.image
-  if (parentCategory?.image) return parentCategory.image
-
-  const parentSlug = parentCategory ? categorySlug(parentCategory.name) : ""
-  if (parentSlug && PARENT_CATEGORY_BACKGROUNDS[parentSlug]) {
-    return PARENT_CATEGORY_BACKGROUNDS[parentSlug]
-  }
-
-  const currentSlug = category ? categorySlug(category.name) : ""
-  if (currentSlug && PARENT_CATEGORY_BACKGROUNDS[currentSlug]) {
-    return PARENT_CATEGORY_BACKGROUNDS[currentSlug]
-  }
-
-  return null
-}
+import { categoryHref } from "@/lib/category-utils"
 
 const pageSize = DEFAULT_PAGE_SIZE
 const searchKeys = [
@@ -103,7 +68,7 @@ export default async function ListingBrowsePage({
   const label = (name: string) => metadataLabel(name, locale)
   const category = categoryPath.at(-1)
   const rootCategory = categoryPath[0]
-  const bannerImage = getCategoryBannerImage(category, rootCategory)
+  const bannerImage = getCategoryImage(category, rootCategory)
   const categoryNames = categoryPath.map(({ name }) => name)
   const path = category ? categoryHref(...categoryNames) : browsePath
   const params = new URLSearchParams()
