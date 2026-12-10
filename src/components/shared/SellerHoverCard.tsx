@@ -46,7 +46,7 @@ export default function SellerHoverCard({
   useEffect(() => {
     if (!open || !userId || details?.userId === userId) return
     let active = true
-    void getPublicProfileAction(userId).then((result) => {
+    void getPublicProfileAction(slug || userId).then((result) => {
       if (active && result.success)
         setDetails({
           userId,
@@ -58,7 +58,7 @@ export default function SellerHoverCard({
     return () => {
       active = false
     }
-  }, [open, userId, details?.userId])
+  }, [open, userId, slug, details?.userId])
   const joinedAt = details?.userId === userId ? details?.joinedAt : undefined
   const profileHref = userId
     ? userProfileHref(

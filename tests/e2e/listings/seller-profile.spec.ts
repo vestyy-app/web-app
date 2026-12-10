@@ -1,16 +1,19 @@
 import { randomUUID } from "node:crypto"
 import { expect, test } from "@playwright/test"
 
-for (const locale of ["en", "ar"] as const) {
-  test(`seller preview opens a public profile with available listings (${locale})`, async ({
+for (const { locale, slug, scenario } of [
+  { locale: "en", slug: "nora-benali-2", scenario: "en" },
+  { locale: "ar", slug: "نورة-بن-علي-2", scenario: "ar" },
+  { locale: "en", slug: "𐐨".repeat(100), scenario: "Unicode slug" },
+] as const) {
+  test(`seller preview opens a public profile with available listings (${scenario})`, async ({
     page,
     request,
   }) => {
     const userId = randomUUID()
     const ids: string[] = []
     const name = "Nora Benali"
-    const slug = locale === "en" ? "nora-benali-2" : "نورة-بن-علي-2"
-    const profilePath = `/users/${encodeURIComponent(slug)}/profile`
+    const profilePath = `/users/${encodeURIComponent(slug)}`
     const title = `Seller preview ${userId}`
     await page.context().addCookies([
       {
@@ -71,6 +74,7 @@ for (const locale of ["en", "ar"] as const) {
       await expect(price.locator('svg[aria-hidden="true"]')).toHaveCount(1)
       const seller = card.locator('[data-slot="hover-card-trigger"]')
       await expect(seller).toContainText(name)
+      await expect(seller).toHaveAttribute("href", profilePath)
       await seller.hover()
       const preview = page.locator('[data-slot="hover-card-content"]')
       await expect(preview).toBeVisible()
@@ -144,7 +148,7 @@ for (const locale of ["en", "ar"] as const) {
         .getByRole("link")
         .click()
       await page.mouse.move(0, 0)
-      await listingSeller.hover()
+      await listingSeller.focus()
       await expect(preview).toBeVisible()
       await expect(preview.getByText(name, { exact: true })).toBeVisible()
       await expect(
@@ -159,7 +163,7 @@ for (const locale of ["en", "ar"] as const) {
       ).toBeVisible()
       await preview.getByRole("link").click()
       await expect(page).toHaveURL(profilePath)
-      await page.goto(`/users/${encodeURIComponent(slug)}`)
+      await page.goto(`/users/${userId}/${encodeURIComponent(slug)}?page=99`)
       await expect(page).toHaveURL(profilePath)
       await page.goto(`/users/${userId}`)
       await expect(page).toHaveURL(profilePath)

@@ -10,10 +10,10 @@ import {
 import { parseInput } from "@/lib/api/validation"
 import { DEFAULT_PAGE_SIZE } from "@/lib/pagination"
 
-const UserIdSchema = z
+const UserIdentifierSchema = z
   .string()
   .min(1)
-  .max(128)
+  .refine((value) => Array.from(value).length <= 128)
   .regex(/^[\p{Letter}\p{Number}]+(?:[-_][\p{Letter}\p{Number}]+)*$/u)
 const PublicProfileSchema = z.object({
   id: z.string(),
@@ -25,12 +25,12 @@ const PublicProfileSchema = z.object({
   joinedAt: z.iso.datetime(),
 })
 
-export async function getPublicProfileAction(id: string) {
+export async function getPublicProfileAction(identifier: string) {
   return runAction(async () => {
-    const userId = parseInput(UserIdSchema, id)
+    const value = parseInput(UserIdentifierSchema, identifier)
     return PublicProfileSchema.parse(
       await request<unknown>(
-        `/api/users/${encodeURIComponent(userId)}`,
+        `/api/users/${encodeURIComponent(value)}`,
         {},
         false,
       ),
@@ -38,13 +38,16 @@ export async function getPublicProfileAction(id: string) {
   })
 }
 
-export async function getPublicUserListingsAction(id: string, page = 0) {
+export async function getPublicUserListingsAction(
+  identifier: string,
+  page = 0,
+) {
   return runAction(async () => {
-    const userId = parseInput(UserIdSchema, id)
+    const value = parseInput(UserIdentifierSchema, identifier)
     const index = parseInput(z.number().int().min(0).max(2147483647), page)
     return paginatedResponseSchema(ListingSummarySchema).parse(
       await request<unknown>(
-        `/api/users/${encodeURIComponent(userId)}/listings?page=${index}&size=${DEFAULT_PAGE_SIZE}`,
+        `/api/users/${encodeURIComponent(value)}/listings?page=${index}&size=${DEFAULT_PAGE_SIZE}`,
         {},
         false,
       ),

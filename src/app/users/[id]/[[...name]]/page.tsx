@@ -63,11 +63,7 @@ export default async function PublicProfilePage({
     `${profilePath}${index > 0 ? `?page=${index}` : ""}`
   if (listings.success && page > 0 && page >= listings.data.totalPages)
     redirect(href(Math.max(0, listings.data.totalPages - 1)))
-  if (
-    id !== profile.data.slug ||
-    segments?.length !== 1 ||
-    segments[0] !== "profile"
-  )
+  if (id !== profile.data.slug || (segments?.length ?? 0) > 0)
     redirect(href(page))
   const totalPages = listings.success ? listings.data.totalPages : 0
   const pageLinks = Object.fromEntries(
