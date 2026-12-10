@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/breadcrumb"
 import { cookies } from "next/headers"
 import Link from "next/link"
+import Image from "next/image"
 import { metadataLabel } from "@/i18n/metadata-labels"
 import { getTranslations, getLocale } from "next-intl/server"
 import FilterPill from "@/components/shared/FilterPill"
@@ -153,11 +154,12 @@ export default async function ListingBrowsePage({
         {category ? (
           <section className="relative overflow-hidden w-full border-b border-primary/10 bg-slate-900 pt-4 pb-10 sm:pt-6 sm:pb-12 text-white">
             {bannerImage && (
-              <img
+              <Image
                 src={bannerImage}
                 alt=""
                 aria-hidden="true"
-                className="absolute inset-0 h-full w-full object-cover object-center pointer-events-none"
+                fill
+                className="object-cover object-center pointer-events-none"
               />
             )}
             <div

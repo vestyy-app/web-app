@@ -8,6 +8,7 @@ import {
   RecycleIcon,
   SparklesIcon,
 } from "lucide-react"
+import Image from "next/image"
 import { cn } from "@/lib/utils"
 
 export default function AuthCard({
@@ -58,7 +59,7 @@ export default function AuthCard({
 
           <div className="relative mt-6 hidden flex-1 flex-col justify-end lg:flex">
             <div className="relative mt-2 overflow-hidden rounded-2xl border border-primary/10 bg-white/30">
-              <img
+              <Image
                 src="/categories/women.png"
                 alt=""
                 width={1600}

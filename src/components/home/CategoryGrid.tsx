@@ -2,6 +2,7 @@
 // Only show root categories in the grid
 import { useMetadataLabel } from "@/hooks/use-metadata-label"
 import Link from "next/link"
+import Image from "next/image"
 import { categoryHref } from "@/lib/category-utils"
 import React, { useCallback } from "react"
 import useEmblaCarousel from "embla-carousel-react"
