@@ -29,7 +29,7 @@ test.describe("Login", () => {
     await expect(loginPage.errorMessage).toHaveText(
       "Email ou mot de passe incorrect.",
     )
-    await expect(page).toHaveURL("/login")
+    await expect(page).toHaveURL("/auth")
     await expect(page.locator("form #login-error")).toBeVisible()
     await expect(page.locator('[data-toast-kind="error"]')).toHaveCount(0)
   })
@@ -68,12 +68,16 @@ for (const path of ["/login", "/register"]) {
       .click()
     await expect(password).toHaveAttribute("type", "text")
     await expect(password).toHaveValue("Password123!")
-    await expect(page).toHaveURL(path)
+    await expect(page).toHaveURL(
+      path === "/register" ? "/auth?mode=register" : "/auth",
+    )
     await page
       .getByRole("button", { name: "Hide password", exact: true })
       .click()
     await expect(password).toHaveAttribute("type", "password")
     await expect(password).toHaveValue("Password123!")
-    await expect(page).toHaveURL(path)
+    await expect(page).toHaveURL(
+      path === "/register" ? "/auth?mode=register" : "/auth",
+    )
   })
 }

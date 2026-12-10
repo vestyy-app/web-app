@@ -17,7 +17,7 @@ export function proxy(request: NextRequest) {
 
   if (!hasAuth) {
     const url = request.nextUrl.clone()
-    url.pathname = pathname === "/favorites" ? "/login" : "/welcome"
+    url.pathname = pathname === "/favorites" ? "/auth" : "/welcome"
     return NextResponse.redirect(url)
   }
 

@@ -28,7 +28,7 @@ export default function FavoritesPage() {
             <p>{t("favorites.loadError")}</p>
             {favorites.error.status === 401 ? (
               <Link
-                href="/login"
+                href="/auth"
                 className="mt-4 inline-block font-bold text-deep-accent hover:underline"
               >
                 {t("header.login")}

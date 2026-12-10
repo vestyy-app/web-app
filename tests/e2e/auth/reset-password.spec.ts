@@ -38,7 +38,15 @@ for (const [locale, messages] of Object.entries({ en, fr, ar })) {
     await page
       .getByLabel(messages.auth.register.email, { exact: true })
       .fill(email)
-    await page.getByRole("link", { name: t.forgotLink, exact: true }).click()
+    const forgotLink = page.getByRole("link", {
+      name: t.forgotLink,
+      exact: true,
+    })
+    await expect(forgotLink).toHaveAttribute(
+      "href",
+      "/forgot-password?email=" + encodeURIComponent(email),
+    )
+    await forgotLink.click()
     await expect(page.getByLabel(t.email, { exact: true })).toHaveValue(email)
     await page.getByRole("button", { name: t.send, exact: true }).click()
     await expect(page).toHaveURL(/\/reset-password\?email=/)
@@ -105,7 +113,7 @@ for (const [locale, messages] of Object.entries({ en, fr, ar })) {
     await expect(page.getByText(t.invalid, { exact: true })).toBeVisible()
     await pin.fill(latest.pin)
     await page.getByRole("button", { name: t.submit, exact: true }).click()
-    await expect(page).toHaveURL("/login")
+    await expect(page).toHaveURL("/auth")
     await expect(page.getByText(t.success, { exact: true })).toBeVisible()
     const replay = await request.post(`${backend}/api/auth/reset-password`, {
       data: { email, pin: latest.pin, newPassword },

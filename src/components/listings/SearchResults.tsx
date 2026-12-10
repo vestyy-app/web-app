@@ -59,7 +59,7 @@ export default function SearchResults({
             ? favorites.error
               ? undefined
               : favorites.toggle
-            : () => router.push("/login")
+            : () => router.push("/auth")
         }
       />
     </>

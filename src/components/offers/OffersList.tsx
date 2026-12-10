@@ -88,7 +88,7 @@ export default function OffersList({
         <p>{t("offers.loadError")}</p>
         {error.status === 401 ? (
           <Link
-            href="/login"
+            href="/auth"
             className="mt-3 inline-block font-bold text-deep-accent"
           >
             {t("header.login")}

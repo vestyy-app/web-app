@@ -81,3 +81,6 @@ tests/helpers/*
 
 # Profile avatar loading and fallback coverage.
 !tests/e2e/profile/avatar.spec.ts
+
+# Shared sign-in and registration layout regressions.
+!tests/e2e/auth/auth-layout.spec.ts

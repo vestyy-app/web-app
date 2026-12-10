@@ -137,7 +137,7 @@ test("opens a listing from search as a guest on mobile", async ({ page }) => {
   ).toBeVisible()
   await expect(
     details.getByRole("link", { name: "Ajouter aux favoris" }),
-  ).toHaveAttribute("href", "/login")
+  ).toHaveAttribute("href", "/auth")
 })
 
 test("shows a listing-specific message for missing items", async ({ page }) => {

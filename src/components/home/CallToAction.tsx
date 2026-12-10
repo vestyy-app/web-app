@@ -67,7 +67,7 @@ export default function CallToAction({
           {t("home.cta.body")}
         </p>
         <Link
-          href={authenticated ? "/listings/new" : "/register"}
+          href={authenticated ? "/listings/new" : "/auth?mode=register"}
           className={`flex w-fit items-center gap-3 rounded-full text-sm font-black transition hover:-translate-y-0.5 ${
             tone === "orange"
               ? "bg-[#151515] text-[#f7f3ea]"

@@ -35,7 +35,7 @@ interface InboxProps {
 function Inbox({ id }: InboxProps) {
   const t = useTranslations("chats")
   const { list, page, setPage, authenticated, currentUserId } = useChatInbox()
-  if (!authenticated) return <Link href="/login">{t("login")}</Link>
+  if (!authenticated) return <Link href="/auth">{t("login")}</Link>
 
   return (
     <div className="grid min-h-0 flex-1 overflow-hidden bg-white md:grid-cols-[320px_minmax(0,1fr)] lg:grid-cols-[360px_minmax(0,1fr)]">

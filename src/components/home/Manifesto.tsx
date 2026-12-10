@@ -16,7 +16,7 @@ export default function Manifesto() {
         {t("home.manifesto.title")}
       </h2>
       <Link
-        href="/register"
+        href="/auth?mode=register"
         className="mt-8 inline-flex items-center gap-3 rounded-full bg-[#151515] px-8 py-4 text-sm font-black text-white"
       >
         {t("home.manifesto.button")} <ArrowIcon className="h-5 w-5" />

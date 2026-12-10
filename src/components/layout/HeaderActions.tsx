@@ -67,7 +67,7 @@ export default function HeaderActions({
         </div>
       ) : (
         <Link
-          href="/login"
+          href="/auth"
           className="hidden h-11 items-center gap-2 rounded-full px-3 pt-0.5 text-sm font-semibold text-primary/75 transition hover:bg-white hover:text-primary lg:flex"
         >
           <UserIcon className="size-4" />
@@ -75,7 +75,7 @@ export default function HeaderActions({
         </Link>
       )}
       <Link
-        href={authenticated ? "/listings/new" : "/register"}
+        href={authenticated ? "/listings/new" : "/auth?mode=register"}
         className="ms-1 flex h-10 shrink-0 items-center gap-2 rounded-full bg-accent px-4 text-xs font-bold text-white shadow-sm shadow-accent/15 transition hover:-translate-y-0.5 hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent lg:h-11 lg:px-5 lg:text-sm"
       >
         {authenticated ? (

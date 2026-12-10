@@ -79,7 +79,7 @@ function ForgotPasswordForm() {
             </Button>
           </form>
           <Link
-            href="/login"
+            href="/auth"
             className="mt-6 block text-center text-sm font-bold text-deep-accent hover:underline"
           >
             {t("backToLogin")}

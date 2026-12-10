@@ -28,7 +28,7 @@ export default function Footer() {
     {
       title: t("footer.vestio"),
       links: [
-        { name: t("footer.sell"), href: "/register" },
+        { name: t("footer.sell"), href: "/auth?mode=register" },
         { name: t("footer.trust"), href: "/trust-and-safety" },
       ],
     },

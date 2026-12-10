@@ -317,7 +317,7 @@ export default function Header({
                 <UserDropdown displayName={displayName} inline />
               ) : (
                 <Link
-                  href="/login"
+                  href="/auth"
                   onClick={() => setMobileOpen(false)}
                   className="w-full rounded-full border border-primary/15 px-4 py-3 text-center text-sm font-bold"
                 >
@@ -326,7 +326,7 @@ export default function Header({
               )}
             </div>
             <Link
-              href={isAuthenticated ? "/listings/new" : "/register"}
+              href={isAuthenticated ? "/listings/new" : "/auth?mode=register"}
               className="mb-5 block rounded-full bg-accent px-5 py-3.5 text-center text-sm font-bold text-white"
             >
               {t(isAuthenticated ? "header.sell" : "header.createAccount")}

@@ -41,7 +41,7 @@ function ConfirmationForm() {
       },
       onSuccess: () => {
         notify.success(t("success"))
-        router.push("/login")
+        router.push("/auth")
       },
     },
   )

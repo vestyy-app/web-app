@@ -69,7 +69,7 @@ function ResetPasswordForm() {
         clearAuthTracking()
         notifyAuthChanged()
         notify.success(t("success"))
-        router.push("/login")
+        router.push("/auth")
         router.refresh()
       },
     },
@@ -187,7 +187,7 @@ function ResetPasswordForm() {
             </Button>
           </form>
           <Link
-            href="/login"
+            href="/auth"
             className="mt-4 block text-center text-sm font-bold text-deep-accent hover:underline"
           >
             {t("backToLogin")}

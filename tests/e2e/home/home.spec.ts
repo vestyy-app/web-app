@@ -59,5 +59,5 @@ test('opens favorites from the mobile menu', async ({ page }) => {
 
 test('requires an authenticated session to open favorites', async ({ page }) => {
   await page.goto('/favorites');
-  await expect(page).toHaveURL('/login');
+  await expect(page).toHaveURL('/auth');
 });

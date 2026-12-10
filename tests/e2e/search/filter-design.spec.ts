@@ -38,7 +38,7 @@ for (const locale of ["en", "ar"] as const) {
       }),
     ).toBeVisible()
     await expect(tips.getByRole("listitem")).toHaveCount(3)
-    await expect(giveaway.getByRole("link")).toHaveAttribute("href", "/login")
+    await expect(giveaway.getByRole("link")).toHaveAttribute("href", "/auth")
     const learnMore = giveaway.getByRole("button", {
       name: locale === "en" ? "Read more" : "معرفة المزيد",
     })
@@ -46,12 +46,12 @@ for (const locale of ["en", "ar"] as const) {
     const details = page.getByRole("dialog")
     await expect(details).toBeVisible()
     await expect(details.getByRole("listitem")).toHaveCount(3)
-    await expect(details.getByRole("link")).toHaveAttribute("href", "/login")
+    await expect(details.getByRole("link")).toHaveAttribute("href", "/auth")
     await page.keyboard.press("Escape")
     await expect(details).toHaveCount(0)
     await expect(learnMore).toBeFocused()
-    await expect(loginBlock.locator('a[href="/login"]')).toBeVisible()
-    await expect(loginBlock.locator('a[href="/register"]')).toBeVisible()
+    await expect(loginBlock.locator('a[href="/auth"]')).toBeVisible()
+    await expect(loginBlock.locator('a[href="/auth?mode=register"]')).toBeVisible()
     const sidebarBounds = (await sidebar.boundingBox())!
     const panelBounds = (await panel.boundingBox())!
     if (locale === "en") {

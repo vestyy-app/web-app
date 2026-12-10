@@ -43,7 +43,7 @@ export default function FavoriteButton({
 
   if (loginRequired) {
     return (
-      <Link href="/login" className={className}>
+      <Link href="/auth" className={className}>
         {content}
       </Link>
     )

@@ -41,7 +41,7 @@ export default function UserDropdown({
     onSuccess: () => {
       clearAuthTracking()
       notifyAuthChanged()
-      router.push("/login")
+      router.push("/auth")
     },
   })
 
@@ -76,7 +76,7 @@ export default function UserDropdown({
   const handleLogout = async () => {
     await logout.execute()
     setIsOpen(false)
-    router.push("/login")
+    router.push("/auth")
   }
 
   const menuItems = [

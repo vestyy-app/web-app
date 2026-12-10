@@ -101,7 +101,7 @@ function CategoryListingSection({ category }: { category: Category }) {
           compactImages
           listings={data?.items ?? []}
           emptyMessage={t("listings.empty")}
-          onToggleSave={() => router.push("/login")}
+          onToggleSave={() => router.push("/auth")}
         />
       )}
     </section>

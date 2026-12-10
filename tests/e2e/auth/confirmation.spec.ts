@@ -34,7 +34,7 @@ test("registration opens confirmation and accepts the emailed PIN", async ({
   await expect(page).toHaveURL(/\/confirm-email/)
   await page.getByLabel("Confirmation PIN").fill("012345")
   await page.getByRole("button", { name: "Confirm email", exact: true }).click()
-  await expect(page).toHaveURL(/\/login$/)
+  await expect(page).toHaveURL(/\/auth$/)
 })
 
 test("duplicate signup shows the email-already-used message and stays on registration", async ({
@@ -58,7 +58,7 @@ test("duplicate signup shows the email-already-used message and stays on registr
         { exact: true },
       ),
   ).toBeVisible()
-  await expect(page).toHaveURL("/register")
+  await expect(page).toHaveURL("/auth?mode=register")
   await expect(page.locator('[data-toast-kind="error"]')).toHaveCount(0)
   await expect(page.getByLabel("Full name")).toHaveValue("Test User")
   await expect(page.getByLabel("Password", { exact: true })).toHaveValue(
@@ -119,6 +119,8 @@ for (const path of ["/login", "/register"]) {
     await expect(
       page.getByText("Provider unavailable", { exact: true }),
     ).toHaveCount(0)
-    await expect(page).toHaveURL(path)
+    await expect(page).toHaveURL(
+      path === "/register" ? "/auth?mode=register" : "/auth",
+    )
   })
 }

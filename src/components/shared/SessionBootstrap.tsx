@@ -31,7 +31,7 @@ export default function SessionBootstrap({
         const { pathname } = window.location
         if (response?.status === 401 && !isPublicPath(pathname)) {
           window.location.replace(
-            pathname === "/favorites" ? "/login" : "/welcome",
+            pathname === "/favorites" ? "/auth" : "/welcome",
           )
           return
         }

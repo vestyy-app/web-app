@@ -87,7 +87,7 @@ function ProfileContent() {
           </EmptyHeader>
           <EmptyContent>
             <Link
-              href="/login"
+              href="/auth"
               className="font-bold text-deep-accent hover:underline"
             >
               {t("profile.pleaseLogin")}

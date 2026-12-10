@@ -103,7 +103,7 @@ export default function ProductGrid({
             ? favorites.error
               ? undefined
               : favorites.toggle
-            : () => router.push("/login")
+            : () => router.push("/auth")
         }
       />
 

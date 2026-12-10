@@ -31,7 +31,7 @@ for (const [locale, messages] of Object.entries({ en, fr, ar })) {
     await page.getByRole("button", { name: t.submit, exact: true }).click()
 
     await expect(page.locator("#signup-error")).toHaveText(t.passwordPolicy)
-    await expect(page).toHaveURL("/register")
+    await expect(page).toHaveURL("/auth?mode=register")
     await expect(page.locator('[data-toast-kind="error"]')).toHaveCount(0)
     await expect(
       page.getByText(/Password did not conform with policy/),

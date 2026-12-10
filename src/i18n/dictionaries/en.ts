@@ -485,6 +485,23 @@ const en: Dictionary = {
     removeFavorite: "Remove {title} from favorites",
   },
   auth: {
+    card: {
+      eyebrow: "A fresh take on secondhand",
+      loginTitle: "Less new.",
+      loginAccent: "More you.",
+      registerTitle: "Good finds.",
+      registerAccent: "New stories.",
+      description:
+        "Find your next favorite. Pass on what you loved. Make a little room for something new to you.",
+      imageNote: "Great style deserves another chapter.",
+      findYourFavorite: "Your next favorite awaits",
+      buy: "Find your style",
+      sell: "Share your finds",
+      repeat: "Keep it moving",
+      navigation: "Your Vestyy account",
+      loginTab: "Sign in",
+      registerTab: "Join Vestyy",
+    },
     invalidFields: "Please check your details and correct the invalid fields.",
     reset: {
       emailNotFound: "Your email wasn't found.",

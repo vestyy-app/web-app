@@ -97,7 +97,7 @@ export default function HowItWorks() {
           </div>
           <div className="flex flex-wrap justify-center gap-4">
             <Link
-              href="/register"
+              href="/auth?mode=register"
               className="flex items-center gap-3 rounded-full bg-accent px-8 py-4.5 text-sm font-bold text-white transition hover:scale-105 active:scale-95"
             >
               {t("home.how.ctaPrimary")} <ArrowIcon className="h-5 w-5" />

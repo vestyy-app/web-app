@@ -88,7 +88,7 @@ export default function Hero() {
               </span>
             </a>
             <Link
-              href="/register"
+              href="/auth?mode=register"
               className="group flex flex-col gap-1 py-2 text-start hover:text-[#173fdb]"
             >
               <span className="inline-flex items-center gap-2">

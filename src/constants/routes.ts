@@ -4,6 +4,7 @@ export const PUBLIC_PATHS = [
   "/latest",
   "/users",
   "/categories",
+  "/auth",
   "/login",
   "/register",
   "/confirm-email",

@@ -131,7 +131,7 @@ export default function FaqPage() {
         <p className="mt-3 text-sm text-white/60">{t("cta.subtitle")}</p>
         <div className="mt-8 flex flex-wrap justify-center gap-4">
           <Link
-            href="/register"
+            href="/auth?mode=register"
             className="rounded-full bg-accent px-6 py-3 text-sm font-bold text-white transition hover:-translate-y-0.5 hover:opacity-90"
           >
             {t("cta.sell")}

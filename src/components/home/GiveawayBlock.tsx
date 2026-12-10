@@ -79,7 +79,7 @@ export default function GiveawayBlock({
         asChild
         className="group mt-5 h-auto min-h-11 w-full justify-between rounded-none bg-sub-accent px-3.5 py-3 text-start text-xs font-bold text-primary whitespace-normal hover:bg-sub-accent/90"
       >
-        <Link href={authenticated ? "/listings/new" : "/login"}>
+        <Link href={authenticated ? "/listings/new" : "/auth"}>
           {t("action")}
           <ArrowUpRightIcon
             aria-hidden="true"
@@ -134,7 +134,7 @@ export default function GiveawayBlock({
             className="group mt-8 h-auto min-h-12 w-full justify-center rounded-full bg-sub-accent py-3.5 text-base font-bold text-primary hover:bg-sub-accent/90"
           >
             <Link
-              href={authenticated ? "/listings/new" : "/login"}
+              href={authenticated ? "/listings/new" : "/auth"}
               onClick={() => setDetailsOpen(false)}
             >
               {t("action")}

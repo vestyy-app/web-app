@@ -37,13 +37,13 @@ export default function BrowseSidebar({
             {t("home.browseLogin.description")}
           </p>
           <Link
-            href="/login"
+            href="/auth"
             className="mt-5 flex min-h-11 items-center justify-center rounded-full bg-deep-accent px-4 py-2.5 text-sm font-bold text-white transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-deep-accent"
           >
             {t("header.login")}
           </Link>
           <Link
-            href="/register"
+            href="/auth?mode=register"
             className="mt-2 flex min-h-11 items-center justify-center rounded-full border border-primary/15 px-4 py-2.5 text-sm font-bold transition hover:border-deep-accent hover:text-deep-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-deep-accent"
           >
             {t("header.createAccount")}

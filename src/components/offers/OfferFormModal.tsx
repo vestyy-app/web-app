@@ -123,7 +123,7 @@ export default function OfferFormModal({
             <button type="button" onClick={onClose} className={cancelClass}>
               {t("common.cancel")}
             </button>
-            <Link href="/login" className={submitClass}>
+            <Link href="/auth" className={submitClass}>
               {t("header.login")}
             </Link>
           </div>

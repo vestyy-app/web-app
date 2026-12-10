@@ -491,6 +491,23 @@ const fr = {
     removeFavorite: "Retirer {title} des favoris",
   },
   auth: {
+    card: {
+      eyebrow: "Un nouveau regard sur la seconde main",
+      loginTitle: "Moins de neuf.",
+      loginAccent: "Plus de vous.",
+      registerTitle: "Belles trouvailles.",
+      registerAccent: "Nouvelles histoires.",
+      description:
+        "Trouvez votre prochain coup de cœur. Transmettez ce que vous avez aimé. Faites une place à de nouvelles envies.",
+      imageNote: "Le style mérite une nouvelle histoire.",
+      findYourFavorite: "Votre prochain coup de cœur",
+      buy: "Trouvez votre style",
+      sell: "Partagez vos trouvailles",
+      repeat: "Faites circuler",
+      navigation: "Votre compte Vestyy",
+      loginTab: "Se connecter",
+      registerTab: "Rejoindre Vestyy",
+    },
     invalidFields:
       "Vérifiez vos informations et corrigez les champs invalides.",
     reset: {

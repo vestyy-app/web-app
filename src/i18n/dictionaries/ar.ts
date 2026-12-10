@@ -480,6 +480,23 @@ const ar: Dictionary = {
     removeFavorite: "أزل {title} من المفضلة",
   },
   auth: {
+    card: {
+      eyebrow: "نظرة جديدة على المستعمل",
+      loginTitle: "قطع أقل جديدة.",
+      loginAccent: "أسلوب يشبهك أكثر.",
+      registerTitle: "اكتشافات جميلة.",
+      registerAccent: "وحكايات جديدة.",
+      description:
+        "اعثر على قطعتك المفضلة القادمة، وشارك ما أحببته، وافسح المجال لاكتشافات جديدة عليك.",
+      imageNote: "الأناقة تستحق حكاية أخرى.",
+      findYourFavorite: "قطعتك المفضلة بانتظارك",
+      buy: "اعثر على أسلوبك",
+      sell: "شارك اكتشافاتك",
+      repeat: "امنحها حياة جديدة",
+      navigation: "حسابك على Vestyy",
+      loginTab: "تسجيل الدخول",
+      registerTab: "انضم إلى Vestyy",
+    },
     invalidFields: "يرجى التحقق من بياناتك وتصحيح الحقول غير الصالحة.",
     reset: {
       emailNotFound: "لم يتم العثور على بريدك الإلكتروني.",
