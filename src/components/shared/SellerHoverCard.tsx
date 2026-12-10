@@ -109,9 +109,9 @@ export default function SellerHoverCard({
         side="top"
         align="start"
         sideOffset={8}
-        className="w-72 max-w-[calc(100vw-2rem)] rounded-xl border-primary/5 py-3 shadow-[0_4px_16px_rgb(0_0_0/0.06)]"
+        className="w-72 max-w-[calc(100vw-2rem)] rounded-xl border-primary/5 pt-3 pb-4 shadow-[0_4px_16px_rgb(0_0_0/0.06)]"
       >
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-3">
           <ProfileAvatar
             {...avatarProps}
             size="lg"
@@ -124,7 +124,7 @@ export default function SellerHoverCard({
               </p>
               <ProfileCity
                 city={details?.userId === userId ? details?.city : null}
-                className="mt-1 text-xs leading-tight"
+                className="mt-1 mb-1 gap-0.5 text-xs leading-tight"
               />
               {joinedAt && (
                 <p className="text-xs leading-tight text-muted-foreground">
