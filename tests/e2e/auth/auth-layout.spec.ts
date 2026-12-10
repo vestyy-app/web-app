@@ -113,7 +113,8 @@ test("switches forms in place, preserves drafts, and supports browser history", 
   page.on("request", (request) => {
     if (
       request.method() === "GET" &&
-      new URL(request.url()).pathname === "/auth"
+      new URL(request.url()).pathname === "/auth" &&
+      !new URL(request.url()).searchParams.has("_rsc")
     )
       authRequests.push(request.url())
   })
