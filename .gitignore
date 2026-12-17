@@ -74,6 +74,7 @@ tests/e2e/profile/*
 !tests/helpers/
 tests/helpers/*
 !tests/helpers/filter-panel.ts
+!tests/helpers/store-invitations.ts
 
 !tests/e2e/listings/seller-profile.spec.ts
 
