@@ -224,8 +224,7 @@ export default async function ListingBrowsePage({
                 query={query}
                 filters={filters}
                 action={path}
-                showCategoryFilter={!category}
-                categoryId={category?.id}
+                appliedCategoryPath={categoryPath}
               />
               <div className="min-w-0 flex-1">
                 {invalidRange ? (

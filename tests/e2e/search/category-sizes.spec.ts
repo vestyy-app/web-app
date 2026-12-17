@@ -115,3 +115,64 @@ test("changing categories updates sizes immediately, preserves valid sizes and c
     size.getByText("No sizes available for this category"),
   ).toBeVisible()
 })
+
+for (const locale of ["en", "ar"] as const) {
+  test(`category pills show the current path and allow changing or clearing it (${locale})`, async ({
+    page,
+  }) => {
+    await page.context().addCookies([
+      {
+        name: "vestio_locale",
+        value: locale,
+        domain: "localhost",
+        path: "/",
+      },
+    ])
+    await page.goto("/categories/homme/t-shirts?cityIds=1&minPrice=50")
+    const panel = page.getByRole("complementary")
+    const section = panel.locator('[data-filter="category"]')
+    const pill = section.locator("summary")
+    const categoryName = locale === "en" ? "Men / T-shirts" : "رجال / تي شيرت"
+    await expect(pill).toContainText(categoryName)
+    await expect(pill).toHaveAttribute("data-active", "true")
+    await expect(panel.locator('button[type="submit"]')).toHaveCount(0)
+    await openFilter(panel, "category")
+    const select = section.getByRole("combobox")
+    await expect(section.locator('input[name="category"]')).toHaveValue(
+      "homme/t-shirts",
+    )
+    await select.click()
+    await section
+      .getByRole("option", {
+        name: locale === "en" ? "Shoes" : "أحذية",
+        exact: true,
+      })
+      .click()
+    await expect(pill).toContainText(locale === "en" ? "Shoes" : "أحذية")
+    await section
+      .getByRole("button", {
+        name: locale === "en" ? "Apply filters" : "تطبيق الفلاتر",
+        exact: true,
+      })
+      .click()
+    await expect(page).toHaveURL(/\/categories\/shoes\?/)
+    expect(new URL(page.url()).searchParams.get("cityIds")).toBe("1")
+    expect(new URL(page.url()).searchParams.get("minPrice")).toBe("50")
+    await expect(panel.locator('button[type="submit"]')).toHaveCount(0)
+    await page.reload()
+    await expect(pill).toContainText(locale === "en" ? "Shoes" : "أحذية")
+    await openFilter(panel, "category")
+    await select.focus()
+    await select.press("Backspace")
+    await expect(pill).not.toHaveAttribute("data-active", "true")
+    await section
+      .getByRole("button", {
+        name: locale === "en" ? "Apply filters" : "تطبيق الفلاتر",
+        exact: true,
+      })
+      .click()
+    await expect(page).toHaveURL(/\/search\?/)
+    expect(new URL(page.url()).searchParams.get("cityIds")).toBe("1")
+    expect(new URL(page.url()).searchParams.get("minPrice")).toBe("50")
+  })
+}

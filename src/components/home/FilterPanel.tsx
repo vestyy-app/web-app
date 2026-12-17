@@ -15,7 +15,8 @@ import { useFormatter, useTranslations } from "next-intl"
 import { conditions, contactTypes } from "@/constants/data"
 import { useApiQuery } from "@/hooks/use-api-query"
 import { profileApi } from "@/lib/api"
-import { findCategoryPath, findCategoryPathBySlug } from "@/lib/category-utils"
+import { categorySlug, findCategoryPathBySlug } from "@/lib/category-utils"
+import type { Category } from "@/lib/api/schemas"
 import { categorySizeGroups, sizeSystemOptions } from "@/lib/category-sizes"
 
 const colorOptions = [
@@ -38,16 +39,14 @@ interface FilterPanelProps {
   query?: string
   filters?: Record<string, string>
   action?: string
-  showCategoryFilter?: boolean
-  categoryId?: string
+  appliedCategoryPath?: Category[]
 }
 
 export default function FilterPanel({
   query = "",
   filters = {},
   action = "/search",
-  showCategoryFilter = true,
-  categoryId,
+  appliedCategoryPath = [],
 }: FilterPanelProps) {
   const t = useTranslations()
   const format = useFormatter()
@@ -67,7 +66,11 @@ export default function FilterPanel({
         ),
     ),
   ])
-  const [categoryPath, setCategoryPath] = useState("")
+  const appliedCategoryValue = appliedCategoryPath
+    .map((category) => categorySlug(category.name))
+    .join("/")
+  const [categoryPath, setCategoryPath] = useState(appliedCategoryValue)
+  const categoryChanged = categoryPath !== appliedCategoryValue
   const [priceRange, setPriceRange] = useState(() => {
     const parse = (value?: string) => {
       const number = Number(value)
@@ -110,14 +113,17 @@ export default function FilterPanel({
   )
   const resetParams = new URLSearchParams(query ? { query } : {})
   const resetHref = query ? `${action}?${resetParams}` : action
-  const selectedCategory = categoryId
-    ? findCategoryPath(data?.categories ?? [], categoryId).at(-1)
-    : categoryPath
-      ? findCategoryPathBySlug(
-          data?.categories ?? [],
-          categoryPath.split("/"),
-        ).at(-1)
-      : undefined
+  const selectedCategoryPath = categoryPath
+    ? findCategoryPathBySlug(data?.categories ?? [], categoryPath.split("/"))
+    : []
+  const resolvedCategoryPath =
+    !categoryChanged && !selectedCategoryPath.length
+      ? appliedCategoryPath
+      : selectedCategoryPath
+  const selectedCategory = resolvedCategoryPath.at(-1)
+  const categoryLabel = resolvedCategoryPath.length
+    ? `${t("filters.categories")}: ${resolvedCategoryPath.map((category) => label(category.name)).join(" / ")}`
+    : t("filters.categories")
   const sizeGroups = categorySizeGroups(selectedCategory, data?.sizes ?? [])
 
   if (loading) return <FilterPanelSkeleton />
@@ -135,7 +141,7 @@ export default function FilterPanel({
   }
   const activeCount = Object.values(filters).filter(Boolean).length
   const hasPendingChanges =
-    Boolean(categoryPath) ||
+    categoryChanged ||
     priceRange.dirty ||
     changed(cityIds, filters.cityIds) ||
     changed(sizeIds, filters.sizeIds) ||
@@ -149,7 +155,7 @@ export default function FilterPanel({
       className="w-full min-w-0 border-b border-primary/10 pb-4"
     >
       <Form
-        action={action}
+        action={categoryChanged ? "/search" : action}
         className="relative flex flex-wrap items-start gap-2"
         onInvalidCapture={(event) => {
           const section = (event.target as HTMLElement).closest("details")
@@ -192,42 +198,37 @@ export default function FilterPanel({
           />
           <FilterApplyButton visible={changed(cityIds, filters.cityIds)} />
         </FilterSection>
-        {showCategoryFilter && (
-          <FilterSection
-            name="category"
-            group={filterGroup}
-            label={t("filters.categories")}
-            active={Boolean(categoryPath)}
-          >
-            <CategorySelect
-              categories={data?.categories ?? []}
-              disabled={!data}
-              value={categoryPath}
-              onChange={(path) => {
-                const category = path
-                  ? findCategoryPathBySlug(
-                      data?.categories ?? [],
-                      path.split("/"),
-                    ).at(-1)
-                  : undefined
-                const available = categorySizeGroups(
-                  category,
-                  data?.sizes ?? [],
-                )
-                const availableIds = new Set(
-                  available.flatMap((group) =>
-                    group.sizes.map((size) => size.id),
-                  ),
-                )
-                setSizeIds((selected) =>
-                  selected.filter((id) => availableIds.has(id)),
-                )
-                setCategoryPath(path)
-              }}
-            />
-            <FilterApplyButton visible={Boolean(categoryPath)} />
-          </FilterSection>
-        )}
+        <FilterSection
+          name="category"
+          group={filterGroup}
+          label={categoryLabel}
+          active={Boolean(categoryPath)}
+        >
+          <CategorySelect
+            categories={data?.categories ?? []}
+            disabled={!data}
+            value={categoryPath}
+            onChange={(path) => {
+              const category = path
+                ? findCategoryPathBySlug(
+                    data?.categories ?? [],
+                    path.split("/"),
+                  ).at(-1)
+                : undefined
+              const available = categorySizeGroups(category, data?.sizes ?? [])
+              const availableIds = new Set(
+                available.flatMap((group) =>
+                  group.sizes.map((size) => size.id),
+                ),
+              )
+              setSizeIds((selected) =>
+                selected.filter((id) => availableIds.has(id)),
+              )
+              setCategoryPath(path)
+            }}
+          />
+          <FilterApplyButton visible={categoryChanged} />
+        </FilterSection>
         <FilterSection
           name="price"
           group={filterGroup}
