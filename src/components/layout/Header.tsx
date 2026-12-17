@@ -15,6 +15,8 @@ import OffersLink from "@/components/layout/OffersLink"
 import HeaderActions from "@/components/layout/HeaderActions"
 import UserDropdown from "@/components/layout/UserDropdown"
 import LanguageSwitcher from "@/components/layout/LanguageSwitcher"
+import StoreSwitcher from "./StoreSwitcher"
+import { getHeaderIdentityAction } from "@/lib/actions/auth"
 import { profileApi } from "@/lib/api"
 import { useApiQuery } from "@/hooks/use-api-query"
 import {
@@ -47,6 +49,7 @@ export default function Header({
   const t = useTranslations()
   const label = useMetadataLabel()
   const [mobileOpen, setMobileOpen] = useState(false)
+  const [searchFocused, setSearchFocused] = useState(false)
   const [selectedCityId, setSelectedCityId] = useState(
     searchCityIds.split(",")[0] ?? "",
   )
@@ -57,6 +60,12 @@ export default function Header({
   const mobileMenuRef = useRef<HTMLDialogElement>(null)
   const { openNotifications } = useNotificationsPanel()
 
+  const identity = useApiQuery(getHeaderIdentityAction, {
+    enabled: isAuthenticated,
+    deps: [isAuthenticated],
+    loading: false,
+  })
+
   const citiesQuery = useApiQuery(profileApi.getCities, {
     critical: true,
     loading: false,
@@ -66,6 +75,14 @@ export default function Header({
     loading: false,
   })
 
+  useEffect(() => {
+    const refreshStores = () => {
+      void identity.refetch()
+    }
+    window.addEventListener("vestyy:stores-changed", refreshStores)
+    return () =>
+      window.removeEventListener("vestyy:stores-changed", refreshStores)
+  }, [identity.refetch])
   const cities = citiesQuery.data ?? []
   const selectedCity = cities.find((city) => city.id === selectedCityId)
   const categories = categoriesQuery.data ?? []
@@ -83,11 +100,31 @@ export default function Header({
   }, [])
 
   useEffect(() => {
+    let previous: boolean | undefined
+    const tour = (event: Event) => {
+      const detail = (event as CustomEvent).detail
+      if (detail.active) {
+        previous ??= mobileMenuRef.current?.open ?? false
+        setCitySelectorOpen(false)
+        setMobileOpen(
+          window.matchMedia("(max-width: 1023px)").matches && detail.mobile,
+        )
+      } else if (previous !== undefined) {
+        setMobileOpen(previous)
+        previous = undefined
+      }
+    }
+    window.addEventListener("vestyy:tour-controls", tour)
+    return () => window.removeEventListener("vestyy:tour-controls", tour)
+  }, [])
+
+  useEffect(() => {
     if (!mobileOpen) return
     const dialog = mobileMenuRef.current
     if (!dialog) return
     const previousFocus = document.activeElement
-    const previousOverflow = document.body.style.overflow
+    const previousOverflow =
+      document.body.dataset.tourOverflow ?? document.body.style.overflow
     document.body.style.overflow = "hidden"
     dialog.showModal()
     const desktop = window.matchMedia("(min-width: 1024px)")
@@ -98,7 +135,10 @@ export default function Header({
     closeOnDesktop()
     return () => {
       dialog.close()
-      document.body.style.overflow = previousOverflow
+      document.body.style.overflow =
+        document.body.dataset.tourActive === "true"
+          ? "hidden"
+          : previousOverflow
       desktop.removeEventListener("change", closeOnDesktop)
       if (previousFocus instanceof HTMLElement && previousFocus.isConnected) {
         previousFocus.focus()
@@ -145,13 +185,18 @@ export default function Header({
         </Link>
 
         <div className="relative hidden min-w-0 flex-1 lg:block">
-          <div className="flex min-w-0 items-center rounded-full border border-primary/10 bg-white transition focus-within:border-deep-accent focus-within:ring-2 focus-within:ring-deep-accent/10">
+          <div className="flex min-w-0 items-center rounded-full border border-primary/10 bg-white">
             <div
               className="relative border-e border-black/10"
               ref={mobileOpen ? undefined : citySelectorRef}
             >
               <button
                 onClick={() => setCitySelectorOpen(!citySelectorOpen)}
+                aria-label={
+                  selectedCity
+                    ? label(selectedCity.name)
+                    : t("header.allCities")
+                }
                 className="flex h-12 items-center gap-2 px-5 text-sm font-bold whitespace-nowrap hover:bg-black/5 rounded-s-full transition"
               >
                 <PinIcon className="h-4 w-4 text-accent" />
@@ -207,12 +252,16 @@ export default function Header({
               filters={activeSearchFilters}
               categoryId={searchCategoryId}
               action={searchAction}
+              onFocusChange={setSearchFocused}
             />
           </div>
         </div>
 
         <HeaderActions
           authenticated={isAuthenticated}
+          accountType={identity.data?.accountType}
+          activeIdentity={identity.data?.storeName ?? undefined}
+          searchFocused={searchFocused}
           displayName={displayName}
           mobileOpen={mobileOpen}
           onMenuToggle={() => {
@@ -229,6 +278,7 @@ export default function Header({
           ) : (
             <nav
               className="flex h-12 min-w-0 flex-1 items-center gap-5 overflow-x-auto text-[11px] font-bold tracking-[0.06em] whitespace-nowrap uppercase sm:gap-8 sm:text-xs"
+              data-tour="browse"
               aria-label={t("header.categoriesAria")}
             >
               <Link
@@ -248,7 +298,7 @@ export default function Header({
 
                   {parent.subCategories && parent.subCategories.length > 0 && (
                     <div className="absolute top-full end-0 start-0 hidden border-t border-black/10 bg-background shadow-[0_22px_50px_rgba(0,0,0,0.16)] group-hover:block">
-                      <div className="mx-auto max-w-[1440px] py-10 content-padding">
+                      <div className="main-container py-10">
                         <ul className="grid grid-flow-col grid-rows-4 gap-x-8 gap-y-4 text-[13px] font-medium tracking-normal normal-case text-black/60">
                           {parent.subCategories.map((child) => (
                             <li key={child.id}>
@@ -277,6 +327,7 @@ export default function Header({
         <dialog
           ref={mobileMenuRef}
           id="header-mobile-menu"
+          data-tour-host
           aria-label={t("header.mainActionsAria")}
           onCancel={(event) => {
             event.preventDefault()
@@ -305,7 +356,7 @@ export default function Header({
                 type="button"
                 aria-label={t("header.closeMenu")}
                 onClick={() => setMobileOpen(false)}
-                className="grid size-11 place-items-center rounded-full border border-primary/10 bg-white hover:bg-primary/5"
+                className="grid size-11 place-items-center text-primary/70 transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-accent"
               >
                 <CloseIcon className="size-5" />
               </button>
@@ -314,20 +365,31 @@ export default function Header({
           <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pt-5 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
             <div className="mb-5 flex items-center gap-3 border-b border-primary/8 pb-4">
               {isAuthenticated ? (
-                <UserDropdown displayName={displayName} inline />
+                <UserDropdown
+                  displayName={displayName}
+                  accountType={identity.data?.accountType}
+                  inline
+                />
               ) : (
                 <Link
                   href="/auth"
                   onClick={() => setMobileOpen(false)}
-                  className="w-full rounded-full border border-primary/15 px-4 py-3 text-center text-sm font-bold"
+                  className="w-full px-4 py-3 text-center text-sm font-bold transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-accent"
                 >
                   {t("header.login")}
                 </Link>
               )}
             </div>
+            {isAuthenticated && (
+              <StoreSwitcher
+                activeIdentity={identity.data?.storeName ?? undefined}
+                inline
+              />
+            )}
             <Link
+              data-tour="sell"
               href={isAuthenticated ? "/listings/new" : "/auth?mode=register"}
-              className="mb-5 block rounded-full bg-accent px-5 py-3.5 text-center text-sm font-bold text-white"
+              className="mb-5 block rounded-full bg-accent px-5 py-3.5 text-center text-sm font-bold text-white transition hover:brightness-95 focus-visible:outline-2 focus-visible:outline-accent"
             >
               {t(isAuthenticated ? "header.sell" : "header.createAccount")}
             </Link>
@@ -414,6 +476,7 @@ export default function Header({
               )}
             </div>
             <nav
+              data-tour="browse"
               aria-label={t("header.categoriesAria")}
               className="mt-6 border-t border-primary/8 pt-5"
             >

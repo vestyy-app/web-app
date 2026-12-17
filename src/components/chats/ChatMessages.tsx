@@ -1,5 +1,6 @@
 "use client"
 
+import Spinner from "@/components/shared/Spinner"
 import {
   Empty,
   EmptyHeader,
@@ -62,9 +63,9 @@ export default function ChatMessages({
             </button>
           </p>
         ) : loading && !data ? (
-          <p role="status" className="py-8 text-center text-sm text-primary/45">
-            {t("loading")}
-          </p>
+          <div className="flex justify-center py-8 text-primary/45">
+            <Spinner label={t("loading")} />
+          </div>
         ) : (
           <>
             {data && data.totalPages > 1 && (

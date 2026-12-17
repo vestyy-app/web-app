@@ -44,8 +44,8 @@ export default function Footer() {
   ]
 
   return (
-    <footer className="bg-[#151515] pt-16 pb-8 text-white content-padding">
-      <div className="mx-auto max-w-[1440px]">
+    <footer className="bg-[#151515] pt-16 pb-8 text-white">
+      <div className="main-container">
         <div className="grid gap-12 border-b border-white/15 pb-14 md:grid-cols-[1.5fr_1fr_1fr_1fr]">
           <div>
             <Link href="/" className="text-3xl font-black tracking-[-0.06em]">

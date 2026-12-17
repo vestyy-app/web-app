@@ -12,7 +12,7 @@ async function expectLoaded(image: Locator) {
     .toBe(true)
 }
 
-test("local images render on home, login and category pages", async ({
+test("local images render on home and category pages", async ({
   page,
   request,
 }) => {
@@ -27,20 +27,27 @@ test("local images render on home, login and category pages", async ({
     "/chat-illustration.png",
     "/complete-sell-illustration.png",
     "/listing-image-unavailable.png",
+    "/illustrations/auth-signup-morocco-v2.png",
+    "/illustrations/pro-benefits/personal.webp",
+    "/illustrations/pro-benefits/stores.webp",
+    "/illustrations/pro-benefits/team.webp",
   ]) {
     const response = await request.get(path)
     expect(response.ok(), path).toBe(true)
-    expect((await response.body()).subarray(0, 8).toString("hex"), path).toBe(
-      "89504e470d0a1a0a",
-    )
+    const bytes = await response.body()
+    if (path.endsWith(".webp")) {
+      expect(bytes.subarray(0, 4).toString(), path).toBe("RIFF")
+      expect(bytes.subarray(8, 12).toString(), path).toBe("WEBP")
+    } else {
+      expect(bytes.subarray(0, 8).toString("hex"), path).toBe(
+        "89504e470d0a1a0a",
+      )
+    }
   }
 
   await page.goto("/welcome")
   await expectLoaded(page.locator("main img").first())
 
-  await page.goto("/auth")
-  await expectLoaded(page.locator("[data-auth-hero] img"))
-
   await page.goto("/categories/femme")
-  await expectLoaded(page.locator("main > section img"))
+  await expectLoaded(page.locator("main > section > img"))
 })

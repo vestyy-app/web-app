@@ -4,7 +4,7 @@ import PageSkeleton from "@/components/shared/PageSkeleton"
 export default function Loading() {
   return (
     <PageSkeleton>
-      <main className="main-container pt-6 pb-12">
+      <main className="main-container page-main pb-12">
         <ProfileContentSkeleton />
       </main>
     </PageSkeleton>

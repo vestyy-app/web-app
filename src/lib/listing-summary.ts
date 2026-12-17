@@ -10,10 +10,6 @@ export function toListingSummary(
 ): ListingSummary {
   return ListingSummarySchema.parse({
     ...listing,
-    descriptionPreview:
-      "descriptionPreview" in listing
-        ? listing.descriptionPreview
-        : (listing.description?.slice(0, 160) ?? null),
     coverAssetKey:
       "coverAssetKey" in listing
         ? listing.coverAssetKey

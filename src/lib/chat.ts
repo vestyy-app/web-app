@@ -9,6 +9,7 @@ export const ChatSchema = z.object({
   listingTitle: z.string(),
   listingCoverAssetKey: z.uuid().nullable(),
   ownerId: z.guid(),
+  storeId: z.uuid().nullish(),
   ownerName: z.string(),
   buyerId: z.guid(),
   buyerName: z.string(),
@@ -22,7 +23,11 @@ export function getChatParticipantName(
   chat: Chat,
   currentUserId?: string,
 ): string {
-  if (currentUserId === chat.ownerId) return chat.buyerName
+  if (
+    currentUserId === chat.ownerId ||
+    (chat.storeId && currentUserId && currentUserId !== chat.buyerId)
+  )
+    return chat.buyerName
   if (currentUserId === chat.buyerId) return chat.ownerName
   return [chat.ownerName, chat.buyerName].filter(Boolean).join(" · ")
 }

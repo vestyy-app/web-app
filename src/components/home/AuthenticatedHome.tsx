@@ -10,9 +10,9 @@ export default function AuthenticatedHome() {
   const t = useTranslations()
 
   return (
-    <div className="bg-[#f7f3ea]">
+    <div className="space-y-6 bg-[#f7f3ea] sm:space-y-8">
       <HomeHero />
-      <div className="main-container py-12">
+      <div className="w-full pb-12">
         <div className="flex flex-col gap-8 lg:flex-row">
           <BrowseSidebar authenticated />
           <div className="flex min-w-0 flex-1 flex-col gap-6">

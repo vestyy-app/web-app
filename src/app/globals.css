@@ -67,13 +67,21 @@
     @apply rounded-md;
   }
 
+  /* Shared page width and gutters for header, content sections, and footer. */
   .main-container {
     @apply mx-auto w-full max-w-[1440px] px-5 lg:px-10;
   }
 
-  /* Version for components that need padding-x but not necessarily auto-margins or max-width at the top level */
-  .content-padding {
-    @apply px-5 lg:px-10;
+  .page-main {
+    @apply pt-4;
+  }
+
+  .form-actions {
+    @apply flex items-center justify-end gap-3;
+  }
+
+  .form-submit {
+    @apply inline-flex min-h-10 w-fit shrink-0 items-center justify-center gap-2 rounded-full px-5 py-2 text-sm font-bold;
   }
 }
 

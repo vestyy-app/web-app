@@ -3,9 +3,13 @@
 import Link from "next/link"
 import { useFormatter, useTranslations } from "next-intl"
 import { useEffect, useState, type ReactNode } from "react"
+import { storeProfileHref } from "@/lib/store-profile"
 import { userProfileHref } from "@/lib/user-urls"
 import { getPublicProfileAction } from "@/lib/actions/users"
-import { ArrowUpRightIcon } from "lucide-react"
+import { getPublicStoreAction } from "@/lib/actions/stores"
+import type { StoreDetails } from "@/lib/api/store-schemas"
+import { useMetadataLabel } from "@/hooks/use-metadata-label"
+import { ArrowUpRightIcon, MapPin } from "lucide-react"
 import ProfileCity from "@/components/profile/ProfileCity"
 import ProfileAvatar from "./ProfileAvatar"
 import { Badge } from "@/components/ui/badge"
@@ -17,6 +21,7 @@ import {
 
 export default function SellerHoverCard({
   userId,
+  storeId,
   slug,
   name,
   firstName,
@@ -24,8 +29,11 @@ export default function SellerHoverCard({
   avatarSrc,
   variant = "card",
   subtitle,
+  joinedAt: sellerJoinedAt,
+  location: sellerLocation,
 }: {
   userId?: string | null
+  storeId?: string | null
   slug?: string | null
   name: string
   firstName?: string | null
@@ -33,9 +41,13 @@ export default function SellerHoverCard({
   avatarSrc?: string
   variant?: "card" | "detail"
   subtitle?: ReactNode
+  joinedAt?: string | null
+  location?: string | null
 }) {
   const t = useTranslations()
   const format = useFormatter()
+  const label = useMetadataLabel()
+  const [storeDetails, setStoreDetails] = useState<StoreDetails | null>(null)
   const [open, setOpen] = useState(false)
   const [details, setDetails] = useState<{
     userId: string
@@ -44,7 +56,7 @@ export default function SellerHoverCard({
     city?: string | null
   } | null>(null)
   useEffect(() => {
-    if (!open || !userId || details?.userId === userId) return
+    if (!open || storeId || !userId || details?.userId === userId) return
     let active = true
     void getPublicProfileAction(slug || userId).then((result) => {
       if (active && result.success)
@@ -58,19 +70,51 @@ export default function SellerHoverCard({
     return () => {
       active = false
     }
-  }, [open, userId, slug, details?.userId])
-  const joinedAt = details?.userId === userId ? details?.joinedAt : undefined
-  const profileHref = userId
-    ? userProfileHref(
-        slug ||
-          (details?.userId === userId ? details.slug : undefined) ||
-          userId,
-      )
-    : undefined
+  }, [open, storeId, userId, slug, details?.userId])
+  const currentStore =
+    storeDetails?.id === storeId && storeDetails?.slug === slug
+      ? storeDetails
+      : null
+  useEffect(() => {
+    if (!open || !storeId || !slug || currentStore) return
+    let active = true
+    void getPublicStoreAction(slug).then((result) => {
+      if (active && result.success && result.data.id === storeId)
+        setStoreDetails(result.data)
+    })
+    return () => {
+      active = false
+    }
+  }, [open, storeId, slug, currentStore])
+  const personalDetails =
+    !storeId && details?.userId === userId ? details : null
+  const joinedAt = storeId
+    ? currentStore?.createdAt || sellerJoinedAt
+    : sellerJoinedAt || personalDetails?.joinedAt
+  const storeCity = currentStore?.includeLocation
+    ? currentStore.city?.trim()
+    : null
+  const storeAddress = currentStore?.includeLocation
+    ? [currentStore.address?.trim(), currentStore.postalCode?.trim()]
+        .filter(Boolean)
+        .join(", ")
+    : null
+  const profileHref =
+    storeId && slug
+      ? storeProfileHref(slug)
+      : userId
+        ? userProfileHref(
+            slug ||
+              (details?.userId === userId ? details.slug : undefined) ||
+              userId,
+          )
+        : undefined
   const avatarProps = {
     src: avatarSrc,
-    firstName: firstName ?? undefined,
-    lastName: lastName ?? undefined,
+    firstName: storeId ? name.trim().split(/\s+/)[0] : (firstName ?? undefined),
+    lastName: storeId
+      ? name.trim().split(/\s+/).slice(1).join(" ")
+      : (lastName ?? undefined),
     alt: t("profile.avatarAlt", { name }),
   }
   const identity = (
@@ -130,10 +174,29 @@ export default function SellerHoverCard({
               <p className="break-words text-sm leading-tight font-semibold text-primary">
                 {name}
               </p>
-              <ProfileCity
-                city={details?.userId === userId ? details?.city : null}
-                className="mt-1 mb-1 gap-0.5 text-xs leading-tight"
-              />
+              {storeId ? (
+                (storeCity || storeAddress) && (
+                  <div className="mt-1 mb-1 flex items-start gap-1 text-xs leading-snug text-black/60">
+                    <MapPin
+                      className="mt-0.5 size-3.5 shrink-0"
+                      aria-hidden="true"
+                    />
+                    <div className="min-w-0 space-y-0.5">
+                      {storeCity && (
+                        <p className="break-words">{label(storeCity)}</p>
+                      )}
+                      {storeAddress && (
+                        <p className="break-words">{storeAddress}</p>
+                      )}
+                    </div>
+                  </div>
+                )
+              ) : (
+                <ProfileCity
+                  city={sellerLocation ?? personalDetails?.city}
+                  className="mt-1 mb-1 gap-0.5 text-xs leading-tight"
+                />
+              )}
               {joinedAt && (
                 <p className="text-xs leading-tight text-muted-foreground">
                   {t("productCard.joined", {

@@ -33,8 +33,8 @@ export default function HowItWorks() {
   ]
 
   return (
-    <section className="bg-white py-24 content-padding" id="how">
-      <div className="mx-auto w-full max-w-[1440px]">
+    <section className="bg-white py-24" id="how">
+      <div className="w-full">
         <div className="mb-20 grid gap-12 lg:grid-cols-2 lg:items-end">
           <div>
             <span className="mb-4 inline-block text-xs font-black tracking-[0.2em] text-accent uppercase">

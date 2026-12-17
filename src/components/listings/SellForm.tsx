@@ -41,8 +41,7 @@ const maxPhotos = 10
 const maxPhotoBytes = 10 * 1024 * 1024
 const maxPhotoTotal = 49 * 1024 * 1024
 const photoAccept = ".jpg,.jpeg,.png,.webp"
-const primaryClass =
-  "inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-7 py-3 text-sm font-bold text-white transition disabled:opacity-50"
+const primaryClass = "form-submit text-white transition disabled:opacity-50"
 const nextClass = `${primaryClass} bg-deep-accent hover:bg-deep-accent/90`
 const backClass =
   "rounded-full border border-black/15 px-6 py-3 text-sm font-bold transition hover:bg-background disabled:opacity-50"
@@ -411,7 +410,7 @@ export default function SellForm({ listing }: { listing?: Listing }) {
     .map((city) => city.name)
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="mx-auto max-w-3xl">
+    <form onSubmit={handleSubmit} noValidate className="w-full">
       <ol
         aria-label={t("sell.progress")}
         className={`mb-6 grid ${

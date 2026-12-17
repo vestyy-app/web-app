@@ -84,6 +84,35 @@ tests/helpers/*
 
 # Shared sign-in and registration layout regressions.
 !tests/e2e/auth/auth-layout.spec.ts
+!tests/e2e/auth/pro-onboarding.spec.ts
 
 # Decode local assets in the browser to catch unresolved Git LFS pointers.
 !tests/e2e/home/local-images.spec.ts
+
+# Store identity and team permission regressions
+!tests/e2e/auth/store-switching.spec.ts
+!tests/e2e/auth/store-pictures.spec.ts
+
+# Header tooltip and responsive search behavior
+!tests/e2e/header/menu-tooltips.spec.ts
+
+# Existing accounts can upgrade to Pro from the avatar menu.
+!tests/e2e/auth/pro-upgrade.spec.ts
+
+# Header store selection and loading layout regressions.
+!tests/e2e/header/store-switcher.spec.ts
+
+# Store settings routes, updates and member permissions.
+!tests/e2e/auth/store-settings.spec.ts
+
+# Public store profiles and inline editing permissions.
+!tests/e2e/auth/store-profile.spec.ts
+
+# Store invitation acceptance and Manager role coverage.
+!tests/e2e/auth/store-invitations.spec.ts
+
+# First-visit account walkthrough.
+!tests/e2e/auth/welcome-tour.spec.ts
+
+# Generated walkthrough renders and raw reference screenshots.
+/output/

@@ -14,7 +14,7 @@ import type { ApiResult } from "@/lib/api/result"
 import type { ContactType } from "@/lib/api/schemas"
 
 const submitClass =
-  "rounded-full bg-accent px-5 py-3 text-center text-sm font-bold text-white transition enabled:hover:brightness-95 disabled:opacity-60"
+  "form-submit bg-accent text-white transition enabled:hover:brightness-95 disabled:opacity-60"
 const cancelClass =
   "rounded-full px-4 py-2 font-bold hover:bg-primary/5 disabled:opacity-60"
 
@@ -119,7 +119,7 @@ export default function OfferFormModal({
       {requiresLogin ? (
         <div className="grid gap-4 text-sm">
           <p>{t("listingDetail.offerSignIn")}</p>
-          <div className="flex flex-wrap items-center justify-end gap-3">
+          <div className="form-actions flex-wrap">
             <button type="button" onClick={onClose} className={cancelClass}>
               {t("common.cancel")}
             </button>
@@ -184,7 +184,7 @@ export default function OfferFormModal({
               {error}
             </p>
           )}
-          <div className="flex flex-wrap items-center justify-end gap-3">
+          <div className="form-actions flex-wrap">
             <button
               type="button"
               disabled={pending}

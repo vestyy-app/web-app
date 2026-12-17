@@ -5,7 +5,7 @@
 import type { ReactNode } from "react"
 import { useFormatter, useTranslations } from "next-intl"
 import {
-  OfferAcceptedPayloadSchema,
+  OfferAcceptedNotificationPayloadSchema,
   type ChatMessage,
 } from "@/lib/realtime-events"
 import type { Chat } from "@/lib/chat"
@@ -62,7 +62,7 @@ export function useChatMessageResolver() {
     } else {
       const accepted =
         message.systemType === "offer-accepted"
-          ? OfferAcceptedPayloadSchema.safeParse(message.params)
+          ? OfferAcceptedNotificationPayloadSchema.safeParse(message.params)
           : null
       if (accepted?.success) {
         const params = accepted.data
@@ -87,10 +87,17 @@ export function useChatMessageResolver() {
       id: message.id,
       content,
       system: message.system,
-      own: !message.system && message.senderId === currentUserId,
+      own:
+        !message.system &&
+        (message.senderId === currentUserId ||
+          Boolean(
+            chat?.storeId &&
+              currentUserId !== chat.buyerId &&
+              message.senderId !== chat.buyerId,
+          )),
       senderName:
         !message.system && chat
-          ? message.senderId === chat.ownerId
+          ? message.senderId !== chat.buyerId
             ? chat.ownerName
             : chat.buyerName
           : undefined,

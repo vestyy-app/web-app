@@ -207,3 +207,155 @@ for (const { locale, slug, scenario } of [
     }
   })
 }
+
+for (const scenario of [
+  {
+    locale: "en",
+    includeLocation: true,
+    address: "12 Riad Market Street",
+    postalCode: "10000",
+  },
+  {
+    locale: "ar",
+    includeLocation: true,
+    address: "12 Riad Market Street",
+    postalCode: "10000",
+  },
+  { locale: "en", includeLocation: true, address: null, postalCode: null },
+  {
+    locale: "en",
+    includeLocation: false,
+    address: "12 Riad Market Street",
+    postalCode: "10000",
+  },
+]) {
+  test(`store seller hover shows only its published city and address (${scenario.locale}, ${
+    scenario.includeLocation
+      ? scenario.address
+        ? "full"
+        : "city only"
+      : "hidden"
+  })`, async ({ page, request }) => {
+    const ownerId = randomUUID(),
+      storeId = randomUUID(),
+      token = `hover-${randomUUID()}`
+    const store = {
+      id: storeId,
+      ownerId,
+      role: "OWNER",
+      slug: `riad-${randomUUID()}`,
+      shopName: "Riad Boutique",
+      includeLocation: scenario.includeLocation,
+      city: "Rabat",
+      address: scenario.address,
+      postalCode: scenario.postalCode,
+      createdAt: "2026-01-15T10:00:00Z",
+    }
+    await request.post("http://localhost:8081/__test/store-access", {
+      data: { token, userId: ownerId, stores: [store] },
+    })
+    const title = `Store location ${randomUUID()}`
+    const created = await request.post("http://localhost:8081/api/listings", {
+      headers: { Authorization: `Bearer ${token}`, "X-Store-Id": storeId },
+      data: {
+        title,
+        price: 120,
+        status: "AVAILABLE",
+        cityIds: ["1"],
+        categoryId: "c1",
+      },
+    })
+    expect(created.ok()).toBe(true)
+    const { id } = await created.json()
+    await request.put(`http://localhost:8081/api/listings/${id}`, {
+      data: {
+        sellerSlug: store.slug,
+        sellerName: store.shopName,
+        sellerFirstName: "Personal",
+        sellerLastName: "Owner",
+        sellerCity: "Casablanca",
+        sellerLocation: "Old public address",
+        sellerJoinedDate: "2024-03-01T00:00:00Z",
+      },
+    })
+    await page.context().addCookies([
+      {
+        name: "vestio_locale",
+        value: scenario.locale,
+        domain: "localhost",
+        path: "/",
+      },
+    ])
+    if (scenario.locale === "ar")
+      await page.setViewportSize({ width: 390, height: 844 })
+    try {
+      for (const location of ["card", "detail"]) {
+        await page.goto(
+          location === "card"
+            ? `/search?query=${encodeURIComponent(title)}`
+            : `/listings/${id}`,
+        )
+        const trigger =
+          location === "card"
+            ? page
+                .locator("article")
+                .filter({
+                  has: page.getByRole("heading", { name: title, exact: true }),
+                })
+                .locator('[data-slot="hover-card-trigger"]')
+            : page
+                .getByRole("heading", { level: 1 })
+                .locator("..")
+                .locator('[data-slot="hover-card-trigger"]')
+        if (location === "detail") await trigger.focus()
+        else await trigger.hover()
+        const preview = page.locator('[data-slot="hover-card-content"]')
+        await expect(preview).toBeVisible()
+        // The store creation year confirms its public metadata has loaded.
+        await expect(preview).toContainText(/2026|٢٠٢٦/)
+        await expect(preview.getByRole("link")).toHaveAttribute(
+          "href",
+          `/stores/${store.slug}`,
+        )
+        if (scenario.includeLocation) {
+          await expect(
+            preview.getByText(scenario.locale === "ar" ? "الرباط" : "Rabat", {
+              exact: true,
+            }),
+          ).toBeVisible()
+          if (scenario.address)
+            await expect(
+              preview.getByText(`${scenario.address}, ${scenario.postalCode}`, {
+                exact: true,
+              }),
+            ).toBeVisible()
+        } else {
+          await expect(preview.getByText("Rabat", { exact: true })).toHaveCount(
+            0,
+          )
+          await expect(preview.getByText(/Riad Market Street/)).toHaveCount(0)
+        }
+        await expect(
+          preview.getByText("Old public address", { exact: true }),
+        ).toHaveCount(0)
+        await expect(
+          preview.getByText("Casablanca", { exact: true }),
+        ).toHaveCount(0)
+        if (
+          scenario.locale === "en" &&
+          scenario.address &&
+          scenario.includeLocation &&
+          location === "card"
+        )
+          await page.screenshot({ path: "/tmp/vestyy-store-seller-hover.png" })
+        expect(
+          await page.evaluate(
+            () => document.documentElement.scrollWidth <= innerWidth,
+          ),
+        ).toBe(true)
+      }
+    } finally {
+      await request.delete(`http://localhost:8081/api/listings/${id}`)
+    }
+  })
+}

@@ -10,6 +10,7 @@ import SellForm from "@/components/listings/SellForm"
 import SellFormSkeleton from "@/components/listings/SellFormSkeleton"
 import { useApiQuery } from "@/hooks/use-api-query"
 import { getListingAction } from "@/lib/actions/listings"
+import { getHeaderIdentityAction } from "@/lib/actions/auth"
 import { getProfileAction } from "@/lib/actions/profile"
 
 export default function EditListingPage({
@@ -25,14 +26,19 @@ export default function EditListingPage({
     loading: false,
   })
   const profile = useApiQuery(getProfileAction, { loading: false })
-  const loading = listing.loading || profile.loading
+  const identity = useApiQuery(getHeaderIdentityAction, { loading: false })
+  const loading = listing.loading || profile.loading || identity.loading
   const ownsListing = Boolean(
-    listing.data?.userId && listing.data.userId === profile.data?.id,
+    identity.data &&
+      listing.data &&
+      (listing.data.storeId
+        ? identity.data.storeId === listing.data.storeId
+        : !identity.data.storeId && listing.data.userId === profile.data?.id),
   )
   return (
     <div className="flex min-h-screen flex-col bg-background text-primary">
       <Header />
-      <main className="main-container flex-1 pt-6 pb-10">
+      <main className="main-container page-main flex-1 pb-10">
         <h1 className="mb-8 text-center text-3xl font-black">{t("edit")}</h1>
         {loading ? (
           <SellFormSkeleton />

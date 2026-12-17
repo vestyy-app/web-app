@@ -6,6 +6,7 @@ import Link from "next/link"
 import { useRouter } from "next/navigation"
 import Modal from "@/components/shared/Modal"
 import { ChevronIcon } from "@/components/shared/Icons"
+import { getHeaderIdentityAction } from "@/lib/actions/auth"
 import { getProfileAction } from "@/lib/actions/profile"
 import { useApiQuery } from "@/hooks/use-api-query"
 import { useFormatter, useTranslations } from "next-intl"
@@ -171,11 +172,22 @@ export function ListingDetailActions({
     enabled: authenticated,
     loading: false,
   })
-  const isOwner = Boolean(
-    authenticated && listing.userId && profile.data?.id === listing.userId,
+  const identity = useApiQuery(getHeaderIdentityAction, {
+    enabled: authenticated,
+    deps: [authenticated],
+    loading: false,
+  })
+  const canManage = Boolean(
+    authenticated &&
+      identity.data &&
+      (listing.storeId
+        ? identity.data.storeId === listing.storeId
+        : !identity.data.storeId &&
+          listing.userId &&
+          profile.data?.id === listing.userId),
   )
-  if (authenticated && profile.loading) return null
-  if (isOwner) return <ListingDetailManage listing={listing} />
+  if (authenticated && (profile.loading || identity.loading)) return null
+  if (canManage) return <ListingDetailManage listing={listing} />
   return (
     <>
       {listing.status !== "SOLD" && deliveryTypes.length > 0 && (

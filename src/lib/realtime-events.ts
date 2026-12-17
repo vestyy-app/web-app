@@ -13,8 +13,8 @@ export const NotificationSchema = z.object({
 })
 export type Notification = z.infer<typeof NotificationSchema>
 
-// Shared keys from com.vestio.common.event.payload.OfferSentPayload.
-export const OfferSentPayloadSchema = z.object({
+// Shared keys from com.vestio.common.event.payload.OfferSentNotificationPayload.
+export const OfferSentNotificationPayloadSchema = z.object({
   offerId: z.uuid(),
   amount: z.number().finite().positive(),
   senderId: z.guid(),
@@ -22,8 +22,8 @@ export const OfferSentPayloadSchema = z.object({
   listingTitle: z.string(),
 })
 
-// Shared keys from com.vestio.common.event.payload.OfferAcceptedPayload.
-export const OfferAcceptedPayloadSchema = z.object({
+// Shared keys from com.vestio.common.event.payload.OfferAcceptedNotificationPayload.
+export const OfferAcceptedNotificationPayloadSchema = z.object({
   offerId: z.uuid(),
   chatId: z.uuid(),
   amount: z.number().finite().positive(),
@@ -100,3 +100,17 @@ export const notificationsNamespace =
   "notifications"
 export const chatNamespace =
   process.env.NEXT_PUBLIC_APPSYNC_EVENTS_CHAT_NAMESPACE || "chat"
+
+export const StoreInvitationNotificationPayloadSchema = z.object({
+  invitationId: z.uuid(),
+  storeId: z.uuid(),
+  storeName: z.string(),
+  storeSlug: z.string(),
+  inviterName: z.string(),
+  recipientName: z.string(),
+  role: z.preprocess(
+    (role) => (role === "EDITOR" ? "MANAGER" : role),
+    z.literal("MANAGER"),
+  ),
+  status: z.enum(["PENDING", "ACCEPTED", "DECLINED"]),
+})

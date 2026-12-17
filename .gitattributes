@@ -149,3 +149,5 @@
 # CI and Vercel CLI deployments do not depend on Git LFS hydration.
 public/**/*.png -filter -diff -merge -text
 public/**/*.ico -filter -diff -merge -text
+
+public/**/*.webp -filter -diff -merge -text

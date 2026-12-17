@@ -1,6 +1,6 @@
-"use client"
-// Placeholder — wire to a real endpoint or email service when ready
+"use client" // Placeholder — wire to a real endpoint or email service when ready
 /* Hero */ /* Body */ /* Info */ /* Form */
+import Button from "@/components/shared/Button"
 import { useState } from "react"
 import Link from "next/link"
 import { useTranslations } from "next-intl"
@@ -21,7 +21,7 @@ export default function ContactPage() {
   return (
     <>
       {}
-      <section className="main-container pb-10 pt-8">
+      <section className="w-full pb-10">
         <p className="mb-3 text-xs font-black tracking-widest text-accent uppercase">
           {t("eyebrow")}
         </p>
@@ -34,7 +34,7 @@ export default function ContactPage() {
       </section>
 
       {}
-      <section className="main-container pb-24">
+      <section className="w-full pb-24">
         <div className="grid gap-16 lg:grid-cols-[1fr_1.4fr]">
           {}
           <div className="space-y-8">
@@ -154,13 +154,15 @@ export default function ContactPage() {
                   <p className="text-sm text-red-600">{t("form.error")}</p>
                 )}
 
-                <button
-                  type="submit"
-                  disabled={status === "sending"}
-                  className="w-full rounded-full bg-accent py-3 text-sm font-bold text-white transition hover:opacity-90 disabled:opacity-50"
-                >
-                  {status === "sending" ? t("form.sending") : t("form.send")}
-                </button>
+                <div className="form-actions">
+                  <Button
+                    type="submit"
+                    loading={status === "sending"}
+                    className="form-submit bg-accent text-white transition hover:opacity-90 disabled:opacity-50"
+                  >
+                    {t("form.send")}
+                  </Button>
+                </div>
               </form>
             )}
           </div>

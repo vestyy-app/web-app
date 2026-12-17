@@ -68,6 +68,8 @@ const en: Dictionary = {
     seeMore: "See more",
   },
   header: {
+    stores: "Stores",
+    switchStore: "Switch store",
     createAccount: "Create account",
     banner: "Shop locally • Chat directly • No delivery fees",
     homeAria: "Vestyy home",
@@ -486,18 +488,18 @@ const en: Dictionary = {
   },
   auth: {
     card: {
-      eyebrow: "A fresh take on secondhand",
+      returnHome: "Back to home",
       loginTitle: "Less new.",
       loginAccent: "More you.",
-      registerTitle: "Good finds.",
-      registerAccent: "New stories.",
-      description:
-        "Find your next favorite. Pass on what you loved. Make a little room for something new to you.",
-      imageNote: "Great style deserves another chapter.",
-      findYourFavorite: "Your next favorite awaits",
-      buy: "Find your style",
-      sell: "Share your finds",
-      repeat: "Keep it moving",
+      registerTitle: "Enjoy the new.",
+      registerAccent: "Treasure the old.",
+      registerDescription: "Buy, sell, and give pre-loved pieces a new story.",
+      browseBenefit:
+        "Find what fits: browse clothing, accessories, and home items, then narrow your search by size, price, and city to focus on the pieces that suit you.",
+      sellBenefit:
+        "Sell from your wardrobe: add clear photos, describe the condition, and set your asking price so interested buyers know exactly what you’re offering.",
+      chatBenefit:
+        "Ask before you buy: message the seller directly to check measurements, request more details, and agree on how to collect or receive the item.",
       navigation: "Your Vestyy account",
       loginTab: "Sign in",
       registerTab: "Join Vestyy",
@@ -560,6 +562,13 @@ const en: Dictionary = {
         "This email is already associated with an account. Sign in or reset your password.",
       title: "Welcome!",
       subtitle: "Join Vestyy and start keeping style moving in Morocco.",
+      accountType: "Account type",
+      accountTypes: {
+        personal: "Personal",
+        personalDescription: "Buy and sell your own pieces.",
+        pro: "Professional",
+        proDescription: "Set up your shop after signup.",
+      },
       fullName: "Full name",
       fullNamePlaceholder: "First name Last name",
       gender: "Gender (optional)",
@@ -579,6 +588,294 @@ const en: Dictionary = {
       loginLink: "Sign in to my account",
     },
   },
+  storeProfile: {
+    openFor: "View {name} store profile",
+    editField: "Edit {field}",
+    profilePicture: "Store avatar",
+    coverPicture: "Store cover",
+    coverAlt: "Cover for {name}",
+    manageStore: "Manage store",
+    about: "About this store",
+    noDescription: "This store has not added a description yet.",
+    location: "Location",
+    noLocation: "No shop location added.",
+    notAdded: "Not added",
+    hours: "Opening hours",
+    closed: "Closed",
+    noHours: "Opening hours have not been added.",
+    listings: "Listings ({count})",
+    emptyListings: "This store has no available listings yet.",
+    listingsError: "Unable to load store listings. Please try again.",
+    save: "Save changes",
+    saveError: "Could not save this change. Check the values and try again.",
+  },
+  storeSettings: {
+    ownerOnly: "Only the owner can edit store details and pictures.",
+    viewProfile: "View store profile",
+    editStore: "Edit store profile",
+    description: "Manage your store details, pictures and team.",
+    navigation: "Store settings sections",
+    title: "Store settings",
+    openFor: "Settings for {name}",
+    back: "All stores",
+    general: "Store details",
+    location: "Location",
+    hours: "Opening hours",
+    social: "Social links",
+    save: "Save changes",
+    saved: "Store updated.",
+    saveError: "Could not save changes. Please try again.",
+    loadError: "Could not load store settings.",
+    missing: "This store is unavailable or you no longer have access.",
+    forbidden: "Only the store owner and managers can manage these settings.",
+  },
+  proUpgrade: {
+    successTitle: "You’re now Pro!",
+    successDescription:
+      "Your account is ready. You can now create stores and keep using your personal account.",
+    returnToPage: "Continue where you left off",
+    storesTitle: "Your stores, your way",
+    teamTitle: "A team to grow with",
+    personalTitle: "Still your personal account",
+    preview: "A look ahead",
+    previewStore: "Your future store",
+    cardTitle: "Make room for your business",
+    cardDescription:
+      "Give your stores a home on Vestyy, with your existing account.",
+    nextStep:
+      "Once you’re Pro, you can create your first store whenever you’re ready.",
+    title: "Grow your business with Pro",
+    description:
+      "Upgrade your existing account to create and own stores. You can always keep browsing, buying and selling with your personal account.",
+    stores: "Create multiple stores and manage their details and listings.",
+    team: "Invite managers to help run your stores.",
+    personal:
+      "Switch between your personal account and your stores whenever you want.",
+    action: "Upgrade to Pro",
+    pending: "Upgrading…",
+    error: "We couldn’t upgrade your account. Please try again.",
+    alreadyPro: "Your account is already Pro.",
+    continue: "Manage your stores",
+    back: "Back to my account",
+  },
+  storeInvitations: {
+    title: "Store invitations",
+    description:
+      "Review invitations to join a store. Access starts only after you accept.",
+    invitedBy: "{name} invited you as {role}.",
+    manager: "manager",
+    decline: "Decline",
+    accept: "Accept invitation",
+    respondError: "Unable to respond. Please try again.",
+    loading: "Loading invitations",
+    loadError: "Unable to load invitations.",
+    retry: "Retry",
+    empty: "You have no pending store invitations.",
+    viewStores: "View your stores",
+  },
+  welcomeTour: {
+    next: "Next",
+    back: "Back",
+    skip: "Skip",
+    finishRegular: "Start exploring",
+    finishPro: "My stores",
+    progress: "Step {step} of {total}",
+    proLabel: "Vestyy Pro",
+    regularLabel: "Welcome to Vestyy",
+    replay: "Quick tour",
+    welcome: {
+      title: "Make yourself at home",
+      description:
+        "Find your next piece, sell what you no longer wear, and manage your profile from your account menu.",
+    },
+    browse: {
+      title: "Find something you love",
+      description:
+        "Browse categories and use city, price, size, and condition filters to narrow down your search. Save favorites to come back to them.",
+    },
+    sell: {
+      title: "Give your pieces a new home",
+      description:
+        "Choose Sell, add photos and a description, then set your price. Your personal listings stay separate from store listings.",
+    },
+    messages: {
+      title: "Keep the conversation going",
+      description:
+        "Use messages to ask questions, discuss offers, and arrange delivery or a meetup with the other person.",
+    },
+    proWelcome: {
+      title: "Make room for your business",
+      description:
+        "Your Pro account lets you create and own stores while keeping your personal account. Each store has its own listings and team.",
+    },
+    createStore: {
+      title: "Create your first store",
+      description:
+        "Open Stores and choose Create store. Add its name, optional pictures, location and hours, and social links. Review the details to finish.",
+    },
+    storeProfile: {
+      title: "Make your store recognizable",
+      description:
+        "Your store has a public profile with its avatar, cover, details, and listings. As the owner, use the pen icons or store settings to update it.",
+    },
+    selectStore: {
+      title: "Select or switch stores",
+      description:
+        "Open Stores and choose a store name, then confirm the switch. Choose another store here whenever you need to change stores. If no stores appear yet, create one with Pro or accept a store invitation.",
+    },
+    switchAccount: {
+      title: "Switch back to your personal account",
+      description:
+        "Choose Personal account in the Stores menu and confirm the switch. Your personal listings and conversations stay separate from each store. You can return to a store from this same menu.",
+    },
+    team: {
+      title: "Invite people to your team",
+      description:
+        "Open the store settings and Team tab, enter an email, and send an invitation. They must accept before joining as a manager. Only the owner can edit store details and pictures.",
+    },
+  },
+  accountSwitch: {
+    title: "Switch account?",
+    description:
+      "You’re switching from <account>{current}</account> to <account>{target}</account>. Continue using <account>{target}</account>?",
+    confirm: "Switch account",
+    error: "Could not switch accounts. Please try again.",
+  },
+  proOnboarding: {
+    permissionType: "Role",
+    teamError: "Could not update the store team. Please try again.",
+    removeManager: "Remove",
+    addManager: "Add member",
+    managerEmail: "Member email",
+    team: "Store team",
+    manager: "Manager",
+    owner: "Owner",
+    noStores: "You do not have access to any stores yet.",
+    active: "Active",
+    personalAccount: "Personal account",
+    selectMyAccount: "Select my account",
+    profilePicture: "Profile picture (optional)",
+    coverPicture: "Cover picture (optional)",
+    picturesTitle: "Store pictures",
+    pictureHint: "JPEG, PNG or WebP, up to 10 MB.",
+    pictureDraftNotice:
+      "Pictures upload when you create your store. If you reload, choose them again.",
+    pictureInvalid: "Choose a JPEG, PNG or WebP image up to 10 MB.",
+    pictureUploadError:
+      "Your store is saved, but the pictures could not be uploaded. Retry or continue without pictures.",
+    uploadingPictures: "Uploading pictures…",
+    picturesSaved: "Store picture saved.",
+    removePicture: "Remove picture",
+    retryPictures: "Retry picture upload",
+    skipPictures: "Continue without pictures",
+
+    sendInvitation: "Send invitation",
+    pendingInvitations: "Pending invitations",
+    noPendingInvitations: "No pending invitations.",
+    loadingInvitations: "Loading invitations",
+    invitationPending: "Pending",
+    selectTitle: "Select your store",
+    selectDescription:
+      "Use your personal account or choose a store you own or manage.",
+    selectStore: "Select store",
+    createdOn: "Created {date}",
+    creationDateUnavailable: "Creation date unavailable",
+    deleteStore: "Delete",
+    deleteFor: "Delete {name}",
+    deleteTitle: "Delete {name}?",
+    deleteWarning:
+      "This permanently deletes the store, its listings, photos, and team access. This action cannot be undone.",
+    deleteConfirm: "Delete store",
+    deleteError: "Unable to delete this store. Please try again.",
+    selectError: "We couldn’t select this store. Please try again.",
+    createStore: "Create store",
+    creating: "Creating store…",
+    createError:
+      "We couldn’t create your store. Your draft is saved; please try again.",
+    invalidDetails:
+      "Check your shop details, location and opening hours before creating your store.",
+
+    includeLocation: "Add a shop location (optional)",
+    locationOptional:
+      "Optional. Leave this unchecked if you do not want to add a physical address.",
+    locationNotAdded: "No shop location added.",
+    hours: {
+      title: "Opening hours",
+      optional:
+        "Optional. Select this checkbox to add a weekly schedule. Unchecked days are marked closed.",
+      opens: "Opens",
+      closes: "Closes",
+      opensAt: "{day} opening time",
+      closesAt: "{day} closing time",
+      closed: "Closed",
+      notAdded: "No opening hours added.",
+      chooseDay:
+        "Choose at least one open day, or uncheck opening hours to skip.",
+      invalidRange:
+        "Closing time must be later than opening time for each open day.",
+      days: {
+        monday: "Monday",
+        tuesday: "Tuesday",
+        wednesday: "Wednesday",
+        thursday: "Thursday",
+        friday: "Friday",
+        saturday: "Saturday",
+        sunday: "Sunday",
+      },
+    },
+    includeOpeningHours: "Add opening hours (optional)",
+
+    loadError: "We couldn’t load your account. Please try again.",
+    resumeDescription: "Set up or select the store you want to manage.",
+    resume: "Manage your Pro store",
+
+    title: "Set up your shop",
+    description:
+      "Tell buyers who you are, where to find you, and how to follow your shop.",
+    draftNotice:
+      "Complete these steps to create your store. Progress is saved on this device until you submit.",
+    progress: "Shop setup progress",
+    steps: {
+      details: "Shop details",
+      location: "Location & hours",
+      social: "Social links",
+      review: "Review",
+    },
+    hints: {
+      details: "Introduce your shop and add a contact number.",
+      location:
+        "Add a location, opening hours, both, or neither. Select a checkbox to enter those details.",
+      social:
+        "Add the channels you use for your business. All links are optional.",
+      review:
+        "Check the details below. You can edit each section before saving.",
+    },
+    fields: {
+      shopName: "Shop name",
+      description: "Bio (optional)",
+      phone: "Business phone (optional)",
+      city: "City",
+      address: "Street address (optional)",
+      postalCode: "Postal code (optional)",
+      instagram: "Instagram (optional)",
+      facebook: "Facebook (optional)",
+      tiktok: "TikTok (optional)",
+      website: "Website (optional)",
+    },
+    stepCount: "Step {current} of {total}",
+    urlHint: "Use a full link starting with https:// or http://.",
+    edit: "Edit",
+    editSection: "Edit {section}",
+    notProvided: "Not provided",
+    back: "Back",
+    later: "Finish later",
+    continue: "Continue",
+    saveDraft: "Save setup draft",
+    storageError:
+      "This browser could not save your draft. Allow site storage or keep this page open to avoid losing your details.",
+    saved:
+      "Draft saved on this device. Your shop has not been published or activated.",
+  },
   publicProfile: {
     productCount:
       "{count, plural, one {# available product} other {# available products}}",
@@ -595,7 +892,7 @@ const en: Dictionary = {
     statsFollowing: "following",
     tabListings: "Items ({count})",
     tabReviews: "Reviews ({count})",
-    tabAbout: "About",
+    tabAbout: "Bio",
     emptyListings: "You don’t have any items for sale yet.",
     sellFirst: "Sell my first item",
     avatarAlt: "{name}’s profile photo",
@@ -738,6 +1035,7 @@ const en: Dictionary = {
     success: "Your preferences have been saved successfully.",
   },
   userMenu: {
+    upgradeToPro: "Upgrade to Pro",
     account: "My account",
     profile: "My profile",
     preferences: "Preferences",
@@ -746,6 +1044,11 @@ const en: Dictionary = {
     logout: "Sign out",
   },
   notifications: {
+    storeInvitation: "{name} invited you to join {store}.",
+    storeInvitationAccepted: "{name} accepted the invitation to {store}.",
+    storeInvitationDeclined: "{name} declined the invitation to {store}.",
+    viewInvitation: "Review invitation",
+    viewStores: "View stores",
     viewAll: "View all notifications",
     closePanel: "Close notifications",
     offerAccepted:

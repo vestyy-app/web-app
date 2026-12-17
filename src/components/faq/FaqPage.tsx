@@ -99,7 +99,7 @@ export default function FaqPage() {
   return (
     <>
       {}
-      <section className="main-container pb-10 pt-8">
+      <section className="w-full pb-10">
         <p className="mb-3 text-xs font-black tracking-widest text-accent uppercase">
           {t("eyebrow")}
         </p>
@@ -112,7 +112,7 @@ export default function FaqPage() {
       </section>
 
       {}
-      <section className="main-container pb-24">
+      <section className="w-full pb-24">
         {sections.map((section) => (
           <div key={section.title} className="mb-12">
             <h2 className="mb-1 font-display text-xl font-black tracking-tight">
@@ -124,24 +124,26 @@ export default function FaqPage() {
       </section>
 
       {}
-      <section className="bg-primary text-white content-padding py-16 text-center">
-        <h2 className="font-display text-2xl font-black tracking-tight md:text-3xl">
-          {t("cta.title")}
-        </h2>
-        <p className="mt-3 text-sm text-white/60">{t("cta.subtitle")}</p>
-        <div className="mt-8 flex flex-wrap justify-center gap-4">
-          <Link
-            href="/auth?mode=register"
-            className="rounded-full bg-accent px-6 py-3 text-sm font-bold text-white transition hover:-translate-y-0.5 hover:opacity-90"
-          >
-            {t("cta.sell")}
-          </Link>
-          <Link
-            href="/search"
-            className="rounded-full border border-white/20 px-6 py-3 text-sm font-bold text-white transition hover:-translate-y-0.5 hover:border-white/50"
-          >
-            {t("cta.browse")}
-          </Link>
+      <section className="bg-primary text-white py-16 text-center">
+        <div className="w-full">
+          <h2 className="font-display text-2xl font-black tracking-tight md:text-3xl">
+            {t("cta.title")}
+          </h2>
+          <p className="mt-3 text-sm text-white/60">{t("cta.subtitle")}</p>
+          <div className="mt-8 flex flex-wrap justify-center gap-4">
+            <Link
+              href="/auth?mode=register"
+              className="rounded-full bg-accent px-6 py-3 text-sm font-bold text-white transition hover:-translate-y-0.5 hover:opacity-90"
+            >
+              {t("cta.sell")}
+            </Link>
+            <Link
+              href="/search"
+              className="rounded-full border border-white/20 px-6 py-3 text-sm font-bold text-white transition hover:-translate-y-0.5 hover:border-white/50"
+            >
+              {t("cta.browse")}
+            </Link>
+          </div>
         </div>
       </section>
     </>

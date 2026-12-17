@@ -28,7 +28,7 @@ export default function CategoryListings() {
   return (
     <div
       id="shop"
-      className="main-container space-y-[1.6rem] pt-0 pb-16 sm:space-y-8 sm:pb-20"
+      className="w-full space-y-[1.6rem] pt-0 pb-16 sm:space-y-8 sm:pb-20"
     >
       {loading ? (
         <ListingGridSkeleton

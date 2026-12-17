@@ -194,7 +194,7 @@ export default function PreferencesModal({
           )}
         </div>
 
-        <div className="p-6 bg-[#f7f3ea]/30 border-t border-black/5 flex items-center justify-end gap-4">
+        <div className="form-actions p-6 bg-[#f7f3ea]/30 border-t border-black/5">
           <button
             onClick={onClose}
             className="px-6 py-2.5 rounded-full text-sm font-bold text-black/60 hover:text-black transition"
@@ -205,7 +205,7 @@ export default function PreferencesModal({
             onClick={handleSave}
             loading={saving}
             disabled={loading}
-            className="bg-[#173fdb] text-white px-8 py-2.5 rounded-full text-sm font-bold shadow-lg shadow-[#173fdb]/20 hover:bg-[#1234b5] transition disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+            className="form-submit bg-[#173fdb] text-white shadow-lg shadow-[#173fdb]/20 hover:bg-[#1234b5] transition disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
           >
             {t("preferences.save")}
           </Button>

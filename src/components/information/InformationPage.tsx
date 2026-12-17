@@ -22,9 +22,9 @@ export default async function InformationPage({
   return (
     <div className="min-h-screen bg-background text-primary">
       <Header />
-      <main>
+      <main className="main-container page-main">
         <section className="border-b border-primary/10">
-          <div className="main-container py-12 sm:py-16">
+          <div className="w-full pb-12 sm:pb-16">
             <p className="mb-4 text-xs font-black uppercase tracking-widest text-accent">
               {footer("vestio")}
             </p>
@@ -37,8 +37,8 @@ export default async function InformationPage({
           </div>
         </section>
 
-        <div className="main-container grid gap-12 py-12 lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-20 lg:py-16">
-          <div className="max-w-3xl space-y-10">
+        <div className="w-full grid gap-12 py-12 lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-20 lg:py-16">
+          <div className="min-w-0 space-y-10">
             {(["one", "two", "three", "four"] as const).map(
               (section, index) => (
                 <section key={section} aria-labelledby={`${page}-${section}`}>

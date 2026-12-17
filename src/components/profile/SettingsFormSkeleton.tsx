@@ -19,7 +19,7 @@ export default function SettingsFormSkeleton() {
         <Skeleton className="h-4 w-32" />
         <Skeleton className="h-12 rounded-xl" />
       </div>
-      <Skeleton className="mt-10 h-12 rounded-full" />
+      <Skeleton className="mt-10 ms-auto h-10 w-36 rounded-full" />
     </SkeletonGroup>
   )
 }

@@ -14,7 +14,7 @@ export default async function ListingNotFound() {
   const t = await getTranslations("listingDetail")
 
   return (
-    <main className="main-container grid min-h-[60vh] place-items-center pt-6 pb-12">
+    <main className="main-container page-main grid min-h-[60vh] place-items-center pb-12">
       <Empty>
         <EmptyHeader>
           <EmptyMedia variant="icon">

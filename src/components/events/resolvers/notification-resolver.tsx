@@ -8,8 +8,9 @@ import type { ActionTarget } from "@/components/shared/NotificationAction"
 import { z } from "zod"
 import { useFormatter, useTranslations } from "next-intl"
 import {
-  OfferAcceptedPayloadSchema,
-  OfferSentPayloadSchema,
+  StoreInvitationNotificationPayloadSchema,
+  OfferAcceptedNotificationPayloadSchema,
+  OfferSentNotificationPayloadSchema,
   type Notification,
 } from "@/lib/realtime-events"
 
@@ -23,17 +24,50 @@ export function useNotificationResolver() {
   const format = useFormatter()
 
   return (item: Notification): ResolvedNotification => {
+    if (
+      item.type === "store-invitation-sent" ||
+      item.type === "store-invitation-responded"
+    ) {
+      const invitation = StoreInvitationNotificationPayloadSchema.safeParse(
+        item.payload,
+      )
+      if (invitation.success) {
+        const value = invitation.data
+        const pending = value.status === "PENDING"
+        return {
+          content: (
+            <span>
+              {t(
+                pending
+                  ? "storeInvitation"
+                  : value.status === "ACCEPTED"
+                    ? "storeInvitationAccepted"
+                    : "storeInvitationDeclined",
+                {
+                  name: pending ? value.inviterName : value.recipientName,
+                  store: value.storeName,
+                },
+              )}
+            </span>
+          ),
+          action: {
+            href: pending ? "/stores/invitations" : "/stores",
+            label: t(pending ? "viewInvitation" : "viewStores"),
+          },
+        }
+      }
+    }
     const isPending = item.type === "listing-created"
     const isReady = item.type === "listing-published"
     const listingId = z.uuid().safeParse(item.listingId).data
     const offerResult =
       item.type === "offer-sent"
-        ? OfferSentPayloadSchema.safeParse(item.payload)
+        ? OfferSentNotificationPayloadSchema.safeParse(item.payload)
         : undefined
     const offer = offerResult?.success ? offerResult.data : undefined
     const acceptedResult =
       item.type === "offer-accepted"
-        ? OfferAcceptedPayloadSchema.safeParse(item.payload)
+        ? OfferAcceptedNotificationPayloadSchema.safeParse(item.payload)
         : undefined
     const acceptedOffer = acceptedResult?.success
       ? acceptedResult.data

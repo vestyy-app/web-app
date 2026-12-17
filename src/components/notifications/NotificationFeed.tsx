@@ -1,5 +1,6 @@
 "use client"
 
+import Spinner from "@/components/shared/Spinner"
 import {
   Empty,
   EmptyHeader,
@@ -51,9 +52,9 @@ export default function NotificationFeed({
       {!error &&
         items.length === 0 &&
         (loading ? (
-          <p className="px-5 py-10 text-center text-sm text-primary/60">
-            {t("loading")}
-          </p>
+          <div className="flex justify-center px-5 py-10 text-primary/60">
+            <Spinner label={t("loading")} />
+          </div>
         ) : (
           <Empty className="px-5 py-10 md:px-5 md:py-10">
             <EmptyHeader>
@@ -83,7 +84,7 @@ export default function NotificationFeed({
           onClick={loadMore}
           className="w-full border-t border-primary/10 px-5 py-4 text-sm font-semibold text-accent hover:bg-accent/5 disabled:opacity-50"
         >
-          {loadingMore ? t("loading") : t("loadMore")}
+          {loadingMore ? <Spinner label={t("loading")} /> : t("loadMore")}
         </button>
       )}
     </div>

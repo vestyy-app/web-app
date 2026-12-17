@@ -75,7 +75,7 @@ export default async function PublicProfilePage({
   return (
     <div className="flex min-h-screen flex-col bg-background text-primary">
       <Header />
-      <main className="main-container flex-1 py-8 sm:py-12">
+      <main className="main-container page-main flex-1 pb-8 sm:pb-12">
         <div className="flex flex-col gap-8 lg:flex-row items-start">
           <div className="order-2 flex-1 min-w-0 w-full lg:order-1">
             <h2 className="mb-5 text-xl font-bold">

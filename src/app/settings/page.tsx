@@ -6,6 +6,7 @@ import ProfileImageUpload from "@/components/profile/ProfileImageUpload"
 import SettingsFormSkeleton from "@/components/profile/SettingsFormSkeleton"
 import DeleteProfileSection from "@/components/profile/DeleteProfileSection"
 import { useState } from "react"
+import Link from "next/link"
 import Header from "@/components/layout/Header"
 import Footer from "@/components/layout/Footer"
 import { profileApi } from "@/lib/api"
@@ -37,7 +38,7 @@ export default function SettingsPage() {
     useState<string | null | undefined>()
   const [phoneNumber, setPhoneNumber] = useState("")
 
-  const { loading: isLoading } = useApiQuery(profileApi.get, {
+  const { loading: isLoading, data: profile } = useApiQuery(profileApi.get, {
     loading: false,
     onSuccess: (data) => {
       setProfileImageKey(data.profileImageKey)
@@ -75,8 +76,8 @@ export default function SettingsPage() {
     <div className="min-h-screen bg-[#f7f3ea] text-[#151515]">
       <Header />
 
-      <main className="pt-6 pb-12 main-container">
-        <div className="max-w-2xl mx-auto">
+      <main className="main-container page-main pb-12">
+        <div className="w-full">
           <h1 className="text-4xl font-black tracking-tight mb-8">
             {t("settings.title")}
           </h1>
@@ -155,11 +156,11 @@ export default function SettingsPage() {
                     />
                   </Field>
 
-                  <div className="pt-4">
+                  <div className="form-actions pt-4">
                     <Button
                       type="submit"
                       loading={pending}
-                      className="w-full bg-[#173fdb] text-white h-12 rounded-full font-bold flex items-center justify-center gap-2 hover:bg-[#1335b8] transition disabled:cursor-not-allowed disabled:opacity-60"
+                      className="form-submit bg-[#173fdb] text-white hover:bg-[#1335b8] transition disabled:cursor-not-allowed disabled:opacity-60"
                     >
                       {t("settings.submit")} <ArrowIcon className="h-5 w-5" />
                     </Button>
@@ -168,6 +169,20 @@ export default function SettingsPage() {
               </>
             )}
           </div>
+          {profile && (
+            <section className="mt-6 rounded-2xl border border-primary/10 bg-white/50 p-6">
+              <h2 className="text-xl font-bold">{t("header.switchStore")}</h2>
+              <p className="mt-2 text-sm leading-relaxed text-primary/65">
+                {t("proOnboarding.resumeDescription")}
+              </p>
+              <Link
+                href="/stores"
+                className="mt-4 inline-flex rounded-xl bg-primary px-5 py-3 text-sm font-bold text-white"
+              >
+                {t("proOnboarding.resume")}
+              </Link>
+            </section>
+          )}
           <DeleteProfileSection />
         </div>
       </main>

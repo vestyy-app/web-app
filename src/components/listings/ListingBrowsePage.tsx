@@ -115,9 +115,9 @@ export default async function ListingBrowsePage({
         searchCategoryId={category?.id}
         searchAction={path}
       />
-      <main id="shop" className="pb-12">
+      <main id="shop" className="main-container page-main pb-12">
         {category ? (
-          <section className="relative overflow-hidden w-full border-b border-primary/10 bg-slate-900 pt-4 pb-10 sm:pt-6 sm:pb-12 text-white">
+          <section className="relative overflow-hidden w-full rounded-2xl border border-primary/10 bg-slate-900 px-5 pt-6 pb-10 sm:px-8 sm:pt-8 sm:pb-12 lg:px-10 text-white">
             {bannerImage && (
               <Image
                 src={bannerImage}
@@ -131,7 +131,7 @@ export default async function ListingBrowsePage({
               className="absolute inset-0 bg-black/60 pointer-events-none"
               aria-hidden="true"
             />
-            <div className="main-container relative z-10 flex flex-col items-start text-start">
+            <div className="w-full relative z-10 flex flex-col items-start text-start">
               <Breadcrumb
                 aria-label={t("listingDetail.categoryBreadcrumb")}
                 className="mb-3 text-white/80"
@@ -207,7 +207,7 @@ export default async function ListingBrowsePage({
             </div>
           </section>
         ) : (
-          <div className="main-container pt-6">
+          <div className="w-full pt-6">
             <h1 className="mb-4 break-words text-4xl font-black tracking-tight">
               {query
                 ? t("search.queryTitle", { query })
@@ -215,7 +215,7 @@ export default async function ListingBrowsePage({
             </h1>
           </div>
         )}
-        <div className="main-container pt-6">
+        <div className="w-full pt-6">
           <div className="flex flex-col gap-8 lg:flex-row">
             <BrowseSidebar authenticated={authenticated} />
             <div className="order-1 flex min-w-0 flex-1 flex-col gap-6 lg:order-0">

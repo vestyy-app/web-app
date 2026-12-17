@@ -17,8 +17,8 @@ export default function Hero() {
   )
 
   return (
-    <div className="main-container">
-      <section className="relative isolate flex flex-col items-center justify-center pt-10 pb-6 text-center text-[#151515] sm:pt-14 sm:pb-8">
+    <div className="w-full">
+      <section className="relative isolate flex flex-col items-center justify-center pb-6 text-center text-[#151515] sm:pb-8">
         <MoroccoNetwork />
         <div className="relative w-full">
           <h1 className="mx-auto max-w-5xl text-[clamp(2.15rem,5.2vw,4.5rem)] leading-[1.06] font-black tracking-[-0.055em] text-balance">

@@ -18,6 +18,7 @@ interface HeaderSearchProps {
   categoryId?: string
   action?: string
   mobile?: boolean
+  onFocusChange?: (focused: boolean) => void
 }
 
 export default function HeaderSearch({
@@ -26,6 +27,7 @@ export default function HeaderSearch({
   categoryId,
   action = "/search",
   mobile = false,
+  onFocusChange,
 }: HeaderSearchProps) {
   const t = useTranslations()
   const label = useMetadataLabel()
@@ -80,10 +82,15 @@ export default function HeaderSearch({
     <Form
       action={action}
       role="search"
+      data-tour="search"
       className={mobile ? "relative" : "relative min-w-0 flex-1"}
       onSubmit={() => setOpen(false)}
+      onFocus={() => onFocusChange?.(true)}
       onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false)
+        if (!event.currentTarget.contains(event.relatedTarget)) {
+          setOpen(false)
+          onFocusChange?.(false)
+        }
       }}
       onKeyDown={(event) => {
         if (event.key === "Escape" && showPreview) {
@@ -163,11 +170,6 @@ export default function HeaderSearch({
                           {format.number(listing.price)} {t("common.currency")}
                         </p>
                       </div>
-                      {listing.descriptionPreview?.trim() && (
-                        <p className="mt-1 line-clamp-1 text-xs text-black/65">
-                          {listing.descriptionPreview}
-                        </p>
-                      )}
                       <div className="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-black/65">
                         <span className="rounded-md bg-deep-accent/8 px-2 py-0.5 font-semibold text-deep-accent">
                           {t(`conditions.${listing.condition}.short`)}

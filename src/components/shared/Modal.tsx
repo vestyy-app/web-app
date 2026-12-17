@@ -22,7 +22,7 @@ export default function Modal({
   children,
 }: {
   title: string
-  description?: string
+  description?: ReactNode
   onClose: () => void
   dismissDisabled?: boolean
   size?: "default" | "large" | "full"

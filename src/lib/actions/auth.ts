@@ -1,10 +1,22 @@
 "use server"
 
+/** Navigation hint only; store authorization remains on the backend. */
+
 import { z } from "zod"
+import {
+  AUTH_STORE_ID_COOKIE,
+  AUTH_ACCOUNT_TYPE_COOKIE,
+  AUTH_INDICATOR_COOKIE,
+} from "@/constants/auth"
 import { cookies } from "next/headers"
 import { runAction, type ApiResult } from "@/lib/api/action-result.ts"
 import { request } from "@/lib/api/request.ts"
-import { clearAuthCookies, startAuthSession } from "@/lib/api/auth-cookies"
+import {
+  clearAuthCookies,
+  startAuthSession,
+  writeStoreSelection,
+  writeAccountType,
+} from "@/lib/api/auth-cookies"
 import { getTranslations } from "next-intl/server"
 import type {
   JwtResponse,
@@ -18,12 +30,13 @@ import {
   JwtResponseSchema,
   LoginInputSchema,
   SignupInputSchema,
+  UserProfileSchema,
 } from "@/lib/api/schemas"
 import { parseInput } from "@/lib/api/validation"
 
 export async function loginAction(
   credentials: LoginInput,
-): Promise<ApiResult<null>> {
+): Promise<ApiResult<{ nextPath: string }>> {
   return runAction(async () => {
     const input = parseInput(LoginInputSchema, credentials)
     const data = await request<JwtResponse>(
@@ -37,9 +50,18 @@ export async function loginAction(
       throw new Error(t("errors.authTokenMissing"))
     }
 
-    startAuthSession(await cookies(), JwtResponseSchema.parse(data))
-
-    return null
+    const cookieStore = await cookies()
+    startAuthSession(cookieStore, JwtResponseSchema.parse(data))
+    try {
+      const profile = UserProfileSchema.parse(
+        await request("/api/profile", {}, true, false),
+      )
+      writeAccountType(cookieStore, profile.accountType)
+      return { nextPath: "/" }
+    } catch (error) {
+      clearAuthCookies(cookieStore)
+      throw error
+    }
   })
 }
 
@@ -136,5 +158,58 @@ export async function resetPasswordAction(
     )
     clearAuthCookies(await cookies())
     return message
+  })
+}
+
+export async function selectStoreAction(storeId: string) {
+  return runAction(async () => {
+    const id = parseInput(z.uuid(), storeId)
+    await request<unknown>("/api/account/stores/current", {
+      headers: { "X-Store-Id": id },
+    })
+    writeStoreSelection(await cookies(), id)
+    return { storeId: id }
+  })
+}
+
+export async function clearStoreSelectionAction() {
+  return runAction(async () => {
+    const cookieStore = await cookies()
+    cookieStore.delete(AUTH_STORE_ID_COOKIE)
+    return { storeId: null }
+  })
+}
+export async function getHeaderAccountTypeAction() {
+  return runAction(async () => {
+    const cookieStore = await cookies()
+    if (cookieStore.get(AUTH_INDICATOR_COOKIE)?.value !== "1") return null
+    const accountType = cookieStore.get(AUTH_ACCOUNT_TYPE_COOKIE)?.value
+    return accountType === "PRO" ? "PRO" : "REGULAR"
+  })
+}
+
+export async function getHeaderIdentityAction() {
+  return runAction(async () => {
+    const cookieStore = await cookies()
+    if (cookieStore.get(AUTH_INDICATOR_COOKIE)?.value !== "1") return null
+    const storeId = cookieStore.get(AUTH_STORE_ID_COOKIE)?.value
+    const accountType =
+      cookieStore.get(AUTH_ACCOUNT_TYPE_COOKIE)?.value === "PRO"
+        ? "PRO" as const
+        : "REGULAR" as const
+    if (!storeId)
+      return { accountType, storeName: null, storeId: null, storeRole: null }
+    const store = z
+      .object({
+        shopName: z.string(),
+        role: z.enum(["OWNER", "MANAGER"]),
+      })
+      .parse(await request("/api/account/stores/current"))
+    return {
+      accountType,
+      storeName: store.shopName,
+      storeId,
+      storeRole: store.role,
+    }
   })
 }

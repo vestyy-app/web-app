@@ -15,7 +15,7 @@ export default function FavoritesPage() {
   return (
     <div className="flex min-h-screen flex-col bg-background text-primary">
       <Header />
-      <main className="main-container w-full flex-1 pt-6 pb-12">
+      <main className="main-container page-main w-full flex-1 pb-12">
         <h1 className="mb-8 font-display text-4xl font-black tracking-tight sm:text-5xl">
           {t("favorites.title")}
         </h1>

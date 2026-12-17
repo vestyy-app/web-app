@@ -1,5 +1,7 @@
 "use client"
 
+import MenuTooltip from "./MenuTooltip"
+
 import { useEffect, useId, useRef, useState } from "react"
 import { useTranslations } from "next-intl"
 import { BellIcon, CloseIcon } from "@/components/shared/Icons"
@@ -39,26 +41,27 @@ export default function NotificationBell({ onOpen }: { onOpen?: () => void }) {
 
   return (
     <div ref={root} className="lg:relative">
-      <button
-        ref={trigger}
-        data-notifications-trigger
-        type="button"
-        className={headerActionClassName}
-        aria-label={t("bell", { count: unreadCount })}
-        title={t("title")}
-        aria-expanded={open}
-        aria-controls={panelId}
-        onClick={() => {
-          if (!open) {
-            onOpen?.()
-            void markAllRead()
-          }
-          setOpen(!open)
-        }}
-      >
-        <BellIcon className="size-5" />
-        <CountBadge count={unreadCount} />
-      </button>
+      <MenuTooltip label={t("title")} disabled={open}>
+        <button
+          ref={trigger}
+          data-notifications-trigger
+          type="button"
+          className={headerActionClassName}
+          aria-label={t("bell", { count: unreadCount })}
+          aria-expanded={open}
+          aria-controls={panelId}
+          onClick={() => {
+            if (!open) {
+              onOpen?.()
+              void markAllRead()
+            }
+            setOpen(!open)
+          }}
+        >
+          <BellIcon className="size-5" />
+          <CountBadge count={unreadCount} />
+        </button>
+      </MenuTooltip>
       {open && (
         <section
           id={panelId}

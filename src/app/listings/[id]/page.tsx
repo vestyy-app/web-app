@@ -115,7 +115,7 @@ export default async function ListingPage({
   return (
     <div className="flex min-h-screen flex-col bg-background text-primary">
       <Header />
-      <main className="main-container flex-1 pt-6 pb-7 sm:pb-10">
+      <main className="main-container page-main flex-1 pb-7 sm:pb-10">
         <Link
           href="/search"
           className="inline-flex items-center gap-2 text-sm font-bold hover:underline"
@@ -206,11 +206,16 @@ export default async function ListingPage({
               <div className="mt-4 border-t border-black/10 pt-4">
                 <SellerHoverCard
                   userId={listing.userId}
+                  storeId={listing.storeId}
                   slug={listing.sellerSlug}
+                  joinedAt={listing.sellerJoinedDate}
+                  location={listing.sellerLocation}
                   name={
+                    listing.sellerName ||
                     [listing.sellerFirstName, listing.sellerLastName]
                       .filter(Boolean)
-                      .join(" ") || t("common.seller")
+                      .join(" ") ||
+                    t("common.seller")
                   }
                   firstName={listing.sellerFirstName}
                   lastName={listing.sellerLastName}

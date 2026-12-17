@@ -39,7 +39,10 @@ export const ResetPasswordInputSchema = ForgotPasswordInputSchema.extend({
 
 export type ResetPasswordInput = z.infer<typeof ResetPasswordInputSchema>
 
+export const AccountTypeSchema = z.enum(["REGULAR", "PRO"])
+
 export const SignupInputSchema = LoginInputSchema.extend({
+  accountType: AccountTypeSchema.default("REGULAR"),
   cityId: z.uuid().nullable().optional(),
   gender: z.enum(["FEMALE", "MALE"]).nullable().optional(),
   firstName: z.string().trim().min(1),
@@ -148,6 +151,17 @@ export const CategoryGroupSchema = z.object({
   items: z.array(z.string()),
 })
 
+export const SellerLocationSchema = z.string()
+export const SellerSchema = z.object({
+  id: z.string(),
+  accountType: AccountTypeSchema,
+  slug: z.string(),
+  name: z.string(),
+  joinedDate: z.iso.datetime({ offset: true }).nullish(),
+  location: SellerLocationSchema.nullish(),
+  profileImageKey: z.string().nullish(),
+})
+
 export const ListingSchema = z.object({
   id: z.string(),
   title: z.string(),
@@ -166,6 +180,11 @@ export const ListingSchema = z.object({
   sizeNames: z.array(z.string()).nullish(),
   userId: z.string().nullish(),
   sellerSlug: z.string().nullish(),
+  storeId: z.uuid().nullish(),
+  sellerName: z.string().nullish(),
+  sellerJoinedDate: z.iso.datetime({ offset: true }).nullish(),
+  sellerLocation: SellerLocationSchema.nullish(),
+  seller: SellerSchema.nullish(),
   sellerFirstName: z.string().nullish(),
   sellerLastName: z.string().nullish(),
   sellerProfileImageKey: z.string().nullish(),
@@ -187,12 +206,16 @@ export const ListingSummarySchema = ListingSchema.pick({
   status: true,
   userId: true,
   sellerSlug: true,
+  storeId: true,
+  sellerName: true,
+  sellerJoinedDate: true,
+  sellerLocation: true,
+  seller: true,
   sellerFirstName: true,
   sellerLastName: true,
   sellerProfileImageKey: true,
   createdAt: true,
 }).extend({
-  descriptionPreview: z.string().nullable(),
   coverAssetKey: z.uuid().nullable(),
   colors: z.array(z.string()),
   cityNames: z.array(z.string()),
@@ -228,6 +251,7 @@ export const StaticDataSchema = z.object({
 })
 
 export const UserProfileSchema = z.object({
+  accountType: AccountTypeSchema.default("REGULAR"),
   slug: z.string().nullish(),
   profileImageKey: z.string().nullish(),
   id: z.string(),

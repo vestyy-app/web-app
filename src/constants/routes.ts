@@ -19,6 +19,9 @@ export const PUBLIC_PATHS = [
 ]
 
 export function isPublicPath(pathname: string) {
+  if (/^\/stores\/(?!new\/?$|invitations\/?$)[^/]+\/?$/.test(pathname))
+    return true
+
   if (/^\/listings\/(?!new$|pending$)[^/]+$/.test(pathname)) return true
 
   return PUBLIC_PATHS.some(

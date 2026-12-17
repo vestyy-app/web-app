@@ -29,7 +29,7 @@ test("English covers every message and preserves interpolation arguments", () =>
     const args = (value: string) =>
       [...value.matchAll(/\{(\w+)(?=[},])/g)].map((match) => match[1]).sort()
     expect(args(message), key).toEqual(args(french[key]))
-    t(key, {
+    t.rich(key, {
       count: 2,
       current: 1,
       total: 3,
@@ -44,8 +44,16 @@ test("English covers every message and preserves interpolation arguments", () =>
       amount: "100",
       currency: "DH",
       query: "Jacket",
+      day: "Monday",
+      section: "Shop details",
       sizes: "M",
       name: "Member",
+      field: "Store name",
+      role: "Manager",
+      step: 1,
+      store: "Studio",
+      target: "Personal account",
+      account: (chunks) => chunks,
     })
   }
   expect(errors).toEqual([])
@@ -59,7 +67,7 @@ test("English selection persists and restores left-to-right layout", async ({
     .addCookies([
       { name: "vestio_locale", value: "ar", domain: "localhost", path: "/" },
     ])
-  await page.goto("/login")
+  await page.goto("/")
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl")
   await page
     .locator("header button[aria-haspopup='listbox']")
@@ -69,15 +77,21 @@ test("English selection persists and restores left-to-right layout", async ({
   await expect(page.locator("html")).toHaveAttribute("lang", "en")
   await expect(page.locator("html")).toHaveAttribute("dir", "ltr")
   await expect(
-    page.getByRole("heading", { name: "Welcome back!" }),
+    page
+      .locator("header")
+      .getByRole("link", { name: en.header.login, exact: true }),
   ).toBeVisible()
   await expect(
-    page.getByRole("button", { name: "Sign in", exact: true }),
+    page
+      .locator("header")
+      .getByRole("link", { name: en.header.login, exact: true }),
   ).toBeVisible()
   await page.reload()
   await expect(page.locator("html")).toHaveAttribute("lang", "en")
   await expect(
-    page.getByRole("heading", { name: "Welcome back!" }),
+    page
+      .locator("header")
+      .getByRole("link", { name: en.header.login, exact: true }),
   ).toBeVisible()
   await page
     .locator("header")
@@ -89,7 +103,9 @@ test("English selection persists and restores left-to-right layout", async ({
   await page.getByRole("option", { name: "Français", exact: true }).click()
   await expect(page.locator("html")).toHaveAttribute("lang", "fr")
   await expect(
-    page.getByRole("heading", { name: "Bon retour !" }),
+    page
+      .locator("header")
+      .getByRole("link", { name: fr.header.login, exact: true }),
   ).toBeVisible()
 })
 

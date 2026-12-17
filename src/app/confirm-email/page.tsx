@@ -1,10 +1,10 @@
 "use client"
 
+import Spinner from "@/components/shared/Spinner"
 import { Suspense, useState } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
 import { useTranslations } from "next-intl"
-import Header from "@/components/layout/Header"
-import Footer from "@/components/layout/Footer"
+import AuthLayout from "@/components/auth/AuthLayout"
 import Field from "@/components/shared/forms/Field"
 import Input from "@/components/shared/forms/Input"
 import Button from "@/components/shared/Button"
@@ -16,10 +16,20 @@ import {
 } from "@/lib/actions/auth"
 
 export default function ConfirmEmailPage() {
+  const t = useTranslations("auth.confirm")
+  const common = useTranslations("common")
   return (
-    <Suspense>
-      <ConfirmationForm />
-    </Suspense>
+    <AuthLayout title={t("title")} description={t("description")}>
+      <Suspense
+        fallback={
+          <div className="flex justify-center py-6">
+            <Spinner label={common("loading")} />
+          </div>
+        }
+      >
+        <ConfirmationForm />
+      </Suspense>
+    </AuthLayout>
   )
 }
 
@@ -41,7 +51,9 @@ function ConfirmationForm() {
       },
       onSuccess: () => {
         notify.success(t("success"))
-        router.push("/auth")
+        router.push(
+          searchParams.get("next") === "pro" ? "/auth?next=pro" : "/auth",
+        )
       },
     },
   )
@@ -56,59 +68,51 @@ function ConfirmationForm() {
     onSuccess: () => notify.success(t("sent")),
   })
   return (
-    <div className="min-h-screen bg-background text-primary">
-      <Header />
-      <main className="main-container py-12">
-        <div className="mx-auto max-w-md rounded-2xl bg-white p-8 shadow-sm">
-          <h1 className="mb-4 text-3xl font-black">{t("title")}</h1>
-          <p className="mb-6 text-black/60">{t("description")}</p>
-          <form action={confirm.formAction} className="space-y-5">
-            <Field id="email" label={t("email")}>
-              <Input
-                id="email"
-                name="email"
-                type="email"
-                autoComplete="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-              />
-            </Field>
-            <Field id="pin" label={t("pin")}>
-              <Input
-                id="pin"
-                name="pin"
-                type="text"
-                inputMode="numeric"
-                autoComplete="one-time-code"
-                pattern="[0-9]{6}"
-                minLength={6}
-                maxLength={6}
-                required
-              />
-            </Field>
-            <Button
-              type="submit"
-              loading={confirm.pending}
-              disabled={resend.pending}
-              className="w-full rounded-full bg-accent p-3 text-white"
-            >
-              {t("submit")}
-            </Button>
-          </form>
-          <form action={resend.formAction} className="mt-5">
-            <Button
-              type="submit"
-              loading={resend.pending}
-              disabled={!email || confirm.pending}
-              className="w-full p-3"
-            >
-              {t("resend")}
-            </Button>
-          </form>
-        </div>
-      </main>
-      <Footer />
-    </div>
+    <>
+      <form action={confirm.formAction} className="space-y-5">
+        <Field id="email" label={t("email")}>
+          <Input
+            id="email"
+            name="email"
+            type="email"
+            autoComplete="email"
+            required
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+          />
+        </Field>
+        <Field id="pin" label={t("pin")}>
+          <Input
+            id="pin"
+            name="pin"
+            type="text"
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            pattern="[0-9]{6}"
+            minLength={6}
+            maxLength={6}
+            required
+          />
+        </Field>
+        <Button
+          type="submit"
+          loading={confirm.pending}
+          disabled={resend.pending}
+          className="w-full rounded-full bg-accent p-3 text-white"
+        >
+          {t("submit")}
+        </Button>
+      </form>
+      <form action={resend.formAction} className="mt-5">
+        <Button
+          type="submit"
+          loading={resend.pending}
+          disabled={!email || confirm.pending}
+          className="w-full p-3"
+        >
+          {t("resend")}
+        </Button>
+      </form>
+    </>
   )
 }

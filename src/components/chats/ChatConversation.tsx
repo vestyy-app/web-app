@@ -1,5 +1,6 @@
 "use client"
 
+import Spinner from "@/components/shared/Spinner"
 import { listingHref } from "@/lib/listing-urls"
 import Link from "next/link"
 import PanelButton from "@/components/shared/PanelButton"
@@ -61,7 +62,7 @@ export default function ChatConversation({
             </Link>
           </>
         ) : (
-          <p className="text-sm text-primary/50">{t("loading")}</p>
+          <Spinner className="size-5 border-2 text-primary/50" />
         )}
       </header>
       {detail.error ? (
@@ -85,8 +86,8 @@ export default function ChatConversation({
           }}
         />
       ) : (
-        <div role="status" className="m-auto text-sm text-primary/50">
-          {t("loading")}
+        <div className="m-auto text-primary/50">
+          <Spinner label={t("loading")} />
         </div>
       )}
     </section>

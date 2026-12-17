@@ -12,6 +12,7 @@ import { cookies } from "next/headers"
 import {
   clearAuthCookies,
   writeAccountDisplayName,
+  writeAccountType,
 } from "@/lib/api/auth-cookies"
 
 import { runAction, type ApiResult } from "@/lib/api/action-result.ts"
@@ -29,6 +30,7 @@ import type {
   SizeGroup,
 } from "@/lib/api/schemas"
 import {
+  UserProfileSchema,
   ProfileUpdateInputSchema,
   UserPreferencesInputSchema,
 } from "@/lib/api/schemas"
@@ -70,8 +72,26 @@ export async function getStaticDataAction(): Promise<ApiResult<StaticData>> {
 
 export async function getProfileAction(): Promise<ApiResult<UserProfile>> {
   return runAction(async () => {
-    const profile = await request<UserProfile>("/api/profile")
+    const profile = await request<UserProfile>("/api/profile", {}, true, false)
     const cookieStore = await cookies()
+    writeAccountDisplayName(cookieStore, profile)
+    writeAccountType(cookieStore, profile.accountType)
+    return profile
+  })
+}
+
+export async function upgradeToProAction(): Promise<ApiResult<UserProfile>> {
+  return runAction(async () => {
+    const profile = UserProfileSchema.parse(
+      await request(
+        "/api/profile/upgrade-to-pro",
+        { method: "POST" },
+        true,
+        false,
+      ),
+    )
+    const cookieStore = await cookies()
+    writeAccountType(cookieStore, profile.accountType)
     writeAccountDisplayName(cookieStore, profile)
     return profile
   })

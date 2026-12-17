@@ -70,7 +70,7 @@ function ProfileContent() {
 
   if (profileQuery.loading) {
     return (
-      <main className="main-container pt-6 pb-12">
+      <main className="main-container page-main pb-12">
         <ProfileContentSkeleton />
       </main>
     )
@@ -78,7 +78,7 @@ function ProfileContent() {
 
   if (!profile) {
     return (
-      <main className="main-container pt-6 pb-20">
+      <main className="main-container page-main pb-20">
         <Empty>
           <EmptyHeader>
             <EmptyTitle>
@@ -99,7 +99,7 @@ function ProfileContent() {
   }
 
   return (
-    <main className="pt-6 pb-12 main-container">
+    <main className="main-container page-main pb-12">
       {imageModalOpen && (
         <Modal
           title={t("settings.changeImage")}

@@ -30,6 +30,7 @@ for (const legacyThumbnail of [false, true]) {
       expect(summary.coverAssetKey).toBe(first)
       expect(summary).not.toHaveProperty("assetKeys")
       expect(summary).not.toHaveProperty("description")
+      expect(summary).not.toHaveProperty("descriptionPreview")
       expect(summary).not.toHaveProperty("contactTypes")
 
       await page.route("https://**/listings/**", (route) => {
@@ -122,3 +123,59 @@ for (const legacyThumbnail of [false, true]) {
     }
   })
 }
+
+test("listing cards and details display a plain seller address", async ({
+  page,
+  request,
+}) => {
+  await page
+    .context()
+    .addCookies([
+      { name: "vestio_locale", value: "en", domain: "localhost", path: "/" },
+    ])
+  const title = "Store address contract regression"
+  const address = "12 Rue du Parc, Casablanca"
+  const created = await request.post("http://localhost:8081/api/listings", {
+    data: {
+      title,
+      description: "Details only",
+      price: 90,
+      cityIds: ["1"],
+      categoryId: "c1",
+    },
+  })
+  const { id } = await created.json()
+  try {
+    await request.put(`http://localhost:8081/api/listings/${id}`, {
+      data: {
+        sellerLocation: address,
+        sellerName: "Atelier Nora",
+        sellerJoinedDate: "2024-03-15T12:00:00Z",
+      },
+    })
+    await page.goto(`/search?query=${encodeURIComponent(title)}`)
+    const card = page
+      .locator("article")
+      .filter({ has: page.getByRole("heading", { name: title, exact: true }) })
+    await card.locator('[data-slot="hover-card-trigger"]').hover()
+    await expect(
+      page
+        .locator('[data-slot="hover-card-content"]')
+        .getByText(address, { exact: true }),
+    ).toBeVisible()
+    await page.goto(`/listings/${id}`)
+    await page
+      .getByRole("heading", { level: 1 })
+      .locator("..")
+      .locator('[data-slot="hover-card-trigger"]')
+      .hover()
+    await expect(
+      page
+        .locator('[data-slot="hover-card-content"]')
+        .getByText(address, { exact: true }),
+    ).toBeVisible()
+    await expect(page.getByText("Details only", { exact: true })).toBeVisible()
+  } finally {
+    await request.delete(`http://localhost:8081/api/listings/${id}`)
+  }
+})

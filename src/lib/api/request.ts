@@ -2,7 +2,11 @@ import "server-only"
 
 import { cookies } from "next/headers"
 
-import { AUTH_REFRESH_TOKEN_COOKIE, AUTH_TOKEN_COOKIE } from "@/constants/auth"
+import {
+  AUTH_REFRESH_TOKEN_COOKIE,
+  AUTH_TOKEN_COOKIE,
+  AUTH_STORE_ID_COOKIE,
+} from "@/constants/auth"
 import { clearAuthCookies, writeTokenCookies } from "@/lib/api/auth-cookies"
 import { JwtResponseSchema } from "@/lib/api/schemas"
 import { ApiError } from "@/lib/api/api-error"
@@ -97,10 +101,22 @@ export async function request<T>(
   endpoint: string,
   options: RequestInit = {},
   includeAuth = true,
+  includeStore = true,
 ): Promise<T> {
   if (!includeAuth) return requestOnce<T>(endpoint, options)
 
   const cookieStore = await cookies()
+  const storeId = cookieStore.get(AUTH_STORE_ID_COOKIE)?.value
+  if (
+    storeId &&
+    includeStore &&
+    !endpoint.startsWith("/api/profile") &&
+    !endpoint.startsWith("/api/notifications")
+  ) {
+    const headers = new Headers(options.headers)
+    if (!headers.has("X-Store-Id")) headers.set("X-Store-Id", storeId)
+    options = { ...options, headers }
+  }
   const refreshToken = cookieStore.get(AUTH_REFRESH_TOKEN_COOKIE)?.value
   let accessToken = cookieStore.get(AUTH_TOKEN_COOKIE)?.value
 

@@ -35,9 +35,7 @@ test("searches from the desktop header and applies filters to the same query", a
   await expect(
     preview.getByText("Sac en cuir vintage", { exact: true }),
   ).toBeVisible()
-  await expect(
-    preview.getByText("Magnifique sac en cuir vintage."),
-  ).toBeVisible()
+  await expect(preview.getByText(/380\s*DH/, { exact: true })).toBeVisible()
   await expect(preview.getByText("Très bon état")).toBeVisible()
   await expect(preview.getByText("Casablanca")).toBeVisible()
   await search.press("Escape")

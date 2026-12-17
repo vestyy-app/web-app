@@ -85,9 +85,9 @@ export default function ProductCard({
     .join(t("productCard.citySeparator"))
   const hiddenCityCount = cityNames.length - visibleCityLimit
   const displaySeller =
-    "userId" in product
-      ? (product as any).seller || t("common.seller")
-      : (product as any).seller
+    typeof product.seller === "string"
+      ? product.seller
+      : product.seller?.name || t("common.seller")
   const sellerFirstName =
     "sellerFirstName" in product ? product.sellerFirstName : undefined
   const sellerLastName =
@@ -98,7 +98,9 @@ export default function ProductCard({
       : undefined
   const sellerAvatarSrc = getProfileImageUrl(sellerProfileImageKey)
   const sellerName =
-    [sellerFirstName, sellerLastName].filter(Boolean).join(" ") || displaySeller
+    ("sellerName" in product ? product.sellerName : undefined) ||
+    [sellerFirstName, sellerLastName].filter(Boolean).join(" ") ||
+    displaySeller
   const listing = "id" in product ? product : undefined
   const isRefused = listing?.status === "REJECTED_CONTENT"
   const pendingLabel = isRefused
@@ -321,8 +323,11 @@ export default function ProductCard({
         <div className="grid shrink-0 grid-cols-2 items-center gap-2 border-t border-black/10 pt-3 text-[11px] text-black/55">
           <SellerHoverCard
             userId={listing?.userId}
+            storeId={listing?.storeId}
             slug={listing?.sellerSlug}
             name={sellerName}
+            joinedAt={listing?.sellerJoinedDate}
+            location={listing?.sellerLocation}
             firstName={sellerFirstName}
             lastName={sellerLastName}
             avatarSrc={sellerAvatarSrc}

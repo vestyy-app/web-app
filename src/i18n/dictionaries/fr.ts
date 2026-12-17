@@ -67,6 +67,8 @@ const fr = {
     seeMore: "Voir plus",
   },
   header: {
+    stores: "Boutiques",
+    switchStore: "Changer de boutique",
     createAccount: "Créer un compte",
     banner:
       "Achetez près de chez vous • Discutez directement • Aucun frais de livraison",
@@ -492,18 +494,19 @@ const fr = {
   },
   auth: {
     card: {
-      eyebrow: "Un nouveau regard sur la seconde main",
+      returnHome: "Retour à l’accueil",
       loginTitle: "Moins de neuf.",
       loginAccent: "Plus de vous.",
-      registerTitle: "Belles trouvailles.",
-      registerAccent: "Nouvelles histoires.",
-      description:
-        "Trouvez votre prochain coup de cœur. Transmettez ce que vous avez aimé. Faites une place à de nouvelles envies.",
-      imageNote: "Le style mérite une nouvelle histoire.",
-      findYourFavorite: "Votre prochain coup de cœur",
-      buy: "Trouvez votre style",
-      sell: "Partagez vos trouvailles",
-      repeat: "Faites circuler",
+      registerTitle: "Le neuf a son charme.",
+      registerAccent: "L’ancien a sa valeur.",
+      registerDescription:
+        "Achetez, vendez et donnez une nouvelle vie aux pièces de seconde main.",
+      browseBenefit:
+        "Trouvez ce qui vous convient : parcourez les vêtements, accessoires et objets pour la maison, puis affinez votre recherche par taille, prix et ville selon vos envies.",
+      sellBenefit:
+        "Vendez les pièces de votre dressing : ajoutez des photos claires, décrivez leur état et fixez votre prix pour que les acheteurs sachent précisément ce que vous proposez.",
+      chatBenefit:
+        "Achetez en connaissance de cause : échangez directement avec le vendeur pour vérifier les mesures, demander des précisions et convenir du retrait ou de la réception de l’article.",
       navigation: "Votre compte Vestyy",
       loginTab: "Se connecter",
       registerTab: "Rejoindre Vestyy",
@@ -571,6 +574,13 @@ const fr = {
       title: "Bienvenue !",
       subtitle:
         "Rejoignez Vestyy et commencez à faire circuler le style au Maroc.",
+      accountType: "Type de compte",
+      accountTypes: {
+        personal: "Particulier",
+        personalDescription: "Achetez et vendez vos propres pièces.",
+        pro: "Professionnel",
+        proDescription: "Configurez votre boutique après l’inscription.",
+      },
       fullName: "Nom complet",
       fullNamePlaceholder: "Prénom Nom",
       gender: "Genre (facultatif)",
@@ -591,6 +601,300 @@ const fr = {
       loginLink: "Se connecter à mon compte",
     },
   },
+  storeProfile: {
+    openFor: "Voir le profil de {name}",
+    editField: "Modifier {field}",
+    profilePicture: "Avatar de la boutique",
+    coverPicture: "Couverture de la boutique",
+    coverAlt: "Couverture de {name}",
+    manageStore: "Gérer la boutique",
+    about: "À propos de cette boutique",
+    noDescription: "Cette boutique n’a pas encore ajouté de description.",
+    location: "Adresse",
+    noLocation: "Aucune adresse de boutique ajoutée.",
+    notAdded: "Non renseigné",
+    hours: "Horaires d’ouverture",
+    closed: "Fermé",
+    noHours: "Les horaires d’ouverture ne sont pas renseignés.",
+    listings: "Annonces ({count})",
+    emptyListings:
+      "Cette boutique n’a aucune annonce disponible pour le moment.",
+    listingsError: "Impossible de charger les annonces. Réessayez.",
+    save: "Enregistrer les modifications",
+    saveError: "Impossible d’enregistrer. Vérifiez les valeurs et réessayez.",
+  },
+  storeSettings: {
+    ownerOnly:
+      "Seul le propriétaire peut modifier les informations et les photos de la boutique.",
+    viewProfile: "Voir le profil de la boutique",
+    editStore: "Modifier le profil de la boutique",
+    description:
+      "Gérez les informations, les photos et l’équipe de votre boutique.",
+    navigation: "Sections des paramètres de la boutique",
+    title: "Paramètres de la boutique",
+    openFor: "Paramètres de {name}",
+    back: "Toutes les boutiques",
+    general: "Informations de la boutique",
+    location: "Adresse",
+    hours: "Horaires d’ouverture",
+    social: "Réseaux sociaux",
+    save: "Enregistrer les modifications",
+    saved: "Boutique mise à jour.",
+    saveError:
+      "Impossible d’enregistrer les modifications. Veuillez réessayer.",
+    loadError: "Impossible de charger les paramètres.",
+    missing: "Cette boutique est indisponible ou vous n’y avez plus accès.",
+    forbidden:
+      "Seuls le propriétaire et les gestionnaires peuvent gérer ces paramètres.",
+  },
+  proUpgrade: {
+    successTitle: "Vous êtes maintenant Pro !",
+    successDescription:
+      "Votre compte est prêt. Vous pouvez créer des boutiques et continuer à utiliser votre compte personnel.",
+    returnToPage: "Reprendre là où vous étiez",
+    storesTitle: "Vos boutiques, à votre façon",
+    teamTitle: "Une équipe pour grandir",
+    personalTitle: "Toujours votre compte personnel",
+    preview: "Aperçu",
+    previewStore: "Votre future boutique",
+    cardTitle: "Faites place à votre activité",
+    cardDescription:
+      "Offrez une place à vos boutiques sur Vestyy avec votre compte actuel.",
+    nextStep:
+      "Une fois Pro, créez votre première boutique quand vous le souhaitez.",
+    title: "Développez votre activité avec Pro",
+    description:
+      "Passez votre compte actuel à Pro pour créer et posséder des boutiques. Vous pouvez toujours parcourir, acheter et vendre avec votre compte personnel.",
+    stores:
+      "Créez plusieurs boutiques et gérez leurs informations et annonces.",
+    team: "Invitez des gestionnaires pour vous aider à gérer vos boutiques.",
+    personal:
+      "Passez de votre compte personnel à vos boutiques quand vous le souhaitez.",
+    action: "Passer à Pro",
+    pending: "Mise à niveau…",
+    error: "La mise à niveau a échoué. Veuillez réessayer.",
+    alreadyPro: "Votre compte est déjà Pro.",
+    continue: "Gérer mes boutiques",
+    back: "Retour à mon compte",
+  },
+  storeInvitations: {
+    title: "Invitations aux boutiques",
+    description:
+      "Consultez vos invitations. L’accès commence uniquement après votre acceptation.",
+    invitedBy: "{name} vous invite en tant que {role}.",
+    manager: "gestionnaire",
+    decline: "Refuser",
+    accept: "Accepter l’invitation",
+    respondError: "Impossible de répondre. Réessayez.",
+    loading: "Chargement des invitations",
+    loadError: "Impossible de charger les invitations.",
+    retry: "Réessayer",
+    empty: "Vous n’avez aucune invitation en attente.",
+    viewStores: "Voir vos boutiques",
+  },
+  welcomeTour: {
+    next: "Suivant",
+    back: "Retour",
+    skip: "Passer",
+    finishRegular: "Découvrir Vestyy",
+    finishPro: "Mes boutiques",
+    progress: "Étape {step} sur {total}",
+    proLabel: "Vestyy Pro",
+    regularLabel: "Bienvenue sur Vestyy",
+    replay: "Visite guidée",
+    welcome: {
+      title: "Bienvenue chez vous",
+      description:
+        "Trouvez votre prochaine pièce, vendez ce que vous ne portez plus et gérez votre profil depuis le menu de votre compte.",
+    },
+    browse: {
+      title: "Trouvez votre coup de cœur",
+      description:
+        "Parcourez les catégories et filtrez par ville, prix, taille ou état. Enregistrez vos favoris pour les retrouver facilement.",
+    },
+    sell: {
+      title: "Offrez une nouvelle vie à vos pièces",
+      description:
+        "Choisissez Vendre, ajoutez des photos et une description, puis fixez votre prix. Vos annonces personnelles restent séparées de celles des boutiques.",
+    },
+    messages: {
+      title: "Gardez le contact",
+      description:
+        "Utilisez les messages pour poser vos questions, discuter des offres et convenir d’une livraison ou d’une rencontre avec l’autre personne.",
+    },
+    proWelcome: {
+      title: "Faites place à votre activité",
+      description:
+        "Votre compte Pro vous permet de créer et posséder des boutiques tout en gardant votre compte personnel. Chaque boutique a ses annonces et son équipe.",
+    },
+    createStore: {
+      title: "Créez votre première boutique",
+      description:
+        "Ouvrez Boutiques et choisissez Créer la boutique. Ajoutez son nom et, si vous le souhaitez, ses photos, son adresse, ses horaires et ses réseaux. Vérifiez le récapitulatif pour terminer.",
+    },
+    storeProfile: {
+      title: "Donnez une identité à votre boutique",
+      description:
+        "Votre boutique a un profil public avec son avatar, sa couverture, ses informations et ses annonces. En tant que propriétaire, modifiez-les avec les icônes de crayon ou dans les paramètres.",
+    },
+    selectStore: {
+      title: "Sélectionnez ou changez de boutique",
+      description:
+        "Ouvrez Boutiques, choisissez le nom d’une boutique, puis confirmez le changement. Choisissez une autre boutique ici pour passer de l’une à l’autre. Si aucune boutique n’apparaît, créez-en une avec Pro ou acceptez une invitation.",
+    },
+    switchAccount: {
+      title: "Revenez à votre compte personnel",
+      description:
+        "Dans le menu Boutiques, choisissez Compte personnel, puis confirmez le changement. Vos annonces et conversations personnelles restent séparées de celles des boutiques. Retrouvez vos boutiques dans ce même menu.",
+    },
+    team: {
+      title: "Invitez votre équipe",
+      description:
+        "Dans les paramètres, ouvrez Équipe de la boutique, saisissez un e-mail et envoyez une invitation. La personne doit accepter pour devenir gestionnaire. Seul le propriétaire peut modifier les informations et les photos de la boutique.",
+    },
+  },
+  accountSwitch: {
+    title: "Changer de compte ?",
+    description:
+      "Vous passez de <account>{current}</account> à <account>{target}</account>. Continuer avec <account>{target}</account> ?",
+    confirm: "Changer de compte",
+    error: "Impossible de changer de compte. Réessayez.",
+  },
+  proOnboarding: {
+    permissionType: "Rôle",
+    teamError: "Impossible de modifier l’équipe. Réessayez.",
+    removeManager: "Retirer",
+    addManager: "Ajouter un membre",
+    managerEmail: "E-mail du membre",
+    team: "Équipe de la boutique",
+    manager: "Gestionnaire",
+    owner: "Propriétaire",
+    noStores: "Vous n’avez accès à aucune boutique pour le moment.",
+    active: "Actif",
+    personalAccount: "Compte personnel",
+    selectMyAccount: "Sélectionner mon compte",
+    profilePicture: "Photo de profil (facultatif)",
+    coverPicture: "Photo de couverture (facultatif)",
+    picturesTitle: "Photos de la boutique",
+    pictureHint: "JPEG, PNG ou WebP, jusqu’à 10 Mo.",
+    pictureDraftNotice:
+      "Les photos sont envoyées à la création de la boutique. Après un rechargement, sélectionnez-les à nouveau.",
+    pictureInvalid: "Choisissez une image JPEG, PNG ou WebP de 10 Mo maximum.",
+    pictureUploadError:
+      "Votre boutique est enregistrée, mais les photos n’ont pas pu être envoyées. Réessayez ou continuez sans photos.",
+    uploadingPictures: "Envoi des photos…",
+    picturesSaved: "Photo de boutique enregistrée.",
+    removePicture: "Retirer la photo",
+    retryPictures: "Réessayer l’envoi des photos",
+    skipPictures: "Continuer sans photos",
+
+    sendInvitation: "Envoyer une invitation",
+    pendingInvitations: "Invitations en attente",
+    noPendingInvitations: "Aucune invitation en attente.",
+    loadingInvitations: "Chargement des invitations",
+    invitationPending: "En attente",
+    selectTitle: "Sélectionnez votre boutique",
+    selectDescription:
+      "Utilisez votre compte personnel ou choisissez une boutique que vous possédez ou gérez.",
+    selectStore: "Sélectionner",
+    createdOn: "Créée le {date}",
+    creationDateUnavailable: "Date de création indisponible",
+    deleteStore: "Supprimer",
+    deleteFor: "Supprimer {name}",
+    deleteTitle: "Supprimer {name} ?",
+    deleteWarning:
+      "Cette action supprime définitivement la boutique, ses annonces, ses photos et les accès de son équipe. Elle est irréversible.",
+    deleteConfirm: "Supprimer la boutique",
+    deleteError: "Impossible de supprimer cette boutique. Réessayez.",
+    selectError: "Impossible de sélectionner cette boutique. Réessayez.",
+    createStore: "Créer la boutique",
+    creating: "Création en cours…",
+    createError:
+      "Impossible de créer votre boutique. Votre brouillon est conservé ; réessayez.",
+    invalidDetails:
+      "Vérifiez les informations, l’adresse et les horaires de votre boutique.",
+
+    includeLocation: "Ajouter une adresse de boutique (facultatif)",
+    locationOptional:
+      "Facultatif. Laissez cette case décochée si vous ne souhaitez pas ajouter d’adresse physique.",
+    locationNotAdded: "Aucune adresse de boutique ajoutée.",
+    hours: {
+      title: "Horaires d’ouverture",
+      optional:
+        "Facultatif. Cochez cette case pour ajouter un planning hebdomadaire. Les jours non cochés sont indiqués comme fermés.",
+      opens: "Ouverture",
+      closes: "Fermeture",
+      opensAt: "Heure d’ouverture : {day}",
+      closesAt: "Heure de fermeture : {day}",
+      closed: "Fermé",
+      notAdded: "Aucun horaire ajouté.",
+      chooseDay:
+        "Choisissez au moins un jour d’ouverture ou décochez les horaires pour passer cette étape.",
+      invalidRange:
+        "L’heure de fermeture doit être postérieure à l’heure d’ouverture pour chaque jour ouvert.",
+      days: {
+        monday: "Lundi",
+        tuesday: "Mardi",
+        wednesday: "Mercredi",
+        thursday: "Jeudi",
+        friday: "Vendredi",
+        saturday: "Samedi",
+        sunday: "Dimanche",
+      },
+    },
+    includeOpeningHours: "Ajouter des horaires d’ouverture (facultatif)",
+
+    loadError: "Impossible de charger votre compte. Réessayez.",
+    resumeDescription: "Configurez ou sélectionnez la boutique à gérer.",
+    resume: "Gérer votre boutique Pro",
+
+    title: "Configurez votre boutique",
+    description:
+      "Présentez votre activité, indiquez votre adresse et partagez vos réseaux sociaux.",
+    draftNotice:
+      "Suivez ces étapes pour créer votre boutique. Votre progression est conservée sur cet appareil jusqu’à la création.",
+    progress: "Progression de la configuration",
+    steps: {
+      details: "La boutique",
+      location: "Adresse et horaires",
+      social: "Réseaux sociaux",
+      review: "Récapitulatif",
+    },
+    hints: {
+      details: "Présentez votre boutique et ajoutez un numéro de contact.",
+      location:
+        "Ajoutez une adresse, des horaires, les deux ou aucun. Cochez une case pour saisir les informations correspondantes.",
+      social:
+        "Ajoutez les liens de votre activité. Tous les liens sont facultatifs.",
+      review:
+        "Vérifiez vos informations. Vous pouvez modifier chaque rubrique avant d’enregistrer.",
+    },
+    fields: {
+      shopName: "Nom de la boutique",
+      description: "Bio (facultatif)",
+      phone: "Téléphone professionnel (facultatif)",
+      city: "Ville",
+      address: "Adresse de la boutique (facultatif)",
+      postalCode: "Code postal (facultatif)",
+      instagram: "Instagram (facultatif)",
+      facebook: "Facebook (facultatif)",
+      tiktok: "TikTok (facultatif)",
+      website: "Site web (facultatif)",
+    },
+    stepCount: "Étape {current} sur {total}",
+    urlHint: "Utilisez un lien complet commençant par https:// ou http://.",
+    edit: "Modifier",
+    editSection: "Modifier : {section}",
+    notProvided: "Non renseigné",
+    back: "Retour",
+    later: "Terminer plus tard",
+    continue: "Continuer",
+    saveDraft: "Enregistrer le brouillon",
+    storageError:
+      "Ce navigateur n’a pas pu enregistrer votre brouillon. Autorisez le stockage du site ou gardez cette page ouverte pour conserver vos informations.",
+    saved:
+      "Brouillon enregistré sur cet appareil. Votre boutique n’a pas été publiée ni activée.",
+  },
   publicProfile: {
     productCount:
       "{count, plural, one {# produit disponible} other {# produits disponibles}}",
@@ -608,7 +912,7 @@ const fr = {
     statsFollowing: "abonnements",
     tabListings: "Articles ({count})",
     tabReviews: "Avis ({count})",
-    tabAbout: "À propos",
+    tabAbout: "Bio",
     emptyListings: "Vous n’avez pas encore d’articles en vente.",
     sellFirst: "Vendre mon premier article",
     avatarAlt: "Photo de profil de {name}",
@@ -753,6 +1057,7 @@ const fr = {
     success: "Vos préférences ont été enregistrées avec succès.",
   },
   userMenu: {
+    upgradeToPro: "Passer à Pro",
     account: "Mon compte",
     profile: "Mon Profil",
     preferences: "Préférences",
@@ -761,6 +1066,11 @@ const fr = {
     logout: "Se déconnecter",
   },
   notifications: {
+    storeInvitation: "{name} vous invite à rejoindre {store}.",
+    storeInvitationAccepted: "{name} a accepté l’invitation à {store}.",
+    storeInvitationDeclined: "{name} a refusé l’invitation à {store}.",
+    viewInvitation: "Consulter l’invitation",
+    viewStores: "Voir les boutiques",
     viewAll: "Voir toutes les notifications",
     closePanel: "Fermer les notifications",
     offerAccepted:

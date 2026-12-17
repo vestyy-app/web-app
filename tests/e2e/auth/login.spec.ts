@@ -39,6 +39,7 @@ test.describe("Login", () => {
     await loginPage.login(testUser.email, testUser.password)
 
     await expect(page).toHaveURL("/")
+    await expect(page.locator('header a[href="/stores"]')).toHaveCount(0)
     await expect
       .poll(
         async () =>

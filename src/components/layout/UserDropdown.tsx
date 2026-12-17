@@ -1,8 +1,12 @@
 "use client"
 
+import { Sparkles, BookOpen } from "lucide-react"
+import MenuTooltip from "./MenuTooltip"
+
 import { useState, useRef, useEffect, useId } from "react"
 import Link from "next/link"
-import { useRouter } from "next/navigation"
+import { useRouter, usePathname } from "next/navigation"
+import { getProUpgradeHref } from "@/lib/pro-upgrade"
 import {
   UserIcon,
   ClockIcon,
@@ -25,8 +29,10 @@ import { headerActionClassName } from "./header-styles"
 
 export default function UserDropdown({
   displayName,
+  accountType,
   inline = false,
 }: {
+  accountType?: "REGULAR" | "PRO"
   displayName?: AccountDisplayName
   inline?: boolean
 }) {
@@ -37,6 +43,7 @@ export default function UserDropdown({
   const triggerRef = useRef<HTMLButtonElement>(null)
   const menuId = useId()
   const router = useRouter()
+  const pathname = usePathname()
   const logout = useApiAction(authApi.logout, {
     onSuccess: () => {
       clearAuthTracking()
@@ -81,6 +88,14 @@ export default function UserDropdown({
 
   const menuItems = [
     { label: t("userMenu.profile"), href: "/profile", icon: UserIcon },
+    {
+      label: t("welcomeTour.replay"),
+      icon: BookOpen,
+      onClick: () => {
+        setIsOpen(false)
+        window.dispatchEvent(new Event("vestyy:open-welcome-tour"))
+      },
+    },
     { label: t("header.favorites"), href: "/favorites", icon: HeartIcon },
     {
       label: t("pendingListings.title"),
@@ -98,38 +113,40 @@ export default function UserDropdown({
 
   return (
     <div className={`relative ${inline ? "w-full" : ""}`} ref={dropdownRef}>
-      <button
-        ref={triggerRef}
-        type="button"
-        onClick={() => setIsOpen(!isOpen)}
-        className={
-          inline
-            ? "flex w-full items-center gap-3 rounded-2xl bg-background/50 p-3 text-start focus-visible:outline-2 focus-visible:outline-accent"
-            : `${headerActionClassName} gap-1.5 pt-0 lg:w-auto lg:px-1.5`
-        }
-        aria-label={t("userMenu.account")}
-        aria-expanded={isOpen}
-        aria-haspopup="true"
-        aria-controls={menuId}
-        title={t("userMenu.account")}
-      >
-        <ProfileAvatar
-          src={getProfileImageUrl(displayName?.profileImageKey)}
-          firstName={displayName?.firstName ?? undefined}
-          lastName={displayName?.lastName ?? undefined}
-          size="sm"
-        />
-        {inline && (
-          <span className="flex-1 text-sm font-semibold">
-            {t("userMenu.account")}
-          </span>
-        )}
-        <ChevronIcon
-          className={`h-4 w-4 text-black/40 transition ${
-            inline ? "" : "hidden lg:block"
-          } ${isOpen ? "rotate-180" : ""}`}
-        />
-      </button>
+      <MenuTooltip label={t("userMenu.account")} disabled={inline || isOpen}>
+        <button
+          ref={triggerRef}
+          data-tour="account"
+          type="button"
+          onClick={() => setIsOpen(!isOpen)}
+          className={
+            inline
+              ? "flex w-full items-center gap-3 p-3 text-start transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-accent"
+              : `${headerActionClassName} gap-1.5 pt-0 lg:w-auto lg:px-1.5`
+          }
+          aria-label={t("userMenu.account")}
+          aria-expanded={isOpen}
+          aria-haspopup="true"
+          aria-controls={menuId}
+        >
+          <ProfileAvatar
+            src={getProfileImageUrl(displayName?.profileImageKey)}
+            firstName={displayName?.firstName ?? undefined}
+            lastName={displayName?.lastName ?? undefined}
+            size="sm"
+          />
+          {inline && (
+            <span className="flex-1 text-sm font-semibold">
+              {t("userMenu.account")}
+            </span>
+          )}
+          <ChevronIcon
+            className={`h-4 w-4 text-black/40 transition ${
+              inline ? "" : "hidden lg:block"
+            } ${isOpen ? "rotate-180" : ""}`}
+          />
+        </button>
+      </MenuTooltip>
 
       {isOpen && (
         <div
@@ -152,6 +169,26 @@ export default function UserDropdown({
           </div>
 
           <div className="py-2">
+            {accountType === "REGULAR" && (
+              <Link
+                href={getProUpgradeHref(pathname)}
+                onClick={() => setIsOpen(false)}
+                onNavigate={(event) => {
+                  event.preventDefault()
+                  router.push(
+                    getProUpgradeHref(
+                      window.location.pathname +
+                        window.location.search +
+                        window.location.hash,
+                    ),
+                  )
+                }}
+                className="flex items-center gap-3 px-4 py-3 text-sm font-bold text-accent transition hover:bg-background focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent"
+              >
+                <Sparkles className="h-5 w-5" aria-hidden="true" />
+                <span>{t("userMenu.upgradeToPro")}</span>
+              </Link>
+            )}
             {menuItems.map((item) =>
               item.href ? (
                 <Link

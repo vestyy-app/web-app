@@ -1,5 +1,8 @@
 "use client"
 
+import { headerPillClassName } from "./header-styles"
+import MenuTooltip from "./MenuTooltip"
+
 import { useLocale, useTranslations } from "next-intl"
 import { useRouter } from "next/navigation"
 import { useEffect, useRef, useState } from "react"
@@ -56,20 +59,22 @@ export default function LanguageSwitcher({
 
   return (
     <div className={`relative ${className}`} ref={containerRef}>
-      <button
-        type="button"
-        onClick={() => setOpen((current) => !current)}
-        className="flex h-9 items-center gap-1.5 rounded-full px-2 pt-0.5 text-xs font-semibold text-primary/65 transition hover:bg-white hover:text-primary focus-visible:outline-2 focus-visible:outline-accent"
-        aria-label={t("common.language")}
-        aria-expanded={open}
-        aria-haspopup="listbox"
-      >
-        <GlobeIcon className="size-4 opacity-70" />
-        <span>{localeNames[locale].short}</span>
-        <ChevronIcon
-          className={`h-4 w-4 transition ${open ? "rotate-180" : ""}`}
-        />
-      </button>
+      <MenuTooltip label={t("common.language")} disabled={open}>
+        <button
+          type="button"
+          onClick={() => setOpen((current) => !current)}
+          className={`${headerPillClassName} flex h-9 items-center gap-1.5 px-3 pt-0.5 text-xs font-semibold text-primary/65`}
+          aria-label={t("common.language")}
+          aria-expanded={open}
+          aria-haspopup="listbox"
+        >
+          <GlobeIcon className="size-4 opacity-70" />
+          <span>{localeNames[locale].short}</span>
+          <ChevronIcon
+            className={`h-4 w-4 transition ${open ? "rotate-180" : ""}`}
+          />
+        </button>
+      </MenuTooltip>
 
       {open && (
         <div

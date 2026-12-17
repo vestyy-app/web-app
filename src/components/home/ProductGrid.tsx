@@ -53,7 +53,7 @@ export default function ProductGrid({
   return (
     <section
       id={authenticated ? "shop" : undefined}
-      className={`${compact ? "py-0" : "py-20 main-container"}`}
+      className={`${compact ? "py-0" : "py-20 w-full"}`}
     >
       <div className="mb-9 flex items-end justify-between">
         <div>

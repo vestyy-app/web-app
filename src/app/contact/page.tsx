@@ -12,7 +12,7 @@ export default function Contact() {
   return (
     <div className="min-h-screen bg-background text-primary">
       <Header />
-      <main>
+      <main className="main-container page-main">
         <ContactPage />
       </main>
       <Footer />

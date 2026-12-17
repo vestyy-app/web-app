@@ -7,3 +7,7 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+## Loading states
+
+Use `src/components/shared/Spinner.tsx` for loading indicators and the shared `Button` component’s `loading` prop for pending buttons. Do not display “Loading…” or other progress text as a loading indicator. Keep translated loading descriptions in accessible labels only.

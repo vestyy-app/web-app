@@ -4,11 +4,9 @@ import Link from "next/link"
 import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import { useTranslations } from "next-intl"
-import { Mars, Venus } from "lucide-react"
+import { Mars, Venus, Store, UserRound } from "lucide-react"
 import AuthCard from "./AuthCard"
 import styles from "./AuthPage.module.css"
-import Header from "@/components/layout/Header"
-import Footer from "@/components/layout/Footer"
 import { ArrowIcon } from "@/components/shared/Icons"
 import Input from "@/components/shared/forms/Input"
 import PasswordInput from "@/components/shared/forms/PasswordInput"
@@ -38,6 +36,7 @@ export default function AuthPage({ initialMode }: { initialMode: AuthMode }) {
   const [name, setName] = useState("")
   const [cityId, setCityId] = useState("")
   const [gender, setGender] = useState<SignupInput["gender"]>(null)
+  const [accountType, setAccountType] = useState<"REGULAR" | "PRO">("REGULAR")
   const [loginError, setLoginError] = useState("")
   const [signupError, setSignupError] = useState("")
   const cities = useApiQuery(profileApi.getCities, {
@@ -83,18 +82,26 @@ export default function AuthPage({ initialMode }: { initialMode: AuthMode }) {
         },
         ERR_EMAIL_NOT_VERIFIED: {
           action: () =>
-            router.push("/confirm-email?email=" + encodeURIComponent(email)),
+            router.push(
+              "/confirm-email?email=" +
+                encodeURIComponent(email) +
+                (new URLSearchParams(window.location.search).get("next") ===
+                "pro"
+                  ? "&next=pro"
+                  : ""),
+            ),
         },
         ERR_UNAUTHORIZED: {
           message: t("auth.login.invalidCredentials"),
           action: (error) => setLoginError(error.message),
         },
       },
-      onSuccess: () => {
+      onSuccess: ({ nextPath }) => {
         markAuthenticated()
         notifyAuthChanged()
         notify.success(t("auth.login.success"))
-        router.push("/")
+        router.push(nextPath)
+        router.refresh()
       },
     },
   )
@@ -105,12 +112,13 @@ export default function AuthPage({ initialMode }: { initialMode: AuthMode }) {
         .trim()
         .split(/\s+/)
       return authApi.signup({
+        accountType,
         firstName,
         lastName: lastName.join(" "),
         email: String(formData.get("email") ?? ""),
         password: String(formData.get("password") ?? ""),
         cityId: String(formData.get("cityId") ?? "") || null,
-        gender,
+        gender: accountType === "PRO" ? null : gender,
       })
     },
     {
@@ -135,12 +143,17 @@ export default function AuthPage({ initialMode }: { initialMode: AuthMode }) {
       },
       onSuccess: () => {
         notify.success(t("auth.register.success"))
-        router.push("/confirm-email?email=" + encodeURIComponent(email))
+        router.push(
+          "/confirm-email?email=" +
+            encodeURIComponent(email) +
+            (accountType === "PRO" ? "&next=pro" : ""),
+        )
       },
     },
   )
   const pending = login.pending || signup.pending
   const registering = mode === "register"
+  const proSignup = registering && accountType === "PRO"
   const error = registering ? signupError : loginError
   const errorId = registering ? "signup-error" : "login-error"
   const clearErrors = () => {
@@ -162,8 +175,7 @@ export default function AuthPage({ initialMode }: { initialMode: AuthMode }) {
   }
 
   return (
-    <div className="min-h-screen bg-white text-primary [&>header]:bg-white">
-      <Header />
+    <div className="min-h-dvh bg-white text-primary">
       <AuthCard
         mode={mode}
         onModeChange={switchMode}
@@ -187,6 +199,41 @@ export default function AuthPage({ initialMode }: { initialMode: AuthMode }) {
               disabled={!ready || pending}
               className="min-w-0 space-y-4"
             >
+              {registering && (
+                <fieldset className="min-w-0">
+                  <legend className="mb-2 text-sm font-bold">
+                    {t("auth.register.accountType")}
+                  </legend>
+                  <div className="grid grid-cols-2 gap-3">
+                    {([
+                      { value: "REGULAR", icon: UserRound, label: "personal" },
+                      { value: "PRO", icon: Store, label: "pro" },
+                    ] as const).map(({ value, icon: Icon, label: option }) => (
+                      <label key={value} className="relative cursor-pointer">
+                        <input
+                          type="radio"
+                          name="accountType"
+                          value={value}
+                          checked={accountType === value}
+                          onChange={() => setAccountType(value)}
+                          className="peer sr-only"
+                        />
+                        <span className="flex h-full flex-col items-start rounded-xl border border-primary/15 p-3 transition peer-checked:border-primary peer-checked:bg-[#ebe5d9] peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary peer-disabled:opacity-60">
+                          <Icon aria-hidden="true" className="mb-2 size-5" />
+                          <span className="text-sm font-bold">
+                            {t(`auth.register.accountTypes.${option}`)}
+                          </span>
+                          <span className="mt-1 text-xs leading-relaxed text-primary/65">
+                            {t(
+                              `auth.register.accountTypes.${option}Description`,
+                            )}
+                          </span>
+                        </span>
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
+              )}
               {registering && (
                 <Field id="name" label={t("auth.register.fullName")}>
                   <Input
@@ -215,57 +262,65 @@ export default function AuthPage({ initialMode }: { initialMode: AuthMode }) {
                 />
               </Field>
               {registering && (
-                <SelectInput
-                  name="cityId"
-                  label={t("settings.city")}
-                  placeholder={t("settings.cityPlaceholder")}
-                  options={(cities.data ?? []).map((city) => ({
-                    value: city.id,
-                    label: label(city.name),
-                  }))}
-                  value={cityId}
-                  onChange={(value) => {
-                    setCityId(value)
-                    clearErrors()
-                  }}
-                  disabled={cities.loading || pending}
-                />
-              )}
-              {registering && (
-                <fieldset className="min-w-0">
-                  <legend className="mb-2 text-sm font-bold">
-                    {t("auth.register.gender")}
-                  </legend>
-                  <div className="grid grid-cols-2 gap-2">
-                    {([
-                      { value: "FEMALE", icon: Venus, label: "female" },
-                      { value: "MALE", icon: Mars, label: "male" },
-                    ] as const).map(
-                      ({ value, icon: Icon, label: optionLabel }) => (
-                        <label
-                          key={optionLabel}
-                          className="relative cursor-pointer"
-                        >
-                          <input
-                            type="radio"
-                            name="gender"
-                            value={value ?? ""}
-                            checked={gender === value}
-                            onChange={() => setGender(value)}
-                            className="peer sr-only"
-                          />
-                          <span className="flex h-full min-h-12 items-center gap-2 rounded-xl border border-primary/15 px-3 py-2 text-sm font-medium transition peer-checked:border-primary peer-checked:bg-primary peer-checked:text-white peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary peer-disabled:cursor-not-allowed peer-disabled:opacity-60">
-                            <Icon
-                              aria-hidden="true"
-                              className="size-5 shrink-0"
-                            />
-                            {t(`auth.register.genders.${optionLabel}`)}
-                          </span>
-                        </label>
-                      ),
-                    )}
-                  </div>
-                </fieldset>
+                <div
+                  className={
+                    proSignup
+                      ? "grid gap-4"
+                      : "grid gap-4 @min-[420px]:grid-cols-2"
+                  }
+                >
+                  <SelectInput
+                    name="cityId"
+                    label={t("settings.city")}
+                    placeholder={t("settings.cityPlaceholder")}
+                    options={(cities.data ?? []).map((city) => ({
+                      value: city.id,
+                      label: label(city.name),
+                    }))}
+                    value={cityId}
+                    onChange={(value) => {
+                      setCityId(value)
+                      clearErrors()
+                    }}
+                    disabled={cities.loading || pending}
+                  />
+                  {!proSignup && (
+                    <fieldset className="min-w-0">
+                      <legend className="mb-2 text-sm font-bold">
+                        {t("auth.register.gender")}
+                      </legend>
+                      <div className="grid grid-cols-2 gap-2">
+                        {([
+                          { value: "FEMALE", icon: Venus, label: "female" },
+                          { value: "MALE", icon: Mars, label: "male" },
+                        ] as const).map(
+                          ({ value, icon: Icon, label: optionLabel }) => (
+                            <label
+                              key={optionLabel}
+                              className="relative cursor-pointer"
+                            >
+                              <input
+                                type="radio"
+                                name="gender"
+                                value={value ?? ""}
+                                checked={gender === value}
+                                onChange={() => setGender(value)}
+                                className="peer sr-only"
+                              />
+                              <span className="flex h-full min-h-12 items-center gap-2 rounded-xl border border-primary/15 px-3 py-2 text-sm font-medium transition peer-checked:border-primary peer-checked:bg-primary peer-checked:text-white peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary peer-disabled:cursor-not-allowed peer-disabled:opacity-60">
+                                <Icon
+                                  aria-hidden="true"
+                                  className="size-5 shrink-0"
+                                />
+                                {t(`auth.register.genders.${optionLabel}`)}
+                              </span>
+                            </label>
+                          ),
+                        )}
+                      </div>
+                    </fieldset>
+                  )}
+                </div>
               )}
               <Field
                 id="password"
@@ -351,7 +406,6 @@ export default function AuthPage({ initialMode }: { initialMode: AuthMode }) {
           </div>
         </div>
       </AuthCard>
-      <Footer />
     </div>
   )
 }

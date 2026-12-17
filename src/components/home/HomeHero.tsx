@@ -4,7 +4,7 @@ import CallToAction from "./CallToAction"
 
 export default function HomeHero() {
   return (
-    <div className="main-container mt-3">
+    <div className="w-full">
       <CallToAction authenticated compact tone="orange" />
     </div>
   )

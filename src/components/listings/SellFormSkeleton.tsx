@@ -2,7 +2,7 @@ import Skeleton, { SkeletonGroup } from "@/components/shared/Skeleton"
 
 export default function SellFormSkeleton() {
   return (
-    <SkeletonGroup className="mx-auto max-w-3xl">
+    <SkeletonGroup className="w-full">
       <div className="mb-6 grid grid-cols-5 gap-1.5 sm:gap-3">
         {Array.from({ length: 5 }, (_, index) => (
           <div
