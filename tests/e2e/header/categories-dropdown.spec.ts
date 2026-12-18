@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test"
+import en from "../../../src/i18n/dictionaries/en"
 import { HeaderComponent } from "../../pages/HeaderComponent"
 
 test.describe("Header Categories Dropdown", () => {
@@ -35,7 +36,7 @@ test("all categories opens public latest listings on desktop", async ({
   await page.goto("/")
   await page
     .locator("header nav")
-    .getByRole("link", { name: "All categories", exact: true })
+    .getByRole("link", { name: en.header.allCategories, exact: true })
     .click()
   await expect(page).toHaveURL(/\/latest$/)
   await expect(

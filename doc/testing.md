@@ -19,10 +19,10 @@ npm run test:e2e:ui
 npm run test:e2e:headed
 npx playwright show-report
 npx tsc --noEmit
-npx oxfmt --check .
+npm run lint
 ```
 
-`npm run lint` currently invokes the removed `next lint` command; CI uses the formatter check above. The Playwright config discovers `tests/e2e` only. To run the small metadata cache unit suite separately:
+`npm run lint` runs `oxfmt --check .`; CI uses the same command. Next.js 16 no longer provides `next lint`. The Playwright config discovers `tests/e2e` only. To run the small metadata cache unit suite separately:
 
 Create a temporary config in the repository root that imports the main config, overrides `testDir: "./tests/unit"`, and sets `webServer: undefined`, then run `npx playwright test --config=<that-file>`. Remove the temporary config afterward. There is currently no dedicated unit-test npm script.
 

@@ -103,7 +103,10 @@ export default function CategoryGrid() {
                   </div>
                   <div className="flex items-center justify-between border-b border-black/20 py-4">
                     <span className="font-bold">{label(category.name)}</span>
-                    <AnimatedArrowIcon size={16} className="transition group-hover:translate-x-1" />
+                    <AnimatedArrowIcon
+                      size={16}
+                      className="transition group-hover:translate-x-1"
+                    />
                   </div>
                 </Link>
               </div>

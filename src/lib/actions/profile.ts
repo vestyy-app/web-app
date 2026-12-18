@@ -56,7 +56,7 @@ export async function getStaticDataAction(): Promise<ApiResult<StaticData>> {
         "/api/categories",
         {
           ...metadataOptions,
-          headers: { ...metadataOptions.headers, "Accept-Language": "en" },
+          headers: { "Accept-Language": "en" },
         },
         false,
       ),
@@ -190,7 +190,7 @@ export async function getCategoriesAction(): Promise<ApiResult<Category[]>> {
       "/api/categories",
       {
         ...metadataOptions,
-        headers: { ...metadataOptions.headers, "Accept-Language": "en" },
+        headers: { "Accept-Language": "en" },
       },
       false,
     )

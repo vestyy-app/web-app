@@ -8,7 +8,7 @@
     "dev:prod": "API_URL=https://api.vestyy.com NEXT_PUBLIC_API_URL=https://api.vestyy.com NEXT_PUBLIC_APPSYNC_EVENTS_HTTP_ENDPOINT=https://appsync.vestyy.com/event NEXT_PUBLIC_APPSYNC_EVENTS_WEBSOCKET_ENDPOINT=wss://appsync.vestyy.com/event/realtime NEXT_PUBLIC_APP_ENV=prod next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint",
+    "lint": "oxfmt --check .",
     "format": "oxfmt",
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",

@@ -12,7 +12,6 @@ import { getProfileImageUrl } from "@/lib/profile-images"
 import { useMetadataLabel } from "@/hooks/use-metadata-label"
 import { useTranslations } from "next-intl"
 import Link from "next/link"
-import Image from "next/image"
 import { useEffect, useRef, useState } from "react"
 
 const fallbackImage = "/listing-image-unavailable.png"
@@ -149,25 +148,28 @@ export default function ProductCard({
   }, [image, showFallback])
 
   const cardImage = (
-    <Image
+    <img
       key={image}
-      src={showFallback ? fallbackImage : image!}
-      alt={product.title}
-      fill
+      ref={imageRef}
+      src={showFallback ? fallbackImage : image}
+      srcSet={responsive ? `${mobileImage} 480w, ${image} 960w` : undefined}
       sizes={
-        layout === "row"
-          ? "(min-width: 640px) 80px, 64px"
-          : "(max-width: 639px) 50vw, (min-width: 1280px) 15vw, (min-width: 1024px) 20vw, (min-width: 768px) 30vw, 320px"
+        responsive
+          ? layout === "row"
+            ? "80px"
+            : "(max-width: 639px) 50vw, 480px"
+          : undefined
       }
+      alt={product.title}
       onError={
         showFallback
           ? undefined
-          : () => setFailedImages((failed) => [...failed, image!])
+          : () => setFailedImages((failed) => [...failed, image])
       }
       className={
         showFallback
-          ? "object-contain"
-          : "object-cover"
+          ? "h-full w-full object-contain"
+          : "h-full w-full object-cover"
       }
     />
   )

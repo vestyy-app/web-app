@@ -15,6 +15,7 @@ export default function ListingGallery({
   title: string
 }) {
   const t = useTranslations("listingDetail")
+  const [interactive, setInteractive] = useState(false)
   const [active, setActive] = useState<number | null>(null)
   const [failed, setFailed] = useState<string[]>([])
   const touchStart = useRef<{
@@ -24,6 +25,10 @@ export default function ListingGallery({
   const visible = photos.slice(0, 5)
   const count = visible.length
   const columns = count > 1 ? "grid-cols-4" : "grid-cols-1"
+
+  useEffect(() => {
+    setInteractive(true)
+  }, [])
 
   function tileLayout(index: number) {
     if (count <= 1) return ""
@@ -104,6 +109,7 @@ export default function ListingGallery({
                   total: photos.length,
                 })}
                 aria-haspopup="dialog"
+                disabled={!interactive}
                 onClick={() => setActive(index)}
                 className={`group relative min-h-0 min-w-0 cursor-zoom-in overflow-hidden focus-visible:z-10 focus-visible:outline-4 focus-visible:-outline-offset-4 focus-visible:outline-accent ${tileLayout(
                   index,

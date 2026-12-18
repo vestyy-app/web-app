@@ -25,7 +25,7 @@ Node.js 22, then `npm install`. See [project.md](../project.md) for env vars.
 
 ## CI
 
-CI runs `npx oxfmt --check .` (not `next lint`). Build before running e2e in CI mode — see [testing.md](../testing.md).
+CI runs `npm run lint` (`oxfmt --check .`). Build before running e2e in CI mode — see [testing.md](../testing.md).
 
 ## Troubleshooting
 

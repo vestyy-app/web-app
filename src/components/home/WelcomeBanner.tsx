@@ -19,7 +19,7 @@ export default function WelcomeBanner() {
           className="object-cover opacity-40"
         />
         <div className="absolute inset-0 bg-gradient-to-b from-black/80 via-black/40 to-black/5" />
-        
+
         <div className="relative z-10 mx-auto w-full max-w-[1440px]">
           <div className="max-w-2xl">
             <h1 className="text-3xl font-black tracking-[-0.04em] sm:text-5xl lg:text-6xl">
@@ -33,12 +33,18 @@ export default function WelcomeBanner() {
             </p>
             <div className="mt-8 flex flex-wrap gap-4">
               <Button className="h-11 rounded-full bg-white px-8 text-sm font-bold text-black transition-colors hover:bg-white/90 sm:h-12 sm:px-10 sm:text-base">
-                <Link href="/shop" className="flex h-full w-full items-center justify-center">
+                <Link
+                  href="/shop"
+                  className="flex h-full w-full items-center justify-center"
+                >
                   {t("banner.primaryAction")}
                 </Link>
               </Button>
               <Button className="h-11 rounded-full border-2 border-white bg-transparent px-8 text-sm font-bold text-white transition-colors hover:bg-white hover:text-black sm:h-12 sm:px-10 sm:text-base">
-                <Link href="/sell" className="flex h-full w-full items-center justify-center">
+                <Link
+                  href="/sell"
+                  className="flex h-full w-full items-center justify-center"
+                >
                   {t("banner.secondaryAction")}
                 </Link>
               </Button>

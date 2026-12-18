@@ -293,7 +293,10 @@ export default function Header({
                 {t("header.allCategories")} <ArrowIcon className="h-4 w-4" />
               </Link>
               {categories.map((parent, index) => (
-                <div key={parent.id} className="group h-full flex items-center gap-5 sm:gap-8">
+                <div
+                  key={parent.id}
+                  className="group h-full flex items-center gap-5 sm:gap-8"
+                >
                   <Link
                     href={categoryHref(parent.name)}
                     className="flex h-full items-center hover:text-deep-accent"
@@ -302,7 +305,10 @@ export default function Header({
                   </Link>
 
                   {index < categories.length - 1 && (
-                    <div className="h-4 w-px bg-primary/10" aria-hidden="true" />
+                    <div
+                      className="h-4 w-px bg-primary/10"
+                      aria-hidden="true"
+                    />
                   )}
 
                   {parent.subCategories && parent.subCategories.length > 0 && (

@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test"
+import en from "../../../src/i18n/dictionaries/en"
 import { setupAuthenticatedSession } from "../../helpers/api-mock"
 
 test.use({ viewport: { width: 390, height: 844 } })
@@ -44,7 +45,9 @@ test("mobile navigation fills the viewport and restores the page when dismissed"
     .poll(() => page.evaluate(() => document.body.style.overflow))
     .not.toBe("hidden")
   await toggle.click()
-  await menu.getByRole("link", { name: "All categories", exact: true }).click()
+  await menu
+    .getByRole("link", { name: en.header.allCategories, exact: true })
+    .click()
   await expect(page).toHaveURL(/\/latest$/)
   await expect(
     page.getByRole("heading", { name: "Latest listings", exact: true }),

@@ -237,7 +237,8 @@ const ar: Dictionary = {
       banner: {
         titlePrefix: "مرحبًا بك في ",
         titleBrand: "Vestyy",
-        subtitle: "اكتشف آخر الصيحات من المجتمع المغربي وأعطِ خزانة ملابسك حياة ثانية.",
+        subtitle:
+          "اكتشف آخر الصيحات من المجتمع المغربي وأعطِ خزانة ملابسك حياة ثانية.",
         primaryAction: "تسوق الآن",
         secondaryAction: "بيع قطعة",
       },
