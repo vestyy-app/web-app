@@ -52,7 +52,14 @@ type PreferencesResponse = z.infer<typeof PreferencesResponseSchema>
 export async function getStaticDataAction(): Promise<ApiResult<StaticData>> {
   return runAction(async () => {
     const [categories, cities, sizes] = await Promise.all([
-      request<Category[]>("/api/categories", metadataOptions, false),
+      request<Category[]>(
+        "/api/categories",
+        {
+          ...metadataOptions,
+          headers: { ...metadataOptions.headers, "Accept-Language": "en" },
+        },
+        false,
+      ),
       request<City[]>("/api/cities", metadataOptions, false),
       request<SizeGroup[]>("/api/sizes", metadataOptions, false),
     ])
@@ -181,7 +188,10 @@ export async function getCategoriesAction(): Promise<ApiResult<Category[]>> {
   return runAction(async () => {
     const categories = await request<Category[]>(
       "/api/categories",
-      metadataOptions,
+      {
+        ...metadataOptions,
+        headers: { ...metadataOptions.headers, "Accept-Language": "en" },
+      },
       false,
     )
     return categories

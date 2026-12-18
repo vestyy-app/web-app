@@ -85,7 +85,8 @@ const en: Dictionary = {
     openMenu: "Open menu",
     closeMenu: "Close menu",
     categoriesAria: "Categories",
-    allCategories: "All categories",
+    allCategories: "Browse all categories",
+    showAll: "Show all",
     mobileSearchPlaceholder: "Search...",
     buy: "Buy",
     sellItem: "Sell an item",
@@ -234,6 +235,16 @@ const en: Dictionary = {
       members: "10,000+ members",
       cities: "12 active cities",
       fees: "0% listing fees",
+    },
+    welcome: {
+      banner: {
+        titlePrefix: "Welcome to ",
+        titleBrand: "Vestyy",
+        subtitle:
+          "Discover the latest finds from the Moroccan community and give your wardrobe a second life.",
+        primaryAction: "Shop now",
+        secondaryAction: "Sell an item",
+      },
     },
     banner: {
       eyebrow: "Good finds. New stories.",

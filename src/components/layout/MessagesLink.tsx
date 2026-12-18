@@ -6,6 +6,7 @@ import PanelButton from "@/components/shared/PanelButton"
 import { useChatPanel } from "@/components/chats/ChatPanelProvider"
 import { useTranslations } from "next-intl"
 import { MessageIcon } from "@/components/shared/Icons"
+import { MessagesIcon as AnimatedMessagesIcon } from "iconimotion"
 import CountBadge from "@/components/shared/CountBadge"
 import { useRealtimeChat } from "@/components/shared/RealtimeProvider"
 import { headerActionClassName } from "./header-styles"
@@ -39,7 +40,7 @@ export default function MessagesLink({
             : `${headerActionClassName} hidden lg:flex`
         }
       >
-        <MessageIcon className="size-5 shrink-0" />
+        <AnimatedMessagesIcon size={20} className="shrink-0" />
         {menu && t("title")}
         <CountBadge count={unreadCount} inline={menu} />
       </PanelButton>

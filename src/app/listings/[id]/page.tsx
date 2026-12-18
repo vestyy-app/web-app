@@ -14,7 +14,7 @@ import {
 import SellerHoverCard from "@/components/shared/SellerHoverCard"
 import PublishedDate from "@/components/shared/PublishedDate"
 import { getProfileImageUrl } from "@/lib/profile-images"
-import { ArrowIcon, FemaleIcon, MaleIcon } from "@/components/shared/Icons"
+import { ArrowIcon } from "@/components/shared/Icons"
 import { AUTH_INDICATOR_COOKIE } from "@/constants/auth"
 import { getListingAction } from "@/lib/actions/listings"
 import { getCategoriesAction } from "@/lib/actions/profile"
@@ -271,12 +271,6 @@ export default async function ListingPage({
                       {t("preferences.gender")}
                     </dt>
                     <dd className="flex items-center gap-2 font-bold">
-                      {gender === "MALE" && (
-                        <MaleIcon className="size-5 shrink-0 text-blue-600" />
-                      )}
-                      {gender === "FEMALE" && (
-                        <FemaleIcon className="size-5 shrink-0 text-pink-600" />
-                      )}
                       {gender === "MALE" ||
                       gender === "FEMALE" ||
                       gender === "UNISEX"

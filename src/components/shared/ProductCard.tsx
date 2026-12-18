@@ -12,6 +12,7 @@ import { getProfileImageUrl } from "@/lib/profile-images"
 import { useMetadataLabel } from "@/hooks/use-metadata-label"
 import { useTranslations } from "next-intl"
 import Link from "next/link"
+import Image from "next/image"
 import { useEffect, useRef, useState } from "react"
 
 const fallbackImage = "/listing-image-unavailable.png"
@@ -148,35 +149,32 @@ export default function ProductCard({
   }, [image, showFallback])
 
   const cardImage = (
-    <img
+    <Image
       key={image}
-      ref={imageRef}
-      src={showFallback ? fallbackImage : image}
-      srcSet={responsive ? `${mobileImage} 480w, ${image} 960w` : undefined}
-      sizes={
-        responsive
-          ? layout === "row"
-            ? "80px"
-            : "(max-width: 639px) 50vw, 480px"
-          : undefined
-      }
+      src={showFallback ? fallbackImage : image!}
       alt={product.title}
+      fill
+      sizes={
+        layout === "row"
+          ? "(min-width: 640px) 80px, 64px"
+          : "(max-width: 639px) 50vw, (min-width: 1280px) 15vw, (min-width: 1024px) 20vw, (min-width: 768px) 30vw, 320px"
+      }
       onError={
         showFallback
           ? undefined
-          : () => setFailedImages((failed) => [...failed, image])
+          : () => setFailedImages((failed) => [...failed, image!])
       }
       className={
         showFallback
-          ? "h-full w-full object-contain"
-          : "h-full w-full object-cover"
+          ? "object-contain"
+          : "object-cover"
       }
     />
   )
   if (layout === "row") {
     return (
       <article className="group relative flex min-w-0 items-center gap-3 border-b border-black/10 py-3">
-        <div className="size-16 shrink-0 overflow-hidden rounded-xl bg-[#e9ecf0] sm:size-20">
+        <div className="relative size-16 shrink-0 overflow-hidden rounded-xl bg-[#e9ecf0] sm:size-20">
           {cardImage}
         </div>
         <div className="min-w-0 flex-1">
@@ -224,7 +222,7 @@ export default function ProductCard({
   return (
     <article className="group relative flex min-w-0 flex-col">
       <div
-        className={`relative shrink-0 ${
+        className={`relative shrink-0 rounded-2xl ${
           compactImage ? "aspect-square" : "aspect-[4/5]"
         } overflow-hidden ${showFallback ? "bg-[#e9ecf0]" : "bg-[#e9e4d9]"}`}
       >

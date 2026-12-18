@@ -16,6 +16,7 @@ import NotificationsDrawer from "@/components/notifications/NotificationsDrawer"
 import { AUTH_INDICATOR_COOKIE, AUTH_TOKEN_COOKIE } from "@/constants/auth"
 import { localeDirection, type Locale } from "@/i18n/config"
 import { TooltipProvider } from "@/components/ui/tooltip"
+import { IconiMotionProvider } from "iconimotion"
 import FirstVisitTour from "@/components/onboarding/FirstVisitTour"
 import StoreInvitationsProvider from "@/components/pro/StoreInvitationsProvider"
 import "./globals.css"
@@ -65,29 +66,31 @@ export default async function RootLayout({
       <body>
         <Analytics />
         <NextIntlClientProvider>
-          <TooltipProvider>
-            <GlobalLoadingProvider>
-              <ChatPanelProvider>
-                <OffersPanelProvider>
-                  <NotificationsPanelProvider>
-                    <NotificationProvider>
-                      <SessionBootstrap needsRefresh={needsRefresh}>
-                        <RealtimeProvider>
-                          <StoreInvitationsProvider>
-                            <FirstVisitTour />
-                            {children}
-                            <ChatDrawer />
-                            <OffersDrawer />
-                            <NotificationsDrawer />
-                          </StoreInvitationsProvider>
-                        </RealtimeProvider>
-                      </SessionBootstrap>
-                    </NotificationProvider>
-                  </NotificationsPanelProvider>
-                </OffersPanelProvider>
-              </ChatPanelProvider>
-            </GlobalLoadingProvider>
-          </TooltipProvider>
+          <IconiMotionProvider>
+            <TooltipProvider>
+              <GlobalLoadingProvider>
+                <ChatPanelProvider>
+                  <OffersPanelProvider>
+                    <NotificationsPanelProvider>
+                      <NotificationProvider>
+                        <SessionBootstrap needsRefresh={needsRefresh}>
+                          <RealtimeProvider>
+                            <StoreInvitationsProvider>
+                              <FirstVisitTour />
+                              {children}
+                              <ChatDrawer />
+                              <OffersDrawer />
+                              <NotificationsDrawer />
+                            </StoreInvitationsProvider>
+                          </RealtimeProvider>
+                        </SessionBootstrap>
+                      </NotificationProvider>
+                    </NotificationsPanelProvider>
+                  </OffersPanelProvider>
+                </ChatPanelProvider>
+              </GlobalLoadingProvider>
+            </TooltipProvider>
+          </IconiMotionProvider>
         </NextIntlClientProvider>
       </body>
     </html>

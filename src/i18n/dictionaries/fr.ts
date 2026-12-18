@@ -85,7 +85,8 @@ const fr = {
     openMenu: "Ouvrir le menu",
     closeMenu: "Fermer le menu",
     categoriesAria: "Catégories",
-    allCategories: "Toutes les catégories",
+    allCategories: "Parcourir toutes les catégories",
+    showAll: "Tout afficher",
     mobileSearchPlaceholder: "Rechercher...",
     buy: "Acheter",
     sellItem: "Vendre un article",
@@ -235,6 +236,16 @@ const fr = {
       members: "10 000+ membres",
       cities: "12 villes actives",
       fees: "0% frais de mise en ligne",
+    },
+    welcome: {
+      banner: {
+        titlePrefix: "Bienvenue sur ",
+        titleBrand: "Vestyy",
+        subtitle:
+          "Découvrez les dernières pépites de la communauté marocaine et donnez une seconde vie à votre dressing.",
+        primaryAction: "Acheter maintenant",
+        secondaryAction: "Vendre un article",
+      },
     },
     banner: {
       eyebrow: "De belles pièces. De nouvelles histoires.",

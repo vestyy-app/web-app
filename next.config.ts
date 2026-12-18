@@ -15,7 +15,12 @@ const nextConfig: NextConfig = {
       {
         protocol: "https",
         hostname: "static.vestyy.com",
-        pathname: "/static/**",
+        pathname: "/**",
+      },
+      {
+        protocol: "https",
+        hostname: "dev.static.vestyy.com",
+        pathname: "/**",
       },
     ],
   },

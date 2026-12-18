@@ -11,6 +11,16 @@ Project documentation lives in [`doc/`](doc/README.md):
 
 Repository agent instructions remain in [AGENTS.md](AGENTS.md).
 
+### Local Run with Production API
+
+To run the application locally while pointing to the production API and assets:
+
+```bash
+npm run dev:prod
+```
+
+This is useful for testing with real data without deploying.
+
 ### Password reset
 
 The sign-in form links to `/forgot-password`. After requesting a code, users

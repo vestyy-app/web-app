@@ -19,6 +19,54 @@ function Icon({ children, ...props }: IconProps & { children: ReactNode }) {
   )
 }
 
+export const BagIcon = (props: IconProps) => (
+  <Icon {...props}>
+    <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
+    <path d="M3 6h18" />
+    <path d="M16 10a4 4 0 0 1-8 0" />
+  </Icon>
+)
+
+export const WatchIcon = (props: IconProps) => (
+  <Icon {...props}>
+    <circle cx="12" cy="12" r="7" />
+    <polyline points="12 9 12 12 13.5 13.5" />
+    <path d="M16.51 7.16 12.18 2.14a2 2 0 0 0-3.09 0L4.73 7.17" />
+    <path d="M16.51 16.84 12.18 21.86a2 2 0 0 1-3.09 0L4.73 16.83" />
+  </Icon>
+)
+
+export const GlassesIcon = (props: IconProps) => (
+  <Icon {...props}>
+    <circle cx="6" cy="15" r="4" />
+    <circle cx="18" cy="15" r="4" />
+    <path d="M14 15a2 2 0 0 0-4 0" />
+    <path d="M2.5 13 5 7c.7-1.3 1.4-2 3-2" />
+    <path d="M21.5 13 19 7c-.7-1.3-1.4-2-3-2" />
+  </Icon>
+)
+
+export const ShirtIcon = (props: IconProps) => (
+  <Icon {...props}>
+    <path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.62 1.96V10a2 2 0 0 0 2 2h2v8a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-8h2a2 2 0 0 0 2-2V5.42a2 2 0 0 0-1.62-1.96Z" />
+    <path d="M12 5V2" />
+  </Icon>
+)
+
+export const PantsIcon = (props: IconProps) => (
+  <Icon {...props}>
+    <path d="M14 2 9.5 22H4l2-20h8Z" />
+    <path d="M10 2 14.5 22h5.5l-2-20h-8Z" />
+  </Icon>
+)
+
+export const DressIcon = (props: IconProps) => (
+  <Icon {...props}>
+    <path d="M12 2a4 4 0 0 1 4 4c0 2-2 3-2 3s2 1 2 5v6a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-6c0-4 2-5 2-5s-2-1-2-3a4 4 0 0 1 4-4Z" />
+    <path d="m14 9-2 2-2-2" />
+  </Icon>
+)
+
 export const MaleIcon = (props: IconProps) => (
   <Icon {...props}>
     <circle cx="9" cy="15" r="5" />
@@ -78,7 +126,8 @@ export const ClockIcon = (props: IconProps) => (
 )
 export const ArrowIcon = (props: IconProps) => (
   <Icon {...props} data-icon="arrow">
-    <path d="M5 12h14M13 6l6 6-6 6" />
+    <path d="M5 12h14M13 6l6 6-6 6" className="rtl:hidden" />
+    <path d="M19 12H5M11 6l-6 6 6 6" className="hidden rtl:block" />
   </Icon>
 )
 export const GlobeIcon = (props: IconProps) => (

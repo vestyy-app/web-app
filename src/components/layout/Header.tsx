@@ -4,11 +4,16 @@ import { useMetadataLabel } from "@/hooks/use-metadata-label"
 import { useState, useEffect, useRef } from "react"
 import {
   MessageIcon,
+  ArrowIcon,
   ChevronIcon,
   PinIcon,
   CloseIcon,
   BellIcon,
 } from "@/components/shared/Icons"
+import {
+  BellIcon as AnimatedBellIcon,
+  MessagesIcon as AnimatedMessagesIcon,
+} from "iconimotion"
 import { useNotificationsPanel } from "@/components/notifications/NotificationsPanelProvider"
 import MessagesLink from "@/components/layout/MessagesLink"
 import OffersLink from "@/components/layout/OffersLink"
@@ -179,7 +184,7 @@ export default function Header({
             width={809}
             height={308}
             sizes="(min-width: 640px) 128px, 112px"
-            preload
+            priority
             className="h-auto w-28 sm:w-32"
           />
         </Link>
@@ -283,12 +288,12 @@ export default function Header({
             >
               <Link
                 href="/latest"
-                className="flex h-full items-center gap-1.5 text-deep-accent"
+                className="flex h-full items-center gap-1.5 border-e border-primary/10 pe-5 text-deep-accent sm:pe-8"
               >
-                {t("header.allCategories")} <ChevronIcon className="h-4 w-4" />
+                {t("header.allCategories")} <ArrowIcon className="h-4 w-4" />
               </Link>
-              {categories.map((parent) => (
-                <div key={parent.id} className="group h-full">
+              {categories.map((parent, index) => (
+                <div key={parent.id} className="group h-full flex items-center gap-5 sm:gap-8">
                   <Link
                     href={categoryHref(parent.name)}
                     className="flex h-full items-center hover:text-deep-accent"
@@ -296,21 +301,35 @@ export default function Header({
                     {label(parent.name)}
                   </Link>
 
+                  {index < categories.length - 1 && (
+                    <div className="h-4 w-px bg-primary/10" aria-hidden="true" />
+                  )}
+
                   {parent.subCategories && parent.subCategories.length > 0 && (
                     <div className="absolute top-full end-0 start-0 hidden border-t border-black/10 bg-background shadow-[0_22px_50px_rgba(0,0,0,0.16)] group-hover:block">
-                      <div className="main-container py-10">
-                        <ul className="grid grid-flow-col grid-rows-4 gap-x-8 gap-y-4 text-[13px] font-medium tracking-normal normal-case text-black/60">
-                          {parent.subCategories.map((child) => (
+                      <div className="main-container py-6">
+                        <ul className="grid grid-flow-col grid-rows-5 gap-x-20 gap-y-3 text-[13px] font-medium tracking-normal normal-case text-black/60">
+                          {parent.subCategories.slice(0, 14).map((child) => (
                             <li key={child.id}>
                               <Link
                                 href={categoryHref(parent.name, child.name)}
                                 title={label(child.name)}
-                                className="block truncate hover:text-deep-accent hover:underline"
+                                className="group/item flex flex-row rtl:flex-row-reverse items-center justify-between truncate hover:text-deep-accent hover:underline"
                               >
                                 {label(child.name)}
+                                <ArrowIcon className="h-3 w-3 text-black/20 transition-colors group-hover/item:text-black" />
                               </Link>
                             </li>
                           ))}
+                          <li>
+                            <Link
+                              href={categoryHref(parent.name)}
+                              className="group/item flex flex-row rtl:flex-row-reverse items-center justify-between truncate text-deep-accent hover:underline"
+                            >
+                              {t("header.showAll")}
+                              <ArrowIcon className="h-3 w-3 transition-colors group-hover/item:text-black" />
+                            </Link>
+                          </li>
                         </ul>
                       </div>
                     </div>
@@ -347,6 +366,7 @@ export default function Header({
                 alt="Vestyy"
                 width={809}
                 height={308}
+                priority
                 className="h-auto w-28"
               />
             </Link>
@@ -460,7 +480,7 @@ export default function Header({
                     }}
                     className="col-span-2 flex items-center gap-3 rounded-2xl border border-primary/8 bg-white px-4 py-4 text-start"
                   >
-                    <BellIcon className="size-5" />
+                    <AnimatedBellIcon size={20} />
                     {t("notifications.title")}
                   </button>
                 </>
@@ -470,7 +490,7 @@ export default function Header({
                   onClick={() => setMobileOpen(false)}
                   className="col-span-2 flex items-center gap-3 rounded-2xl border border-primary/8 bg-background/50 px-4 py-4"
                 >
-                  <MessageIcon className="size-5 text-primary/60" />
+                  <AnimatedMessagesIcon size={20} className="text-primary/60" />
                   {t("header.buy")}
                 </Link>
               )}
@@ -482,9 +502,12 @@ export default function Header({
             >
               <Link
                 href="/latest"
-                className="mb-3 block text-sm font-black text-deep-accent"
+                className="mb-3 flex flex-row rtl:flex-row-reverse items-center justify-between text-sm font-black text-deep-accent"
               >
-                {t("header.allCategories")}
+                <span className="flex items-center gap-2">
+                  {t("header.allCategories")}
+                </span>
+                <ArrowIcon className="h-4 w-4" />
               </Link>
               {loading ? (
                 <HeaderNavSkeleton />
@@ -508,11 +531,20 @@ export default function Header({
                         <Link
                           key={child.id}
                           href={categoryHref(parent.name, child.name)}
-                          className="rounded-lg px-3 py-2.5 hover:bg-white"
+                          className="group/item flex flex-row rtl:flex-row-reverse items-center justify-between rounded-lg px-3 py-2.5 hover:bg-white"
                         >
                           {label(child.name)}
+                          <ArrowIcon className="h-3 w-3 text-black/20 transition-colors group-hover/item:text-black" />
                         </Link>
                       ))}
+                      <Link
+                        key={`show-all-${parent.id}`}
+                        href={categoryHref(parent.name)}
+                        className="group/item flex flex-row rtl:flex-row-reverse items-center justify-between rounded-lg px-3 py-2.5 font-bold text-deep-accent hover:bg-white"
+                      >
+                        {t("header.showAll")}
+                        <ArrowIcon className="h-3 w-3 transition-colors group-hover/item:text-black" />
+                      </Link>
                     </div>
                   </details>
                 ))

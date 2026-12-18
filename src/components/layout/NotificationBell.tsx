@@ -5,6 +5,7 @@ import MenuTooltip from "./MenuTooltip"
 import { useEffect, useId, useRef, useState } from "react"
 import { useTranslations } from "next-intl"
 import { BellIcon, CloseIcon } from "@/components/shared/Icons"
+import { BellIcon as AnimatedBellIcon } from "iconimotion"
 import NotificationFeed from "@/components/notifications/NotificationFeed"
 import { useNotificationsPanel } from "@/components/notifications/NotificationsPanelProvider"
 import { useRealtimeNotifications } from "@/components/shared/RealtimeProvider"
@@ -58,7 +59,7 @@ export default function NotificationBell({ onOpen }: { onOpen?: () => void }) {
             setOpen(!open)
           }}
         >
-          <BellIcon className="size-5" />
+          <AnimatedBellIcon size={20} />
           <CountBadge count={unreadCount} />
         </button>
       </MenuTooltip>

@@ -31,7 +31,8 @@ The dev AppSync domain must be deployed through `aws-infra` before realtime conn
 Listing and profile images use CloudFront: `https://dev.static.vestyy.com` in development and `https://static.vestyy.com` in production. The environment defaults to `NODE_ENV`. Set `NEXT_PUBLIC_APP_ENV=dev` or `NEXT_PUBLIC_APP_ENV=prod` at build time to explicitly select the asset environment (for example, use `dev` for a staging deployment built with `next build`). The values `development` and `production` also work. Set `NEXT_PUBLIC_LISTING_ASSETS_BASE_URL` at build time to override the asset URL entirely.
 
 ```bash
-npm run dev        # localhost:3000
+npm run dev        # localhost:3000 (local API)
+npm run dev:prod   # localhost:3000 (production API)
 npm run build && npm run start
 npx oxfmt --check .
 ```

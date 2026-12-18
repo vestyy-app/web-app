@@ -5,6 +5,7 @@ import MenuTooltip from "./MenuTooltip"
 import PanelButton from "@/components/shared/PanelButton"
 import { useTranslations } from "next-intl"
 import { OfferIcon } from "@/components/shared/Icons"
+import { TagIcon as AnimatedOfferIcon } from "iconimotion"
 import { headerActionClassName } from "./header-styles"
 import { useOffersPanel } from "@/components/offers/OffersPanelProvider"
 import { useRealtimeNotifications } from "@/components/shared/RealtimeProvider"
@@ -38,7 +39,7 @@ export default function OffersLink({
             : `${headerActionClassName} hidden w-auto gap-2 px-3.5 pt-0 text-sm font-semibold lg:flex lg:w-auto`
         }
       >
-        {menu && <OfferIcon className="size-5 shrink-0" />}
+        {menu && <AnimatedOfferIcon size={20} className="shrink-0" />}
         <span className="inline-flex items-center gap-2" dir="ltr">
           {count > 0 && (
             <span

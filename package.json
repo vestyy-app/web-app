@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "next dev",
+    "dev:prod": "API_URL=https://api.vestyy.com NEXT_PUBLIC_API_URL=https://api.vestyy.com NEXT_PUBLIC_APPSYNC_EVENTS_HTTP_ENDPOINT=https://appsync.vestyy.com/event NEXT_PUBLIC_APPSYNC_EVENTS_WEBSOCKET_ENDPOINT=wss://appsync.vestyy.com/event/realtime NEXT_PUBLIC_APP_ENV=prod next dev",
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
@@ -27,6 +28,7 @@
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "embla-carousel-react": "^8.6.0",
+    "iconimotion": "^2.3.0",
     "lucide-react": "^1.89.0",
     "next": "16.4.5",
     "next-intl": "^4.14.9",

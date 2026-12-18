@@ -2,11 +2,13 @@
 // Only show root categories in the grid
 import { useMetadataLabel } from "@/hooks/use-metadata-label"
 import Link from "next/link"
+import Image from "next/image"
 import { getCategoryImage } from "@/lib/category-images"
 import { categoryHref } from "@/lib/category-utils"
 import React, { useCallback } from "react"
 import useEmblaCarousel from "embla-carousel-react"
 import { ArrowIcon, ChevronIcon } from "@/components/shared/Icons"
+import { ArrowRightIcon as AnimatedArrowIcon } from "iconimotion"
 import Skeleton, { SkeletonGroup } from "@/components/shared/Skeleton"
 import { profileApi } from "@/lib/api"
 import { useApiQuery } from "@/hooks/use-api-query"
@@ -88,18 +90,20 @@ export default function CategoryGrid() {
                   href={categoryHref(category.name)}
                   className="group block"
                 >
-                  <div className="aspect-[4/5] overflow-hidden rounded-t-[6rem] bg-gray-200">
+                  <div className="relative aspect-[4/5] overflow-hidden rounded-t-[6rem] bg-gray-200">
                     {getCategoryImage(category) && (
-                      <img
+                      <Image
                         src={getCategoryImage(category)!}
                         alt=""
-                        className="h-full w-full object-cover mix-blend-multiply transition duration-500 group-hover:scale-105"
+                        fill
+                        sizes="(min-width: 1280px) 15vw, (min-width: 1024px) 20vw, (min-width: 768px) 30vw, (min-width: 640px) 40vw, 70vw"
+                        className="object-cover mix-blend-multiply transition duration-500 group-hover:scale-105"
                       />
                     )}
                   </div>
                   <div className="flex items-center justify-between border-b border-black/20 py-4">
                     <span className="font-bold">{label(category.name)}</span>
-                    <ArrowIcon className="h-4 w-4 transition group-hover:translate-x-1" />
+                    <AnimatedArrowIcon size={16} className="transition group-hover:translate-x-1" />
                   </div>
                 </Link>
               </div>
