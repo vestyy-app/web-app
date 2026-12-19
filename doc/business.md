@@ -56,6 +56,34 @@ Chat unread counts are browser-tab state stored in `sessionStorage` per user, ra
 
 Authentication uses access and refresh cookies, plus an authenticated indicator for UI state. Expired or missing access tokens can be renewed with a valid refresh token. Rejected refresh credentials clear the session; protected flows redirect or request sign-in. Profile editing includes preferences, city and profile-image upload, with validation and visible failure recovery.
 
+### Stores, invitations and identity
+
+Every authenticated user has a personal identity. Pro status enables store creation;
+it does not represent a subscription or require a store for personal activity.
+Regular and Pro users can manage stores through accepted invitations. `/stores`
+lets users choose personal identity or an accessible store; `/stores/new` creates a
+store, `/stores/[slug]` is public and `/stores/[slug]/settings` manages it.
+
+Store roles are Owner and Manager. Both can manage listings, offers, conversations
+and the team; only owners edit store details/pictures or delete the store. Existing
+Editor memberships and invitations are migrated to Manager. Adding someone creates
+a pending invitation, including for an email with no account. `/stores/invitations`
+lets the verified recipient accept or decline. No access is granted before acceptance,
+and acceptance notifies only the original inviter. There is no invitation expiry or
+cancellation state.
+
+The selected store is held in an HttpOnly cookie and forwarded as `X-Store-Id`;
+omitting it means personal identity. Login/logout clear selection, refresh preserves
+it and switching identities performs full navigation. Profile, notification and tour
+calls omit store context. Store listings belong to the store seller, with separate
+creator attribution; losing store permission removes access to those creations too.
+
+### Guided onboarding
+
+First-visit tours keep separate Regular and Pro completion through the profile tour
+API, with local per-user/type completion as a fallback. Preserve replay from the
+account controls, auth-change cleanup, mobile positioning and Arabic RTL behavior.
+
 The web client contains no checkout/payment flow among its current app routes. Do not infer payment completion, escrow, delivery fulfillment, revenue rules, or moderation guarantees from offer acceptance. Define new product rules with backend contracts and relevant tests before presenting them as implemented behavior.
 
 ## Implementation references
@@ -74,7 +102,7 @@ On a listing detail page, the shadcn/ui breadcrumb appears directly below the ba
 
 Empty collections and missing-resource pages use the shared shadcn/ui `Empty` component, including listing results, favorites, pending listings, offers, chats, notifications, and search previews. Each view keeps its existing message and relevant navigation or action. Loading placeholders and request errors render through their respective states.
 
-Listing card prices have a light grey inline tag icon aligned to the price baseline. Hovering or focusing the seller identity opens a shadcn/ui Hover Card with a larger avatar, full name, joined month and year, and linked Open profile badge. The joined date comes from account creation time and is loaded when the preview opens; listing counts are not shown in the hover preview. Clicking the seller also opens `/users/:id/:full-name`, available to guests, showing only the public name, photo, and paginated available listings. Email, phone, and account settings remain private.
+Listing card prices have a light grey inline tag icon aligned to the price baseline. Hovering or focusing the seller identity opens a shadcn/ui Hover Card with a larger avatar, full name, joined month and year, and linked Open profile badge. The joined date comes from account creation time and is loaded when the preview opens; listing counts are not shown in the hover preview. Clicking a personal seller opens the canonical `/users/:slug`, available to guests. Legacy ID/name routes redirect to the canonical slug. Email, phone, and account settings remain private. Store sellers link to their public store page.
 
 Category browse pages use the shared shadcn/ui breadcrumb, starting with All categories (`/latest`), followed by linked ancestors and the current category as the active item. They do not show a Search results label in the breadcrumb.
 
@@ -98,7 +126,7 @@ Giveaway campaign copy advertises weekly cash prizes and more chances for users 
 
 The giveaway card includes an En savoir plus / Read more action opening the shared Modal with publishing instructions, the benefit of publishing more articles, weekly cash prize messaging, and a publish action. Escape or the close control returns focus to Read more.
 
-Listing grid cards share a uniform height. Titles, the single condition/size row, colors, and price stay compact at the top; titles use only the lines they need, up to two. Spare height appears after the price, above the separator of the bottom-aligned seller footer. Extra sizes collapse into a +N badge whose tooltip lists the hidden sizes. Missing colors or sizes do not shorten the card.
+Listing grid cards share a uniform height. Titles, the single condition/size row, colors, and price stay compact at the top; titles stay on one line with an ellipsis, retaining the full title as accessible text and a hover tooltip. Spare height appears after the price, above the separator of the bottom-aligned seller footer. Extra sizes collapse into a +N badge whose tooltip lists the hidden sizes. Missing colors or sizes do not shorten the card. Listing cards and detail pages hide empty and duplicate color values, matching case, whitespace and Unicode compatibility variants while preserving the first color’s display order. Color swatches show a translated color-name tooltip on hover or keyboard focus.
 
 Below the giveaway, a compact selling-tips block recommends clear photos, a description of condition and size, and an attractive price. It appears for guests and signed-in users and is translated in French, English, and Arabic.
 

@@ -281,7 +281,6 @@ const en: Dictionary = {
     },
     products: {
       defaultTitle: "New arrivals",
-      defaultSubtitle: "Freshly listed",
     },
     cta: {
       imageAlt: "Clothing and art market in Morocco",

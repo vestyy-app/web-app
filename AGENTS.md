@@ -11,3 +11,12 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 ## Loading states
 
 Use `src/components/shared/Spinner.tsx` for loading indicators and the shared `Button` component’s `loading` prop for pending buttons. Do not display “Loading…” or other progress text as a loading indicator. Keep translated loading descriptions in accessible labels only.
+
+## Project context and agent sync
+
+- In the combined Vestyy workspace, read `../AGENTS.md` for the current cross-repository contracts. Read `doc/business.md`, `doc/testing.md` and `doc/styling.md` before changing the related behavior.
+- Store roles are Owner and Manager. Only owners edit store details/pictures or delete stores; team additions require invitation acceptance. Pro status enables creation, while Regular users can manage invited stores.
+- Keep personal/store selection in the existing HttpOnly-cookie and `X-Store-Id` flow. Login/logout clear selection, refresh preserves it, and switching uses full navigation. Profile, notification and tour calls omit store context.
+- Preserve separate Regular/Pro onboarding completion, per-user state and replay. Keep translations aligned across French, English and Arabic, including RTL.
+- Use Node 22. Validate with `npx tsc --noEmit`, targeted Playwright coverage and `npx oxfmt --check <changed-files>` as appropriate. `npm run lint` checks formatting with oxfmt (Next.js 16 removed `next lint`). E2E owns ports 8081/3100 and its isolated Next output directory; follow `doc/testing.md`.
+- Keep store schemas, mock API behavior and shared-core invitation fixtures aligned. Update this context and the relevant guides when contracts change.

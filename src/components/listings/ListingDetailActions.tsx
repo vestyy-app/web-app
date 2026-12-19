@@ -12,6 +12,7 @@ import { useApiQuery } from "@/hooks/use-api-query"
 import { useFormatter, useTranslations } from "next-intl"
 import OfferFormModal from "@/components/offers/OfferFormModal"
 import FavoriteButton from "@/components/shared/FavoriteButton"
+import ColorSwatch from "@/components/shared/ColorSwatch"
 import { useFavorites } from "@/hooks/use-favorites"
 import { createOfferAction, deleteListingAction } from "@/lib/actions/listings"
 import type { ContactType, Listing } from "@/lib/api/schemas"
@@ -92,13 +93,7 @@ export function ListingDetailValues({
           <ul id={id} className="flex flex-wrap gap-2">
             {visible.map((color) => (
               <li key={color}>
-                <span
-                  title={color}
-                  className="block size-6 rounded-full border border-black/20"
-                  style={{ backgroundColor: color }}
-                >
-                  <span className="sr-only">{color}</span>
-                </span>
+                <ColorSwatch color={color} className="size-6 border-black/20" />
               </li>
             ))}
           </ul>

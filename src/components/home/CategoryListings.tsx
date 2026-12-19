@@ -64,9 +64,6 @@ function CategoryListingSection({ category }: { category: Category }) {
     <section aria-labelledby={headingId}>
       <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="mb-2 text-xs font-black tracking-[0.16em] text-[#173fdb] uppercase">
-            {t("home.products.defaultSubtitle")}
-          </p>
           <h2
             id={headingId}
             className="text-4xl font-black tracking-[-0.045em] sm:text-5xl"

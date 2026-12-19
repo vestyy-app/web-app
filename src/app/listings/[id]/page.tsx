@@ -21,6 +21,7 @@ import { getCategoriesAction } from "@/lib/actions/profile"
 import { ContactTypeSchema } from "@/lib/api/schemas"
 import { categoryHref, findCategoryPath } from "@/lib/category-utils"
 import { getListingImageUrls } from "@/lib/listing-images"
+import { uniqueListingColors } from "@/lib/listing-colors"
 import ListingGallery from "@/components/listings/ListingGallery"
 import ListingRelatedSection from "@/components/listings/ListingRelatedSection"
 import ListingShare from "@/components/listings/ListingShare"
@@ -99,9 +100,7 @@ export default async function ListingPage({
         ]
       : []
   const authenticated = cookieStore.get(AUTH_INDICATOR_COOKIE)?.value === "1"
-  const colors = [
-    ...new Set(listing.colors?.map((color) => color.trim()).filter(Boolean)),
-  ]
+  const colors = uniqueListingColors(listing.colors)
   const gender = listing.gender?.trim().toUpperCase()
   const deliveryTypes = [...new Set(listing.contactTypes ?? [])].filter(
     (type) => ContactTypeSchema.options.includes(type),

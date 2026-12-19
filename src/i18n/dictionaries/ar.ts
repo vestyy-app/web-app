@@ -277,7 +277,6 @@ const ar: Dictionary = {
     },
     products: {
       defaultTitle: "جديد",
-      defaultSubtitle: "عاد تحطو",
     },
     cta: {
       imageAlt: "سوق للملابس والفن في المغرب",

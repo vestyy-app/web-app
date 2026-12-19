@@ -57,9 +57,11 @@ export default function ProductGrid({
     >
       <div className="mb-9 flex items-end justify-between">
         <div>
-          <p className="mb-2 text-xs font-black tracking-[0.16em] text-[#173fdb] uppercase">
-            {subtitle ?? t("home.products.defaultSubtitle")}
-          </p>
+          {subtitle && (
+            <p className="mb-2 text-xs font-black tracking-[0.16em] text-[#173fdb] uppercase">
+              {subtitle}
+            </p>
+          )}
           <h2 className="text-4xl font-black tracking-[-0.045em] sm:text-5xl">
             {title ?? t("home.products.defaultTitle")}
           </h2>

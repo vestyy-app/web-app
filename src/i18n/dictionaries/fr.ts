@@ -282,7 +282,6 @@ const fr = {
     },
     products: {
       defaultTitle: "Nouveaux",
-      defaultSubtitle: "Fraîchement publiés",
     },
     cta: {
       imageAlt: "Marché de vêtements et d’art au Maroc",

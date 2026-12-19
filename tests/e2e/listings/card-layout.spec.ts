@@ -7,7 +7,11 @@ for (const locale of ["en", "ar"] as const) {
   }) => {
     const ids: string[] = []
     const fixtures = [
-      { title: "Cardfit tee", colors: ["Blue"], sizes: ["M", "L", "XL"] },
+      {
+        title: "Cardfit tee",
+        colors: ["Blue", " blue ", "BLUE", "", "Ｂｌｕｅ"],
+        sizes: ["M", "L", "XL"],
+      },
       {
         title:
           "Cardfit long title that wraps onto two lines and stays aligned with the shorter title",
@@ -78,10 +82,33 @@ for (const locale of ["en", "ar"] as const) {
             exact: true,
           }),
         })
-        expect((await short.locator("h3").boundingBox())!.height).toBeLessThan(
+        expect((await short.locator("h3").boundingBox())!.height).toBe(
           (await long.locator("h3").boundingBox())!.height,
         )
+        await expect(long.locator("h3")).toHaveAttribute(
+          "title",
+          fixtures[1].title,
+        )
+        expect(
+          await long
+            .locator("h3")
+            .evaluate((heading) => heading.scrollWidth > heading.clientWidth),
+        ).toBe(true)
         const extra = short.getByText("+2", { exact: true })
+        await expect(
+          short.locator('span[style*="background-color"]'),
+        ).toHaveCount(1)
+        const swatch = short.locator('[data-slot="tooltip-trigger"]')
+        await swatch.hover()
+        await expect(page.getByRole("tooltip")).toHaveText(
+          locale === "ar" ? "أزرق" : "Blue",
+        )
+        await page.mouse.move(0, 0)
+        await swatch.focus()
+        await expect(page.getByRole("tooltip")).toHaveText(
+          locale === "ar" ? "أزرق" : "Blue",
+        )
+        await swatch.blur()
         await expect(extra).toBeVisible()
         await expect(extra).toHaveAttribute("title", "L, XL")
         const row = extra.locator("..")

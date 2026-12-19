@@ -282,7 +282,7 @@ export default function Header({
             <HeaderNavSkeleton />
           ) : (
             <nav
-              className="flex h-12 min-w-0 flex-1 items-center gap-5 overflow-x-auto text-[11px] font-bold tracking-[0.06em] whitespace-nowrap uppercase sm:gap-8 sm:text-xs"
+              className="flex h-12 min-w-0 flex-1 items-center gap-5 overflow-x-auto text-[11px] font-bold tracking-[0.06em] whitespace-nowrap uppercase sm:gap-8"
               data-tour="browse"
               aria-label={t("header.categoriesAria")}
             >
@@ -314,7 +314,7 @@ export default function Header({
                   {parent.subCategories && parent.subCategories.length > 0 && (
                     <div className="absolute top-full end-0 start-0 hidden border-t border-black/10 bg-background shadow-[0_22px_50px_rgba(0,0,0,0.16)] group-hover:block">
                       <div className="main-container py-6">
-                        <ul className="grid grid-flow-col grid-rows-5 gap-x-20 gap-y-3 text-[13px] font-medium tracking-normal normal-case text-black/60">
+                        <ul className="grid grid-flow-col grid-rows-5 gap-x-20 gap-y-3 text-xs font-medium tracking-normal normal-case text-black/60">
                           {parent.subCategories.slice(0, 14).map((child) => (
                             <li key={child.id}>
                               <Link
@@ -523,10 +523,10 @@ export default function Header({
                     key={parent.id}
                     className="border-b border-primary/8"
                   >
-                    <summary className="cursor-pointer py-4 text-base font-bold">
+                    <summary className="cursor-pointer py-4 text-sm font-bold">
                       {label(parent.name)}
                     </summary>
-                    <div className="flex flex-col gap-1 pb-4 ps-4 text-sm">
+                    <div className="flex flex-col gap-1 pb-4 ps-4 text-[13px]">
                       <Link
                         href={categoryHref(parent.name)}
                         className="rounded-lg px-3 py-2.5 font-bold text-deep-accent"

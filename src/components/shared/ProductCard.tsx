@@ -3,11 +3,12 @@
 // A server-rendered image can fail before hydration attaches onError.
 import { PinIcon, ClockIcon } from "@/components/shared/Icons"
 import FavoriteButton from "@/components/shared/FavoriteButton"
+import ColorSwatch from "@/components/shared/ColorSwatch"
 import { Badge } from "@/components/ui/badge"
 import SellerHoverCard from "@/components/shared/SellerHoverCard"
-import { TagIcon } from "lucide-react"
 import type { Condition, ListingSummary } from "@/lib/api/schemas"
 import { getListingImageUrls } from "@/lib/listing-images"
+import { uniqueListingColors } from "@/lib/listing-colors"
 import { getProfileImageUrl } from "@/lib/profile-images"
 import { useMetadataLabel } from "@/hooks/use-metadata-label"
 import { useTranslations } from "next-intl"
@@ -56,7 +57,7 @@ export default function ProductCard({
   const conditionBadge = conditionLabel ? (
     <Badge
       variant="secondary"
-      className="min-w-0 max-w-full shrink border-primary/10"
+      className="min-w-0 max-w-full shrink rounded-[4px] border-primary/10"
       title={conditionLabel}
     >
       <span className="truncate">{conditionLabel}</span>
@@ -71,6 +72,7 @@ export default function ProductCard({
         ? [product.size]
         : []
   const displaySize = sizes[0]
+  const colors = uniqueListingColors(product.colors)
   const extraSizes = sizes.slice(1)
   const displayPrice =
     typeof product.price === "number"
@@ -180,7 +182,10 @@ export default function ProductCard({
           {cardImage}
         </div>
         <div className="min-w-0 flex-1">
-          <h3 className="line-clamp-2 break-words text-sm font-bold leading-5">
+          <h3
+            className="truncate text-sm font-bold leading-5"
+            title={product.title}
+          >
             {href ? (
               <Link
                 href={href}
@@ -192,13 +197,7 @@ export default function ProductCard({
               product.title
             )}
           </h3>
-          <p className="mt-1 text-sm font-bold">
-            <TagIcon
-              aria-hidden="true"
-              className="me-1.5 inline size-[1em] align-[-0.125em] text-primary/30"
-            />
-            {displayPrice}
-          </p>
+          <p className="mt-1 text-sm font-bold">{displayPrice}</p>
           <div className="mt-1 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
             {conditionBadge}
             {displayCities && (
@@ -255,9 +254,10 @@ export default function ProductCard({
       </div>
       <div className="flex flex-1 flex-col pt-4">
         <h3
-          className={`w-full shrink-0 line-clamp-2 break-words font-bold ${
+          className={`w-full shrink-0 truncate font-bold ${
             compactText ? "text-sm leading-5" : "leading-6"
           }`}
+          title={product.title}
         >
           {href ? (
             <Link
@@ -271,12 +271,12 @@ export default function ProductCard({
           )}
         </h3>
         {(conditionBadge || displaySize) && (
-          <div className="mt-3 flex h-6 min-w-0 shrink-0 items-center gap-2">
+          <div className="mt-1 flex h-6 min-w-0 shrink-0 items-center gap-2">
             {conditionBadge}
             {displaySize && (
               <Badge
                 variant="outline"
-                className="min-w-0 max-w-full shrink"
+                className="min-w-0 max-w-full shrink rounded-[4px]"
                 title={displaySize}
               >
                 <span className="truncate">{displaySize}</span>
@@ -285,7 +285,7 @@ export default function ProductCard({
             {extraSizes.length > 0 && (
               <Badge
                 variant="outline"
-                className="shrink-0 tabular-nums"
+                className="shrink-0 rounded-[4px] tabular-nums"
                 title={extraSizes.join(", ")}
                 aria-label={t("productCard.moreSizes", {
                   count: extraSizes.length,
@@ -296,14 +296,13 @@ export default function ProductCard({
             )}
           </div>
         )}
-        {Boolean(product.colors?.length) && (
+        {colors.length > 0 && (
           <div className="mt-3 flex h-3 shrink-0 items-center gap-1.5 overflow-hidden">
-            {product.colors?.map((color, index) => (
-              <span
-                key={index}
-                className="size-3 shrink-0 rounded-full border border-black/15 shadow-sm"
-                style={{ backgroundColor: color }}
-                title={color}
+            {colors.map((color) => (
+              <ColorSwatch
+                key={color}
+                color={color}
+                className="size-3 shadow-sm"
               />
             ))}
           </div>
@@ -313,10 +312,6 @@ export default function ProductCard({
             compactText ? "text-sm" : "text-base"
           }`}
         >
-          <TagIcon
-            aria-hidden="true"
-            className="me-1.5 inline size-[1em] align-[-0.125em] text-primary/30"
-          />
           {displayPrice}
         </strong>
         <div aria-hidden="true" className="min-h-4 flex-1" />
