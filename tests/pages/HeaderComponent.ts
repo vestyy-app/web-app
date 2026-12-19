@@ -8,7 +8,7 @@ export class HeaderComponent {
 
   constructor(page: Page) {
     this.page = page;
-    this.categoriesButton = page.locator('button:has-text("TOUTES"), button:has-text("Toutes"), button:has-text("All")').first();
+    this.categoriesButton = page.locator('header nav a').filter({ hasText: /Browse all categories|Parcourir toutes les catégories/i }).first();
     this.userMenuButton = page.locator('[aria-haspopup="true"]').filter({ has: page.locator('img, svg') }).first();
     this.languageSwitcher = page.locator('button').filter({ hasText: /FR|AR/ }).first();
   }

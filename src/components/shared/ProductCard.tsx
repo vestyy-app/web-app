@@ -56,8 +56,8 @@ export default function ProductCard({
     : undefined
   const conditionBadge = conditionLabel ? (
     <Badge
-      variant="secondary"
-      className="min-w-0 max-w-full shrink rounded-[4px] border-primary/10"
+      variant="outline"
+      className="min-w-0 max-w-full shrink rounded-[4px] border-primary/10 bg-paper-2"
       title={conditionLabel}
     >
       <span className="truncate">{conditionLabel}</span>
@@ -276,7 +276,7 @@ export default function ProductCard({
             {displaySize && (
               <Badge
                 variant="outline"
-                className="min-w-0 max-w-full shrink rounded-[4px]"
+                className="min-w-0 max-w-full shrink rounded-[4px] border-primary/10 bg-paper-2"
                 title={displaySize}
               >
                 <span className="truncate">{displaySize}</span>
@@ -285,7 +285,7 @@ export default function ProductCard({
             {extraSizes.length > 0 && (
               <Badge
                 variant="outline"
-                className="shrink-0 rounded-[4px] tabular-nums"
+                className="shrink-0 rounded-[4px] border-primary/10 bg-paper-2 tabular-nums"
                 title={extraSizes.join(", ")}
                 aria-label={t("productCard.moreSizes", {
                   count: extraSizes.length,

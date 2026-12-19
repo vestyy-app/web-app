@@ -9,6 +9,7 @@ import {
   PinIcon,
   CloseIcon,
   BellIcon,
+  ListIcon,
 } from "@/components/shared/Icons"
 import {
   BellIcon as AnimatedBellIcon,
@@ -288,9 +289,9 @@ export default function Header({
             >
               <Link
                 href="/latest"
-                className="flex h-full items-center gap-1.5 border-e border-primary/10 pe-5 text-deep-accent sm:pe-8"
+                className="flex h-full items-center gap-2 border-e border-primary/10 pe-3 text-deep-accent sm:pe-4"
               >
-                {t("header.allCategories")} <ArrowIcon className="h-4 w-4" />
+                <ListIcon className="h-4 w-4" /> {t("header.allCategories")}
               </Link>
               {categories.map((parent, index) => (
                 <div
@@ -508,9 +509,10 @@ export default function Header({
             >
               <Link
                 href="/latest"
-                className="mb-3 flex flex-row rtl:flex-row-reverse items-center justify-between text-sm font-black text-deep-accent"
+                className="mb-1 flex flex-row rtl:flex-row-reverse items-center justify-between text-sm font-black text-deep-accent"
               >
-                <span className="flex items-center gap-2">
+                <span className="flex items-center gap-2.5">
+                  <ListIcon className="h-4 w-4" />
                   {t("header.allCategories")}
                 </span>
                 <ArrowIcon className="h-4 w-4" />

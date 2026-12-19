@@ -56,9 +56,9 @@ export default function ListingGrid({
 
   if (!listings || listings.length === 0) {
     return (
-      <Empty className="border border-primary/10 bg-white py-12 md:py-16">
+      <Empty className="border border-primary/10 bg-paper py-12 md:py-16">
         <EmptyHeader>
-          <EmptyMedia variant="icon">
+          <EmptyMedia variant="icon" className="bg-paper-2 text-ink">
             <OfferIcon />
           </EmptyMedia>
           {emptyMessage ? (

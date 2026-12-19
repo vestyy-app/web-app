@@ -8,7 +8,7 @@ import { ListingGridSkeleton } from "@/components/shared/ListingSkeletons"
 import { useState, useEffect } from "react"
 import Header from "@/components/layout/Header"
 import Footer from "@/components/layout/Footer"
-import Hero from "@/components/home/Hero"
+import TwoDoorHero from "@/components/home/TwoDoorHero"
 import CategoryGrid from "@/components/home/CategoryGrid"
 import ProductGrid from "@/components/home/ProductGrid"
 import CallToAction from "@/components/home/CallToAction"
@@ -46,17 +46,20 @@ export default function Page() {
 
   return (
     <div className="min-h-screen bg-background text-primary selection:bg-accent selection:text-white">
-      <Header />
-      <main className="main-container page-main">
+      {isAuthenticated && <Header />}
+      <main className={isAuthenticated ? "main-container page-main" : ""}>
         {isAuthenticated ? (
           <AuthenticatedHome />
         ) : (
           <>
-            <Hero />
-            <CategoryGrid />
-            <ProductGrid />
-            <CallToAction />
-            <Manifesto />
+            <Header />
+            <TwoDoorHero />
+            <div className="main-container">
+              <CategoryGrid />
+              <ProductGrid />
+              <CallToAction />
+              <Manifesto />
+            </div>
           </>
         )}
       </main>

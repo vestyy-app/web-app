@@ -22,6 +22,11 @@ const nextConfig: NextConfig = {
         hostname: "dev.static.vestyy.com",
         pathname: "/**",
       },
+      {
+        protocol: "https",
+        hostname: "images.unsplash.com",
+        pathname: "/**",
+      },
     ],
   },
 }

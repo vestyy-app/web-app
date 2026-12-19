@@ -219,19 +219,42 @@ const ar: Dictionary = {
         "سجّل الدخول لحفظ المفضلات وتقديم العروض والتواصل مع البائعين.",
     },
     hero: {
+      // ── old hero keys: keep ONLY if another component still uses them ──
       imageAlt: "شارع مغربي مزين بالزرابي الملونة",
       eyebrow: "الستايل كيدور فالمغرب",
       titleLine1: "لبس.",
       titleLine2: "بيع.",
       titleLine3: "وعاود.",
       description:
-        "حوايجك يقدرو يبداو حكاية جديدة مع شي حد آخر. جديد ولا مستعمل، شري وبيع نيشان مع الناس، على طريقتك.",
+          "حوايجك يقدرو يبداو حكاية جديدة مع شي حد آخر. جديد ولا مستعمل، شري وبيع نيشان مع الناس، على طريقتك.",
       explore: "قلب على اللي يعجبك",
       exploreSubtitle: "اشترِ قطعة مميزة",
       emptyCloset: "فرغ بلاصة فخزانتك",
       members: "+10,000 عضو",
       cities: "12 مدينة نشطة",
       fees: "حط إعلانك فابور",
+
+      // ── current hero (TwoDoorHero) ──
+      new: {
+        headlineA: "ستايلك، جديد ولا",
+        headlineB: "مستعمل",
+        shopLabel: "شري",
+        shopSubcopy: "جديد ولا مستعمل، من عند الأفراد والحوانت قراب ليك.",
+        shopCta: "قلب فالإعلانات",
+        sellLabel: "بيع",
+        sellSubcopy: "فرد ولا محترف، جديد ولا مستعمل: حط إعلانك فـ 60 ثانية.",
+        sellCta: "حط إعلانك",
+        trustBar: "الإعلان فابور · أفراد ومحترفين · جديد ومستعمل · تواصل نيشان",
+        pro: "محترف",
+        conditionNew: "جديد",
+        conditionUsed: "مستعمل",
+        notification: {
+          title: "سارة مهتمة",
+          subtitle: "بالجاكيط ديالك",
+          message: "ميساج",
+          call: "صوني",
+        },
+      },
     },
     welcome: {
       banner: {
