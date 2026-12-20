@@ -2,6 +2,8 @@
 // Helper to handle both mock data and real API Listing
 // A server-rendered image can fail before hydration attaches onError.
 import { PinIcon, ClockIcon } from "@/components/shared/Icons"
+import { galleryTile } from "./ListingSkeletons"
+import { Tag } from "lucide-react"
 import FavoriteButton from "@/components/shared/FavoriteButton"
 import ColorSwatch from "@/components/shared/ColorSwatch"
 import { Badge } from "@/components/ui/badge"
@@ -34,9 +36,10 @@ interface ProductCardProps {
   href?: string
   onToggleSave?: () => void
   saveDisabled?: boolean
+  sparse?: boolean
   compactImage?: boolean
   compactText?: boolean
-  layout?: "card" | "row"
+  layout?: "card" | "row" | "masonry"
 }
 
 export default function ProductCard({
@@ -45,6 +48,7 @@ export default function ProductCard({
   href,
   onToggleSave,
   saveDisabled,
+  sparse = false,
   compactImage = false,
   compactText = false,
   layout = "card",
@@ -56,8 +60,8 @@ export default function ProductCard({
     : undefined
   const conditionBadge = conditionLabel ? (
     <Badge
-      variant="secondary"
-      className="min-w-0 max-w-full shrink rounded-[4px] border-primary/10"
+      variant="outline"
+      className="min-w-0 max-w-full shrink rounded-[4px] border-primary/10 bg-paper-2"
       title={conditionLabel}
     >
       <span className="truncate">{conditionLabel}</span>
@@ -149,6 +153,7 @@ export default function ProductCard({
     }
   }, [image, showFallback])
 
+  const natural = sparse && !showFallback
   const cardImage = (
     <img
       key={image}
@@ -169,12 +174,83 @@ export default function ProductCard({
           : () => setFailedImages((failed) => [...failed, image])
       }
       className={
-        showFallback
-          ? "h-full w-full object-contain"
-          : "h-full w-full object-cover"
+        natural
+          ? "block h-auto min-h-40 w-full object-cover"
+          : showFallback
+            ? "h-full w-full object-contain"
+            : "h-full w-full object-cover"
       }
     />
   )
+  const seller = (
+    <SellerHoverCard
+      variant={layout === "masonry" ? "gallery" : "card"}
+      userId={listing?.userId}
+      storeId={listing?.storeId}
+      slug={listing?.sellerSlug}
+      name={sellerName}
+      joinedAt={listing?.sellerJoinedDate}
+      location={listing?.sellerLocation}
+      firstName={sellerFirstName}
+      lastName={sellerLastName}
+      avatarSrc={sellerAvatarSrc}
+    />
+  )
+  if (layout === "masonry") {
+    return (
+      <article
+        className={`group relative bg-paper-2 focus-within:ring-2 focus-within:ring-deep-accent ${
+          sparse
+            ? "w-[calc(50%-0.375rem)] max-w-80 overflow-hidden rounded-xl md:w-[calc((100%-1.5rem)/3)] lg:w-[calc((100%-3rem)/4)] 2xl:w-[calc((100%-4rem)/5)]"
+            : galleryTile
+        } ${sparse && showFallback ? "aspect-[4/5] min-h-40" : ""}`}
+      >
+        <div
+          className={`${
+            natural ? "" : "absolute inset-0"
+          } motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-[1.035]`}
+        >
+          {cardImage}
+        </div>
+        {onToggleSave && (
+          <FavoriteButton
+            title={product.title}
+            saved={isSaved}
+            onToggle={onToggleSave}
+            disabled={saveDisabled}
+            compact
+          />
+        )}
+        <div className="absolute inset-0 flex flex-col justify-end gap-1 bg-linear-to-t from-black/85 via-black/40 via-25% to-transparent to-60% p-2.5 text-start text-white sm:p-4">
+          <h3
+            title={product.title}
+            className="truncate text-sm font-semibold sm:text-base"
+          >
+            {href ? (
+              <Link href={href} className="after:absolute after:inset-0">
+                {product.title}
+              </Link>
+            ) : (
+              product.title
+            )}
+          </h3>
+          <div className="flex items-baseline justify-between gap-1">
+            <span className="truncate text-xs" title={sizes.join(", ")}>
+              {sizes.join(" / ")}
+            </span>
+            <strong className="min-w-0 text-end text-base leading-tight tabular-nums [overflow-wrap:anywhere] sm:text-lg">
+              <Tag
+                aria-hidden="true"
+                className="me-1 inline size-3 align-baseline text-white/70"
+              />
+              {displayPrice}
+            </strong>
+          </div>
+          <div className="min-w-0">{seller}</div>
+        </div>
+      </article>
+    )
+  }
   if (layout === "row") {
     return (
       <article className="group relative flex min-w-0 items-center gap-3 border-b border-black/10 py-3">
@@ -276,7 +352,7 @@ export default function ProductCard({
             {displaySize && (
               <Badge
                 variant="outline"
-                className="min-w-0 max-w-full shrink rounded-[4px]"
+                className="min-w-0 max-w-full shrink rounded-[4px] border-primary/10 bg-paper-2"
                 title={displaySize}
               >
                 <span className="truncate">{displaySize}</span>
@@ -285,7 +361,7 @@ export default function ProductCard({
             {extraSizes.length > 0 && (
               <Badge
                 variant="outline"
-                className="shrink-0 rounded-[4px] tabular-nums"
+                className="shrink-0 rounded-[4px] border-primary/10 bg-paper-2 tabular-nums"
                 title={extraSizes.join(", ")}
                 aria-label={t("productCard.moreSizes", {
                   count: extraSizes.length,
@@ -316,17 +392,7 @@ export default function ProductCard({
         </strong>
         <div aria-hidden="true" className="min-h-4 flex-1" />
         <div className="grid shrink-0 grid-cols-2 items-center gap-2 border-t border-black/10 pt-3 text-[11px] text-black/55">
-          <SellerHoverCard
-            userId={listing?.userId}
-            storeId={listing?.storeId}
-            slug={listing?.sellerSlug}
-            name={sellerName}
-            joinedAt={listing?.sellerJoinedDate}
-            location={listing?.sellerLocation}
-            firstName={sellerFirstName}
-            lastName={sellerLastName}
-            avatarSrc={sellerAvatarSrc}
-          />
+          {seller}
           {displayCities && (
             <span
               className="flex min-w-0 items-center justify-end gap-1"

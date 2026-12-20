@@ -20,3 +20,5 @@ Use `src/components/shared/Spinner.tsx` for loading indicators and the shared `B
 - Preserve separate Regular/Pro onboarding completion, per-user state and replay. Keep translations aligned across French, English and Arabic, including RTL.
 - Use Node 22. Validate with `npx tsc --noEmit`, targeted Playwright coverage and `npx oxfmt --check <changed-files>` as appropriate. `npm run lint` checks formatting with oxfmt (Next.js 16 removed `next lint`). E2E owns ports 8081/3100 and its isolated Next output directory; follow `doc/testing.md`.
 - Keep store schemas, mock API behavior and shared-core invitation fixtures aligned. Update this context and the relevant guides when contracts change.
+
+- Categories use API `code`/`slug`; keep `src/i18n/categories.json` aligned with backend Liquibase catalog data. Render localized labels from codes and build links from explicit slugs. Preserve legacy French category redirects and filter queries.

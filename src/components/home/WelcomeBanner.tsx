@@ -11,14 +11,15 @@ export default function WelcomeBanner() {
   return (
     <div className="relative w-full overflow-hidden bg-black text-white">
       <div className="relative flex h-[240px] items-center px-5 sm:h-[320px] lg:px-10">
-        <Image
-          src="/banner-fashion-clothes.png"
-          alt=""
-          fill
-          priority
-          className="object-cover opacity-40"
+        <div
+          className="absolute inset-0 opacity-40 pointer-events-none"
+          style={{
+            backgroundImage: 'url("/img.png")',
+            backgroundSize: "50% auto",
+            backgroundRepeat: "repeat",
+          }}
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-black/80 via-black/40 to-black/5" />
+        <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/20 to-transparent" />
 
         <div className="relative z-10 mx-auto w-full max-w-[1440px]">
           <div className="max-w-2xl">

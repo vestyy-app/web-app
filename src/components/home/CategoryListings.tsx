@@ -2,10 +2,10 @@
 
 import { useMetadataLabel } from "@/hooks/use-metadata-label"
 import Link from "next/link"
-import { useRouter } from "next/navigation"
+
 import { useTranslations } from "next-intl"
 import { ArrowIcon } from "@/components/shared/Icons"
-import ListingGrid from "@/components/shared/ListingGrid"
+import GalleryResults from "@/components/listings/GalleryResults"
 import { ListingGridSkeleton } from "@/components/shared/ListingSkeletons"
 import { useApiQuery } from "@/hooks/use-api-query"
 import { profileApi } from "@/lib/api"
@@ -13,7 +13,6 @@ import type { Category } from "@/lib/api/schemas"
 import { searchListingsAction } from "@/lib/actions/listings"
 import { categoryHref } from "@/lib/category-utils"
 
-const welcomeListingColumns = "grid-cols-2 sm:grid-cols-3 lg:grid-cols-5"
 const listingsPerCategory = 5
 
 export default function CategoryListings() {
@@ -28,14 +27,10 @@ export default function CategoryListings() {
   return (
     <div
       id="shop"
-      className="w-full space-y-[1.6rem] pt-0 pb-16 sm:space-y-8 sm:pb-20"
+      className="w-full space-y-[1.6rem] pt-4 pb-16 sm:space-y-8 sm:pb-20"
     >
       {loading ? (
-        <ListingGridSkeleton
-          count={listingsPerCategory}
-          columns={welcomeListingColumns}
-          compactImages
-        />
+        <ListingGridSkeleton count={listingsPerCategory} masonry />
       ) : (
         categories.map((category) => (
           <CategoryListingSection key={category.id} category={category} />
@@ -48,14 +43,10 @@ export default function CategoryListings() {
 function CategoryListingSection({ category }: { category: Category }) {
   const t = useTranslations()
   const label = useMetadataLabel()
-  const router = useRouter()
+
+  const filters = { categoryId: category.id, includeSubcategories: "true" }
   const { data, loading, error } = useApiQuery(
-    () =>
-      searchListingsAction(
-        { categoryId: category.id, includeSubcategories: "true" },
-        0,
-        listingsPerCategory,
-      ),
+    () => searchListingsAction(filters, 0, listingsPerCategory),
     { deps: [category.id], loading: false },
   )
   const headingId = `category-listings-${category.id}`
@@ -66,13 +57,13 @@ function CategoryListingSection({ category }: { category: Category }) {
         <div>
           <h2
             id={headingId}
-            className="text-4xl font-black tracking-[-0.045em] sm:text-5xl"
+            className="text-4xl font-black tracking-[-0.045em] sm:text-4xl"
           >
-            {label(category.name)}
+            {label(category.code)}
           </h2>
         </div>
         <Link
-          href={categoryHref(category.name)}
+          href={categoryHref(category)}
           className="inline-flex items-center gap-2 text-sm font-bold hover:text-[#173fdb]"
         >
           {t("common.seeMore")}
@@ -86,19 +77,14 @@ function CategoryListingSection({ category }: { category: Category }) {
         >
           {t("search.loadError")}
         </p>
-      ) : loading ? (
-        <ListingGridSkeleton
-          count={listingsPerCategory}
-          columns={welcomeListingColumns}
-          compactImages
-        />
+      ) : loading || !data ? (
+        <ListingGridSkeleton count={listingsPerCategory} masonry />
       ) : (
-        <ListingGrid
-          columns={welcomeListingColumns}
-          compactImages
-          listings={data?.items ?? []}
-          emptyMessage={t("listings.empty")}
-          onToggleSave={() => router.push("/auth")}
+        <GalleryResults
+          layout="masonry"
+          initial={data}
+          size={listingsPerCategory}
+          source={filters}
         />
       )}
     </section>

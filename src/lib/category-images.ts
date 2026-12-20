@@ -1,5 +1,4 @@
 import type { Category } from "@/lib/api/schemas"
-import { categorySlug } from "@/lib/category-utils"
 
 const localImages: Record<string, string> = {
   femme: "/categories/women.png",
@@ -22,8 +21,8 @@ export function getCategoryImage(
   rootCategory?: Category | null,
 ): string | null {
   return (
-    (category && localImages[categorySlug(category.name)]) ||
-    (rootCategory && localImages[categorySlug(rootCategory.name)]) ||
+    (category && localImages[category.code]) ||
+    (rootCategory && localImages[rootCategory.code]) ||
     category?.image ||
     rootCategory?.image ||
     null

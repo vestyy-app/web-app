@@ -124,8 +124,8 @@ export const SizeGroupSchema = z.object({
  */
 export interface Category {
   id: string
-  name: string
-  description?: string | null
+  code: string
+  slug: string
   image?: string | null
   parentId?: string | null
   sizeGroupId?: string | null
@@ -136,8 +136,8 @@ export interface Category {
 export const CategorySchema: z.ZodType<Category> = z.lazy(() =>
   z.object({
     id: z.string(),
-    name: z.string(),
-    description: z.string().nullish(),
+    code: z.string(),
+    slug: z.string(),
     image: z.string().nullish(),
     parentId: z.string().nullish(),
     sizeGroupId: z.string().nullish(),
@@ -175,7 +175,8 @@ export const ListingSchema = z.object({
   cityIds: z.array(z.string()),
   categoryId: z.string(),
   cityNames: z.array(z.string()).nullish(),
-  categoryName: z.string().nullish(),
+  categoryCode: z.string().nullish(),
+  categorySlug: z.string().nullish(),
   sizeIds: z.array(z.string()).nullish(),
   sizeNames: z.array(z.string()).nullish(),
   userId: z.string().nullish(),
@@ -198,7 +199,8 @@ export const ListingSchema = z.object({
 
 /** Browse responses contain only the fields used by listing cards. */
 export const ListingSummarySchema = ListingSchema.pick({
-  categoryName: true,
+  categoryCode: true,
+  categorySlug: true,
   id: true,
   title: true,
   price: true,

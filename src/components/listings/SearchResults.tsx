@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation"
 import { useTranslations } from "next-intl"
 import ListingGrid from "@/components/shared/ListingGrid"
-import { searchGridColumns } from "@/components/shared/ListingSkeletons"
+
 import { useFavorites } from "@/hooks/use-favorites"
 import type { ListingSummary } from "@/lib/api/schemas"
 
@@ -11,7 +11,7 @@ export default function SearchResults({
   listings,
   authenticated,
   emptyMessage,
-  columns = searchGridColumns,
+  columns,
   compactImages = false,
   compactText = false,
   layout = "card",
@@ -22,7 +22,7 @@ export default function SearchResults({
   columns?: string
   compactImages?: boolean
   compactText?: boolean
-  layout?: "card" | "row"
+  layout?: "card" | "row" | "masonry"
 }) {
   const t = useTranslations("favorites")
   const router = useRouter()

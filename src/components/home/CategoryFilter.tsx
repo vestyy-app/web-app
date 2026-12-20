@@ -63,7 +63,7 @@ export default function CategoryFilter({
                   onChange={() => handleParentToggle(parent)}
                 />
                 <span className="text-sm font-bold text-black/80 group-hover:text-[#173fdb]">
-                  {label(parent.name)}
+                  {label(parent.code)}
                 </span>
               </label>
               {hasChildren && (
@@ -92,7 +92,7 @@ export default function CategoryFilter({
                       onChange={() => onToggle(child.id)}
                     />
                     <span className="text-sm font-medium text-black/60 group-hover:text-[#173fdb]">
-                      {label(child.name)}
+                      {label(child.code)}
                     </span>
                   </label>
                 ))}

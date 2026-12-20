@@ -222,6 +222,7 @@ const en: Dictionary = {
         "Sign in to save favorites, make offers, and chat with sellers.",
     },
     hero: {
+      // ── old hero keys: keep ONLY if another component still uses them ──
       imageAlt: "Moroccan street lined with colorful rugs",
       eyebrow: "Keep fashion moving in Morocco",
       titleLine1: "Wear.",
@@ -235,6 +236,30 @@ const en: Dictionary = {
       members: "10,000+ members",
       cities: "12 active cities",
       fees: "0% listing fees",
+
+      // ── current hero (TwoDoorHero) ──
+      new: {
+        headlineA: "Your style, first-hand or",
+        headlineB: "second-hand",
+        shopLabel: "Shop",
+        shopSubcopy: "New or pre-loved, from individuals and shops near you.",
+        shopCta: "Browse listings",
+        sellLabel: "Sell",
+        sellSubcopy: "Individual or pro, new or used: list in 60 seconds.",
+        sellProLink: "Ouvrez votre boutique avec nous",
+        sellCta: "Post a listing",
+        trustBar:
+          "Free to list · Individuals & professionals · New & used · Direct contact",
+        pro: "Pro",
+        conditionNew: "New",
+        conditionUsed: "Used",
+        notification: {
+          title: "Sara is interested",
+          subtitle: "in your jacket",
+          message: "Message",
+          call: "Call",
+        },
+      },
     },
     welcome: {
       banner: {
@@ -344,6 +369,8 @@ const en: Dictionary = {
     retry: "Try again",
   },
   listings: {
+    loadMore: "Load more",
+    explore: "Explore categories",
     empty: "No listings found",
     emptyDescription: "Be the first to add a product and give it a new home.",
     addProduct: "Add a product",

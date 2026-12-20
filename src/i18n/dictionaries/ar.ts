@@ -219,6 +219,7 @@ const ar: Dictionary = {
         "سجّل الدخول لحفظ المفضلات وتقديم العروض والتواصل مع البائعين.",
     },
     hero: {
+      // ── old hero keys: keep ONLY if another component still uses them ──
       imageAlt: "شارع مغربي مزين بالزرابي الملونة",
       eyebrow: "الستايل كيدور فالمغرب",
       titleLine1: "لبس.",
@@ -232,6 +233,29 @@ const ar: Dictionary = {
       members: "+10,000 عضو",
       cities: "12 مدينة نشطة",
       fees: "حط إعلانك فابور",
+
+      // ── current hero (TwoDoorHero) ──
+      new: {
+        headlineA: "ستايلك، جديد ولا",
+        headlineB: "مستعمل",
+        shopLabel: "شري",
+        shopSubcopy: "جديد ولا مستعمل، من عند الأفراد والحوانت قراب ليك.",
+        shopCta: "قلب فالإعلانات",
+        sellLabel: "بيع",
+        sellSubcopy: "فرد ولا محترف، جديد ولا مستعمل: حط إعلانك فـ 60 ثانية.",
+        sellProLink: "افتح متجرك معنا",
+        sellCta: "حط إعلانك",
+        trustBar: "الإعلان فابور · أفراد ومحترفين · جديد ومستعمل · تواصل نيشان",
+        pro: "محترف",
+        conditionNew: "جديد",
+        conditionUsed: "مستعمل",
+        notification: {
+          title: "سارة مهتمة",
+          subtitle: "بالجاكيط ديالك",
+          message: "ميساج",
+          call: "صوني",
+        },
+      },
     },
     welcome: {
       banner: {
@@ -340,6 +364,8 @@ const ar: Dictionary = {
     retry: "إعادة المحاولة",
   },
   listings: {
+    loadMore: "عرض المزيد",
+    explore: "استكشف الفئات",
     empty: "لم يتم العثور على أي إعلانات",
     emptyDescription: "كن أول من يضيف منتجًا ويمنحه فرصة جديدة.",
     addProduct: "أضف منتجًا",

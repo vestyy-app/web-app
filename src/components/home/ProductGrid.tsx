@@ -1,23 +1,28 @@
 "use client"
 
-import { DEFAULT_PAGE_SIZE } from "@/lib/pagination"
-import { useState } from "react"
+import { DEFAULT_PAGE_SIZE, paginationPages } from "@/lib/pagination"
+
 import { ArrowIcon } from "@/components/shared/Icons"
-import { listingsApi, ListingSummary } from "@/lib/api"
+import { listingsApi } from "@/lib/api"
+import { getLatestListingsAction } from "@/lib/actions/listings"
 import { useApiQuery } from "@/hooks/use-api-query"
-import ListingGrid from "@/components/shared/ListingGrid"
+import { useState } from "react"
 import Pagination from "@/components/shared/Pagination"
+import GalleryResults from "@/components/listings/GalleryResults"
+import {
+  ListingGridSkeleton,
+  searchGridColumns,
+} from "@/components/shared/ListingSkeletons"
 import { useTranslations } from "next-intl"
 import Link from "next/link"
-import { useRouter } from "next/navigation"
-import { useFavorites } from "@/hooks/use-favorites"
-
 interface ProductGridProps {
   title?: string
   subtitle?: string
   limit?: number
   compact?: boolean
   authenticated?: boolean
+  source?: "home" | "latest"
+  layout?: "card" | "masonry"
 }
 
 export default function ProductGrid({
@@ -26,34 +31,28 @@ export default function ProductGrid({
   limit = DEFAULT_PAGE_SIZE,
   compact = false,
   authenticated = false,
+  source = "home",
+  layout = "card",
 }: ProductGridProps) {
   const t = useTranslations()
-  const [currentPage, setCurrentPage] = useState(1)
-  const router = useRouter()
-
-  const { data, loading } = useApiQuery(
-    () => listingsApi.list(currentPage - 1, limit),
+  const [page, setPage] = useState(1)
+  const { data, loading, error } = useApiQuery(
+    () =>
+      source === "latest"
+        ? getLatestListingsAction(page - 1, limit)
+        : listingsApi.list(page - 1, limit),
     {
-      deps: [currentPage, limit],
+      deps: [page, limit, source],
       loading: false,
-      onSuccess: (result) => {
-        if (currentPage > result.totalPages)
-          setCurrentPage(Math.max(1, result.totalPages))
+      onSuccess(result) {
+        if (page > result.totalPages) setPage(Math.max(1, result.totalPages))
       },
     },
   )
-
-  const listings: ListingSummary[] = data?.items ?? []
-  const totalPages = data?.totalPages ?? 0
-  const favorites = useFavorites(
-    authenticated,
-    listings.map(({ id }) => id),
-  )
-
   return (
     <section
-      id={authenticated ? "shop" : undefined}
-      className={`${compact ? "py-0" : "py-20 w-full"}`}
+      id={authenticated || source === "latest" ? "shop" : undefined}
+      className={`${compact ? "py-0" : "w-full"}`}
     >
       <div className="mb-9 flex items-end justify-between">
         <div>
@@ -62,13 +61,18 @@ export default function ProductGrid({
               {subtitle}
             </p>
           )}
-          <h2 className="text-4xl font-black tracking-[-0.045em] sm:text-5xl">
-            {title ?? t("home.products.defaultTitle")}
+          <h2 className="text-4xl font-black tracking-[-0.045em] sm:text-4xl">
+            {title ??
+              t(
+                source === "latest"
+                  ? "search.latestTitle"
+                  : "home.products.defaultTitle",
+              )}
           </h2>
         </div>
         {!compact && (
           <Link
-            href="/search"
+            href={source === "latest" ? "/latest" : "/search"}
             className="hidden items-center gap-2 text-sm font-bold sm:flex"
           >
             {t("common.seeMore")} <ArrowIcon className="h-5 w-5" />
@@ -76,45 +80,49 @@ export default function ProductGrid({
         )}
       </div>
 
-      {favorites.error && (
-        <div
-          className="mb-4 flex flex-wrap items-center gap-3 text-sm"
-          role="status"
+      {loading ? (
+        <ListingGridSkeleton
+          columns={searchGridColumns}
+          masonry={layout === "masonry"}
+        />
+      ) : error || !data ? (
+        <p role="alert">{t("search.loadError")}</p>
+      ) : (
+        <GalleryResults
+          key={`${source}-${limit}-${page}`}
+          page={page - 1}
+          initial={data}
+          size={limit}
+          source={source}
+          showLoadMore={source !== "latest"}
+          layout={layout}
+          authenticated={authenticated}
         >
-          <span>{t("favorites.loadError")}</span>
-          <button
-            type="button"
-            className="font-bold text-deep-accent hover:underline"
-            onClick={() => void favorites.refetch()}
-          >
-            {t("favorites.retry")}
-          </button>
-        </div>
+          <Pagination
+            currentPage={page}
+            totalPages={data.totalPages}
+            onPageChange={source === "home" ? setPage : undefined}
+            pageLinks={
+              source === "latest"
+                ? Object.fromEntries(
+                    [
+                      ...paginationPages(page, data.totalPages),
+                      page - 1,
+                      page + 1,
+                    ]
+                      .filter(
+                        (target) => target >= 1 && target <= data.totalPages,
+                      )
+                      .map((target) => [
+                        target,
+                        target === 1 ? "/latest" : `/latest?page=${target - 1}`,
+                      ]),
+                  )
+                : undefined
+            }
+          />
+        </GalleryResults>
       )}
-
-      <ListingGrid
-        listings={listings}
-        isLoading={loading}
-        columns={`grid-cols-2 gap-x-4 gap-y-9 ${
-          compact ? "lg:grid-cols-3 xl:grid-cols-4" : "lg:grid-cols-4"
-        } lg:gap-6`}
-        savedIds={favorites.savedIds}
-        saveDisabled={authenticated && (favorites.loading || favorites.saving)}
-        onToggleSave={
-          authenticated
-            ? favorites.error
-              ? undefined
-              : favorites.toggle
-            : () => router.push("/auth")
-        }
-      />
-
-      <Pagination
-        currentPage={currentPage}
-        totalPages={totalPages}
-        onPageChange={setCurrentPage}
-        isLoading={loading}
-      />
     </section>
   )
 }

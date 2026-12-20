@@ -1,7 +1,10 @@
 import Skeleton, { SkeletonGroup } from "@/components/shared/Skeleton"
+import MasonryGrid from "./MasonryGrid"
 import { useTranslations } from "next-intl"
 
 export const searchGridColumns = "grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+
+export const galleryTile = "h-full min-h-44 overflow-hidden rounded-xl"
 
 export function ListingCardSkeleton({
   compactImage = false,
@@ -29,14 +32,26 @@ export function ListingCardSkeleton({
 }
 
 export function ListingGridSkeleton({
+  masonry = false,
   count = 8,
   compactImages = false,
   columns = "grid-cols-2 lg:grid-cols-4",
 }: {
+  masonry?: boolean
   count?: number
   compactImages?: boolean
   columns?: string
 }) {
+  if (masonry)
+    return (
+      <SkeletonGroup>
+        <MasonryGrid>
+          {Array.from({ length: count }, (_, index) => (
+            <Skeleton key={index} className={galleryTile} />
+          ))}
+        </MasonryGrid>
+      </SkeletonGroup>
+    )
   return (
     <SkeletonGroup className={`grid ${columns} gap-x-4 gap-y-9 lg:gap-6`}>
       {Array.from({ length: count }, (_, index) => (

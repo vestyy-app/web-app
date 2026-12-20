@@ -6,19 +6,18 @@ import SelectInput, {
   type SelectOption,
 } from "@/components/shared/forms/SelectInput"
 import type { Category } from "@/lib/api/schemas"
-import { categorySlug } from "@/lib/category-utils"
 
 function categoryOptions(
   categories: Category[],
   label: (name: string) => string,
-  names: string[] = [],
+  parents: Category[] = [],
 ): SelectOption[] {
   return categories.flatMap((category) => {
-    const path = [...names, category.name]
+    const path = [...parents, category]
     return [
       {
-        value: path.map(categorySlug).join("/"),
-        label: path.map(label).join(" / "),
+        value: path.map(({ slug }) => slug).join("/"),
+        label: path.map(({ code }) => label(code)).join(" / "),
       },
       ...categoryOptions(category.subCategories ?? [], label, path),
     ]
@@ -39,7 +38,7 @@ export default function CategorySelect({
   const t = useTranslations()
   const label = useMetadataLabel()
   const groups = categories.map((category) => ({
-    label: label(category.name),
+    label: label(category.code),
     options: categoryOptions([category], label),
   }))
   return (

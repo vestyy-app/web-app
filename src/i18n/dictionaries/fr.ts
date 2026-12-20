@@ -223,6 +223,7 @@ const fr = {
         "Connectez-vous pour enregistrer vos favoris, faire des offres et discuter avec les vendeurs.",
     },
     hero: {
+      // ── old hero keys: keep ONLY if another component still uses them ──
       imageAlt: "Rue marocaine bordée de tapis colorés",
       eyebrow: "La mode circule au Maroc",
       titleLine1: "Portez.",
@@ -236,6 +237,32 @@ const fr = {
       members: "10 000+ membres",
       cities: "12 villes actives",
       fees: "0% frais de mise en ligne",
+
+      // ── current hero (TwoDoorHero) ──
+      new: {
+        headlineA: "Votre style, de première ou de",
+        headlineB: "seconde main",
+        shopLabel: "Acheter",
+        shopSubcopy:
+          "Neuf ou d'occasion, de particuliers et de boutiques près de chez vous.",
+        shopCta: "Parcourir les annonces",
+        sellLabel: "Vendre",
+        sellSubcopy:
+          "Particulier ou pro, neuf ou occasion : publiez en 60 secondes.",
+        sellProLink: "Avez-vous un magasin ?",
+        sellCta: "Publier une annonce",
+        trustBar:
+          "Publication gratuite · Particuliers & professionnels · Neuf & occasion · Contact direct",
+        pro: "Pro",
+        conditionNew: "Neuf",
+        conditionUsed: "Occasion",
+        notification: {
+          title: "Sara est intéressée",
+          subtitle: "par votre veste",
+          message: "Message",
+          call: "Appeler",
+        },
+      },
     },
     welcome: {
       banner: {
@@ -347,6 +374,8 @@ const fr = {
     retry: "Réessayer",
   },
   listings: {
+    loadMore: "Afficher plus",
+    explore: "Explorer les catégories",
     empty: "Aucune annonce trouvée",
     emptyDescription:
       "Soyez la première personne à ajouter un article et offrez-lui une seconde vie.",

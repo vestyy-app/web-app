@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital,wght@0,400;1,400&display=swap');
 @import 'tailwindcss';
 
 @font-face {
@@ -73,34 +74,50 @@
 @theme {
   --font-sans: 'DM Sans', sans-serif;
   --font-display: 'Manrope', sans-serif;
+  --font-serif: 'Instrument Serif', serif;
 
   /* Core Colors */
-  --color-background: #f7f3ea;
-  --color-primary: #151515;
+  --color-background: var(--color-paper);
+  --color-paper: #F5EFE6;
+  --color-paper-2: #EBE3D5;
+  --color-ink: #14110F;
+  --color-forest: #1C1713;      /* now warm charcoal, name kept so nothing else breaks */
+  --color-muted: #6E6B62;
+  --color-sand: #EFE4D1;
+  --color-muted-dark: #A9B3AB;
+  --color-accent: #CF4317;
+  --color-accent-hover: #B93A12;
+  --color-deep-accent: var(--color-accent);
+  --color-line-light: rgba(16, 26, 21, 0.12);
+  --color-line-dark: rgba(244, 238, 228, 0.14);
+
+  --color-primary: var(--color-ink);
   --color-foreground: var(--color-primary);
   --color-popover: white;
   --color-popover-foreground: var(--color-primary);
   --color-primary-foreground: white;
-  --color-secondary: var(--color-muted);
-  --color-secondary-foreground: var(--color-primary);
-  --color-border: color-mix(in oklab, var(--color-primary) 15%, transparent);
-  --color-ring: var(--color-deep-accent);
+  --color-secondary: #EBE3D5;
+  --color-secondary-foreground: var(--color-ink);
+  --color-muted: #EBE3D5;
+  --color-muted-foreground: #6E6B62;
+  --color-border: var(--color-line-light);
+  --color-ring: var(--color-accent);
   --color-destructive: #dc2626;
-  --color-accent-foreground: var(--color-primary);
-  --color-muted: color-mix(in oklab, var(--color-primary) 5%, white);
-  --color-muted-foreground: color-mix(in oklab, var(--color-primary) 65%, transparent);
-  --color-accent: #ff5d39;
-  --color-sub-accent: #d8f05e;
-  --color-muted-accent: #b8c7ba;
-  --color-deep-accent: #173fdb;
-
-  /* Category colors */
+  --color-accent-foreground: white;
+  
+  /* Category colors - keeping legacy for compatibility if needed, but primary is accent */
   --color-femme: #e3b7a8;
   --color-homme: #b8c7ba;
   --color-enfant: #d3bd98;
   --color-chaussures: #a9b7c0;
   --color-sacs: #c4a58e;
   --color-traditionnel: #bcc3a1;
+}
+
+@property --split {
+  syntax: '<percentage>';
+  inherits: true;
+  initial-value: 50%;
 }
 
 @layer base {
@@ -142,7 +159,21 @@
   }
 
   .page-main {
-    @apply pt-4;
+    @apply pt-0;
+  }
+
+  .paper-grain {
+    position: relative;
+  }
+  
+  .paper-grain::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 50;
+    pointer-events: none;
+    opacity: 0.04;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3%3Ffilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
   }
 
   .form-actions {

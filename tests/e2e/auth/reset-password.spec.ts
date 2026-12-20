@@ -34,6 +34,14 @@ for (const [locale, messages] of Object.entries({ en, fr, ar })) {
       },
     ])
     const t = messages.auth.reset
+    const dismissSentNotice = async () => {
+      const notice = page
+        .locator('[data-toast-kind="info"]')
+        .filter({ hasText: t.sent })
+      await expect(notice).toBeVisible()
+      await notice.getByRole("button").click()
+      await expect(notice).toHaveCount(0)
+    }
     await page.goto("/login")
     await page
       .getByLabel(messages.auth.register.email, { exact: true })
@@ -50,7 +58,7 @@ for (const [locale, messages] of Object.entries({ en, fr, ar })) {
     await expect(page.getByLabel(t.email, { exact: true })).toHaveValue(email)
     await page.getByRole("button", { name: t.send, exact: true }).click()
     await expect(page).toHaveURL(/\/reset-password\?email=/)
-    await expect(page.getByText(t.sent, { exact: true })).toBeVisible()
+    await dismissSentNotice()
     const first = await (
       await request.get(`${backend}/__test/password-reset`, {
         params: { email },
@@ -79,7 +87,8 @@ for (const [locale, messages] of Object.entries({ en, fr, ar })) {
 
     // The one-minute cooldown returns the same generic response without issuing another PIN.
     await page.getByRole("button", { name: t.resend, exact: true }).click()
-    await expect(page.getByText(t.sent, { exact: true })).toBeVisible()
+    // The longer French toast can cover Resend until the user dismisses it.
+    await dismissSentNotice()
     const throttled = await (
       await request.get(`${backend}/__test/password-reset`, {
         params: { email },

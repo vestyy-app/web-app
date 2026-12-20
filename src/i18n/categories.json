@@ -1,0 +1,490 @@
+{
+  "kids": {
+    "fr": "Enfant",
+    "en": "Kids",
+    "ar": "أطفال",
+    "legacySlugs": [
+      "enfant"
+    ]
+  },
+  "women": {
+    "fr": "Femme",
+    "en": "Women",
+    "ar": "نساء",
+    "legacySlugs": [
+      "femme"
+    ]
+  },
+  "men": {
+    "fr": "Homme",
+    "en": "Men",
+    "ar": "رجال",
+    "legacySlugs": [
+      "homme"
+    ]
+  },
+  "home": {
+    "fr": "Maison",
+    "en": "Home",
+    "ar": "المنزل",
+    "legacySlugs": [
+      "maison"
+    ]
+  },
+  "women_accessories": {
+    "fr": "Accessoires",
+    "en": "Accessories",
+    "ar": "إكسسوارات",
+    "legacySlugs": [
+      "accessoires"
+    ]
+  },
+  "women_other": {
+    "fr": "Autres",
+    "en": "Other",
+    "ar": "أخرى",
+    "legacySlugs": [
+      "autres"
+    ]
+  },
+  "women_hats_caps_beanies": {
+    "fr": "Chapeaux, casquettes et bonnets",
+    "en": "Hats, caps and beanies",
+    "ar": "قبعات",
+    "legacySlugs": [
+      "chapeaux-casquettes-et-bonnets"
+    ]
+  },
+  "women_shoes": {
+    "fr": "Chaussures",
+    "en": "Shoes",
+    "ar": "أحذية",
+    "legacySlugs": [
+      "chaussures"
+    ]
+  },
+  "women_shirts_blouses": {
+    "fr": "Chemises et blouses",
+    "en": "Shirts and blouses",
+    "ar": "قمصان وبلوزات",
+    "legacySlugs": [
+      "chemises-et-blouses"
+    ]
+  },
+  "women_jeans": {
+    "fr": "Jeans",
+    "en": "Jeans",
+    "ar": "جينز",
+    "legacySlugs": [
+      "jeans"
+    ]
+  },
+  "women_skirts": {
+    "fr": "Jupes",
+    "en": "Skirts",
+    "ar": "تنانير",
+    "legacySlugs": [
+      "jupes"
+    ]
+  },
+  "women_trousers_shorts": {
+    "fr": "Pantalons et shorts",
+    "en": "Trousers and shorts",
+    "ar": "سراويل وشورتات",
+    "legacySlugs": [
+      "pantalons-et-shorts"
+    ]
+  },
+  "women_sweaters_sweatshirts_cardigans": {
+    "fr": "Pulls, sweats et gilets",
+    "en": "Jumpers, sweatshirts and cardigans",
+    "ar": "كنزات وسويت شيرت وسترات صوفية",
+    "legacySlugs": [
+      "pulls-sweats-et-gilets"
+    ]
+  },
+  "women_dresses": {
+    "fr": "Robes",
+    "en": "Dresses",
+    "ar": "فساتين",
+    "legacySlugs": [
+      "robes"
+    ]
+  },
+  "women_tshirts_tops_polos": {
+    "fr": "T-shirts, tops et polos",
+    "en": "T-shirts, tops and polo shirts",
+    "ar": "تي شيرت وتوبات وبولو",
+    "legacySlugs": [
+      "t-shirts-tops-et-polos"
+    ]
+  },
+  "women_jackets_blazers_coats": {
+    "fr": "Vestes, blazers et manteaux",
+    "en": "Jackets, blazers and coats",
+    "ar": "سترات وبليزرات ومعاطف",
+    "legacySlugs": [
+      "vestes-blazers-et-manteaux"
+    ]
+  },
+  "women_traditional_clothing": {
+    "fr": "Vêtements traditionnels",
+    "en": "Traditional clothing",
+    "ar": "ملابس تقليدية",
+    "legacySlugs": [
+      "vetements-traditionnels"
+    ]
+  },
+  "kids_accessories": {
+    "fr": "Accessoires",
+    "en": "Accessories",
+    "ar": "إكسسوارات",
+    "legacySlugs": [
+      "accessoires"
+    ]
+  },
+  "kids_baby": {
+    "fr": "Bébé",
+    "en": "Baby",
+    "ar": "رضع",
+    "legacySlugs": [
+      "bebe"
+    ]
+  },
+  "kids_shoes": {
+    "fr": "Chaussures",
+    "en": "Shoes",
+    "ar": "أحذية",
+    "legacySlugs": [
+      "chaussures"
+    ]
+  },
+  "kids_girls": {
+    "fr": "Fille",
+    "en": "Girls",
+    "ar": "بنات",
+    "legacySlugs": [
+      "fille"
+    ]
+  },
+  "kids_boys": {
+    "fr": "Garçon",
+    "en": "Boys",
+    "ar": "أولاد",
+    "legacySlugs": [
+      "garcon"
+    ]
+  },
+  "kids_toys": {
+    "fr": "Jouets",
+    "en": "Toys",
+    "ar": "ألعاب",
+    "legacySlugs": [
+      "jouets"
+    ]
+  },
+  "kids_baby_care": {
+    "fr": "Périculture",
+    "en": "Baby care",
+    "ar": "مستلزمات الأطفال",
+    "legacySlugs": [
+      "periculture"
+    ]
+  },
+  "kids_kids_clothing": {
+    "fr": "Vêtements enfant",
+    "en": "Kids’ clothing",
+    "ar": "ملابس الأطفال",
+    "legacySlugs": [
+      "vetements-enfant"
+    ]
+  },
+  "men_accessories": {
+    "fr": "Accessoires",
+    "en": "Accessories",
+    "ar": "إكسسوارات",
+    "legacySlugs": [
+      "accessoires"
+    ]
+  },
+  "men_other": {
+    "fr": "Autres",
+    "en": "Other",
+    "ar": "أخرى",
+    "legacySlugs": [
+      "autres"
+    ]
+  },
+  "men_hats_caps_beanies": {
+    "fr": "Chapeaux, casquettes et bonnets",
+    "en": "Hats, caps and beanies",
+    "ar": "قبعات",
+    "legacySlugs": [
+      "chapeaux-casquettes-et-bonnets"
+    ]
+  },
+  "men_shoes": {
+    "fr": "Chaussures",
+    "en": "Shoes",
+    "ar": "أحذية",
+    "legacySlugs": [
+      "chaussures"
+    ]
+  },
+  "men_shirts_blouses": {
+    "fr": "Chemises et blouses",
+    "en": "Shirts and blouses",
+    "ar": "قمصان وبلوزات",
+    "legacySlugs": [
+      "chemises-et-blouses"
+    ]
+  },
+  "men_jeans": {
+    "fr": "Jeans",
+    "en": "Jeans",
+    "ar": "جينز",
+    "legacySlugs": [
+      "jeans"
+    ]
+  },
+  "men_trousers_shorts": {
+    "fr": "Pantalons et shorts",
+    "en": "Trousers and shorts",
+    "ar": "سراويل وشورتات",
+    "legacySlugs": [
+      "pantalons-et-shorts"
+    ]
+  },
+  "men_sweaters_sweatshirts_cardigans": {
+    "fr": "Pulls, sweats et gilets",
+    "en": "Jumpers, sweatshirts and cardigans",
+    "ar": "كنزات وسويت شيرت وسترات صوفية",
+    "legacySlugs": [
+      "pulls-sweats-et-gilets"
+    ]
+  },
+  "men_tshirts_tops_polos": {
+    "fr": "T-shirts, tops et polos",
+    "en": "T-shirts, tops and polo shirts",
+    "ar": "تي شيرت وتوبات وبولو",
+    "legacySlugs": [
+      "t-shirts-tops-et-polos"
+    ]
+  },
+  "men_jackets_blazers_coats": {
+    "fr": "Vestes, blazers et manteaux",
+    "en": "Jackets, blazers and coats",
+    "ar": "سترات وبليزرات ومعاطف",
+    "legacySlugs": [
+      "vestes-blazers-et-manteaux"
+    ]
+  },
+  "men_traditional_clothing": {
+    "fr": "Vêtements traditionnels",
+    "en": "Traditional clothing",
+    "ar": "ملابس تقليدية",
+    "legacySlugs": [
+      "vetements-traditionnels"
+    ]
+  },
+  "home_tableware": {
+    "fr": "Art de la table",
+    "en": "Tableware",
+    "ar": "أدوات المائدة",
+    "legacySlugs": [
+      "art-de-la-table"
+    ]
+  },
+  "home_crafts": {
+    "fr": "Artisanat",
+    "en": "Handicrafts",
+    "ar": "صناعات تقليدية",
+    "legacySlugs": [
+      "artisanat"
+    ]
+  },
+  "home_cushions": {
+    "fr": "Coussins",
+    "en": "Cushions",
+    "ar": "وسائد",
+    "legacySlugs": [
+      "coussins"
+    ]
+  },
+  "home_decor": {
+    "fr": "Déco",
+    "en": "Home decor",
+    "ar": "ديكور",
+    "legacySlugs": [
+      "deco"
+    ]
+  },
+  "home_home_textiles": {
+    "fr": "Linge de maison",
+    "en": "Household linen",
+    "ar": "مفروشات منزلية",
+    "legacySlugs": [
+      "linge-de-maison"
+    ]
+  },
+  "home_books": {
+    "fr": "Livres",
+    "en": "Books",
+    "ar": "كتب",
+    "legacySlugs": [
+      "livres"
+    ]
+  },
+  "home_lighting": {
+    "fr": "Luminaires",
+    "en": "Lighting",
+    "ar": "إضاءة",
+    "legacySlugs": [
+      "luminaires"
+    ]
+  },
+  "home_storage": {
+    "fr": "Rangement",
+    "en": "Storage",
+    "ar": "تخزين وتنظيم",
+    "legacySlugs": [
+      "rangement"
+    ]
+  },
+  "home_rugs": {
+    "fr": "Tapis",
+    "en": "Rugs",
+    "ar": "سجاد",
+    "legacySlugs": [
+      "tapis"
+    ]
+  },
+  "beauty": {
+    "fr": "Beauté",
+    "en": "Beauty",
+    "ar": "الجمال",
+    "legacySlugs": [
+      "beaute"
+    ]
+  },
+  "beauty_makeup": {
+    "fr": "Maquillage",
+    "en": "Makeup",
+    "ar": "مكياج",
+    "legacySlugs": [
+      "maquillage"
+    ]
+  },
+  "beauty_face_care": {
+    "fr": "Soins du visage",
+    "en": "Face care",
+    "ar": "العناية بالوجه",
+    "legacySlugs": [
+      "soins-du-visage"
+    ]
+  },
+  "beauty_body_care": {
+    "fr": "Soins du corps",
+    "en": "Body care",
+    "ar": "العناية بالجسم",
+    "legacySlugs": [
+      "soins-du-corps"
+    ]
+  },
+  "beauty_hair_care": {
+    "fr": "Soins des cheveux",
+    "en": "Hair care",
+    "ar": "العناية بالشعر",
+    "legacySlugs": [
+      "soins-des-cheveux"
+    ]
+  },
+  "beauty_perfumes": {
+    "fr": "Parfums",
+    "en": "Perfumes",
+    "ar": "عطور",
+    "legacySlugs": [
+      "parfums"
+    ]
+  },
+  "beauty_manicure_pedicure": {
+    "fr": "Manucure et pédicure",
+    "en": "Manicure and pedicure",
+    "ar": "العناية بالأظافر",
+    "legacySlugs": [
+      "manucure-et-pedicure"
+    ]
+  },
+  "beauty_accessories_devices": {
+    "fr": "Accessoires et appareils de beauté",
+    "en": "Beauty accessories and devices",
+    "ar": "إكسسوارات وأجهزة التجميل",
+    "legacySlugs": [
+      "accessoires-et-appareils-de-beaute"
+    ]
+  },
+  "accessories": {
+    "fr": "Accessoires",
+    "en": "Accessories",
+    "ar": "إكسسوارات",
+    "legacySlugs": [
+      "accessoires"
+    ]
+  },
+  "accessories_other": {
+    "fr": "Autres",
+    "en": "Other",
+    "ar": "أخرى",
+    "legacySlugs": [
+      "autres"
+    ]
+  },
+  "accessories_belts": {
+    "fr": "Ceintures",
+    "en": "Belts",
+    "ar": "أحزمة",
+    "legacySlugs": [
+      "ceintures"
+    ]
+  },
+  "accessories_hats_caps_beanies": {
+    "fr": "Chapeaux, casquettes et bonnets",
+    "en": "Hats, caps and beanies",
+    "ar": "قبعات",
+    "legacySlugs": [
+      "chapeaux-casquettes-et-bonnets"
+    ]
+  },
+  "accessories_sunglasses": {
+    "fr": "Lunettes de soleil",
+    "en": "Sunglasses",
+    "ar": "نظارات شمسية",
+    "legacySlugs": [
+      "lunettes-de-soleil"
+    ]
+  },
+  "accessories_watches_jewelry": {
+    "fr": "Montres et bijoux",
+    "en": "Watches and jewellery",
+    "ar": "ساعات ومجوهرات",
+    "legacySlugs": [
+      "montres-et-bijoux"
+    ]
+  },
+  "accessories_bags": {
+    "fr": "Sacs",
+    "en": "Bags",
+    "ar": "حقائب",
+    "legacySlugs": [
+      "sacs"
+    ]
+  },
+  "accessories_scarves": {
+    "fr": "Écharpes et foulards",
+    "en": "Scarves",
+    "ar": "أوشحة",
+    "legacySlugs": [
+      "echarpes-et-foulards"
+    ]
+  }
+}

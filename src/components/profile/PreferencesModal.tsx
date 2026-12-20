@@ -139,7 +139,7 @@ export default function PreferencesModal({
                 <div key={parent.id} className="space-y-4">
                   <div className="flex items-center justify-between px-1">
                     <h3 className="text-xs font-black uppercase tracking-widest text-black/30">
-                      {label(parent.name)}
+                      {label(parent.code)}
                     </h3>
                     {(!parent.subCategories ||
                       parent.subCategories.length === 0) && (
@@ -182,7 +182,7 @@ export default function PreferencesModal({
                                 <CloseIcon className="h-3.5 w-3.5" />
                               </div>
                             )}
-                            {label(child.name)}
+                            {label(child.code)}
                           </button>
                         )
                       })}

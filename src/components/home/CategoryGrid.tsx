@@ -17,7 +17,11 @@ import { useTranslations } from "next-intl"
 const tileClass =
   "min-w-0 flex-[0_0_70%] sm:flex-[0_0_40%] md:flex-[0_0_30%] lg:flex-[0_0_20%] xl:flex-[0_0_15.5%]"
 
-export default function CategoryGrid() {
+export default function CategoryGrid({
+  embedded = false,
+}: {
+  embedded?: boolean
+}) {
   const t = useTranslations()
   const label = useMetadataLabel()
   const { data, loading } = useApiQuery(profileApi.getCategories, {
@@ -40,7 +44,12 @@ export default function CategoryGrid() {
   }, [emblaApi])
 
   return (
-    <section className="w-full -mt-16 pt-6 pb-20 sm:-mt-32 sm:pt-8" id="shop">
+    <section
+      className={
+        embedded ? "w-full py-6" : "w-full -mt-16 pt-6 pb-20 sm:-mt-32 sm:pt-8"
+      }
+      id={embedded ? undefined : "shop"}
+    >
       <div className="mb-6 flex items-end justify-between sm:mb-8">
         <div>
           <p className="mb-2 text-xs font-black tracking-[0.16em] text-accent uppercase">
@@ -86,10 +95,7 @@ export default function CategoryGrid() {
           <div className="flex gap-4">
             {categories.map((category) => (
               <div key={category.id} className={tileClass}>
-                <Link
-                  href={categoryHref(category.name)}
-                  className="group block"
-                >
+                <Link href={categoryHref(category)} className="group block">
                   <div className="relative aspect-[4/5] overflow-hidden rounded-t-[6rem] bg-gray-200">
                     {getCategoryImage(category) && (
                       <Image
@@ -102,7 +108,7 @@ export default function CategoryGrid() {
                     )}
                   </div>
                   <div className="flex items-center justify-between border-b border-black/20 py-4">
-                    <span className="font-bold">{label(category.name)}</span>
+                    <span className="font-bold">{label(category.code)}</span>
                     <AnimatedArrowIcon
                       size={16}
                       className="transition group-hover:translate-x-1"

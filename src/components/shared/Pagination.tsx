@@ -33,7 +33,7 @@ export default function Pagination({
     disabled = false,
   ) {
     const selected = page === currentPage
-    const className = `flex h-10 min-w-10 items-center justify-center rounded-full px-2 text-sm font-bold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-deep-accent ${
+    const className = `flex h-10 min-w-10 items-center justify-center rounded-full px-2 text-sm font-bold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-deep-accent mb-10 ${
       selected
         ? "bg-deep-accent text-white"
         : "text-primary/70 hover:bg-black/5"
