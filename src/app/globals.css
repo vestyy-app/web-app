@@ -87,6 +87,7 @@
   --color-muted-dark: #A9B3AB;
   --color-accent: #CF4317;
   --color-accent-hover: #B93A12;
+  --color-deep-accent: var(--color-accent);
   --color-line-light: rgba(16, 26, 21, 0.12);
   --color-line-dark: rgba(244, 238, 228, 0.14);
 
@@ -158,7 +159,7 @@
   }
 
   .page-main {
-    @apply pt-0 mt-5;
+    @apply pt-0;
   }
 
   .paper-grain {

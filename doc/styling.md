@@ -15,7 +15,7 @@ Use semantic Tailwind classes from `@theme` instead of repeating hex values:
 | `background` | `#f7f3ea` | Page canvas |
 | `primary` | `#151515` | Text and dark surfaces |
 | `accent` | `#ff5d39` | Highlighted actions, badges, selection |
-| `deep-accent` | `#173fdb` | Links, focus, prominent controls |
+| `deep-accent` | Alias of `accent` (`#CF4317`) | Links, focus, prominent controls, filter Apply buttons |
 | `sub-accent` | `#d8f05e` | Contrasting highlights |
 | `muted-accent` | `#b8c7ba` | Muted decorative surfaces |
 

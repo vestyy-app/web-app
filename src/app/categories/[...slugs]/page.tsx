@@ -5,6 +5,7 @@ import ListingBrowsePage, {
 import { getCategoriesAction } from "@/lib/actions/profile"
 import {
   categoryRedirectHref,
+  categoryHref,
   findCategoryPath,
   findCategoryPathBySlug,
 } from "@/lib/category-utils"
@@ -27,6 +28,12 @@ export default async function CategoryPage({
       redirect(categoryRedirectHref(legacyPath, await searchParams))
     notFound()
   }
+
+  if (
+    categoryHref(...categoryPath) !==
+    `/categories/${slugs.map(encodeURIComponent).join("/")}`
+  )
+    redirect(categoryRedirectHref(categoryPath, await searchParams))
 
   return (
     <ListingBrowsePage

@@ -83,18 +83,16 @@ export default async function ListingPage({
     listing.categoryId,
   )
   const breadcrumbs = categoryPath.length
-    ? categoryPath.map(({ id, name }, index) => ({
+    ? categoryPath.map(({ id, code }, index) => ({
         id,
-        name: label(name),
-        href: categoryHref(
-          ...categoryPath.slice(0, index + 1).map((category) => category.name),
-        ),
+        name: label(code),
+        href: categoryHref(...categoryPath.slice(0, index + 1)),
       }))
-    : listing.categoryName
+    : listing.categoryCode
       ? [
           {
             id: listing.categoryId,
-            name: label(listing.categoryName),
+            name: label(listing.categoryCode),
             href: undefined,
           },
         ]

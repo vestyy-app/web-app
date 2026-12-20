@@ -34,8 +34,7 @@ const cities = [
 const categories = [
   {
     id: "c1",
-    name: "Femme",
-    description: "Articles pour femme",
+    code: "women", slug: "women",
     image: null,
     parentId: null,
     sizeGroupId: null,
@@ -43,15 +42,13 @@ const categories = [
     subCategories: [
       {
         id: "c11",
-        name: "Robes",
-        description: null,
+        code: "women_dresses", slug: "dresses",
         parentId: "c1",
         subCategories: [],
       },
       {
         id: "c12",
-        name: "Tops",
-        description: null,
+        code: "women_tshirts_tops_polos", slug: "tshirts-tops-polos",
         parentId: "c1",
         subCategories: [],
       },
@@ -59,8 +56,7 @@ const categories = [
   },
   {
     id: "c2",
-    name: "Homme",
-    description: "Articles pour homme",
+    code: "men", slug: "men",
     image: null,
     parentId: null,
     sizeGroupId: null,
@@ -68,8 +64,7 @@ const categories = [
     subCategories: [
       {
         id: "c21",
-        name: "T-shirts",
-        description: null,
+        code: "men_tshirts_tops_polos", slug: "tshirts-tops-polos",
         parentId: "c2",
         subCategories: [],
       },
@@ -83,10 +78,10 @@ for (const category of categories) {
   for (const child of category.subCategories ?? []) child.sizeGroupId = "sg1"
 }
 categories.push(
-  { id: "c3", name: "Shoes", parentId: null, sizeGroupId: "sg2", subCategories: [] },
+  { id: "c3", code: "women_shoes", slug: "shoes", parentId: null, sizeGroupId: "sg2", subCategories: [] },
   // UUID-backed child exercises production listing input validation without changing root categories.
-  { id: "c4", name: "Accessories", parentId: null, sizeGroupId: null, subCategories: [
-    { id: "a8b9fced-0ff9-4a0e-b309-e7c456754e02", name: "Travel", parentId: "c4", sizeGroupId: null, subCategories: [] },
+  { id: "c4", code: "accessories", slug: "accessories", parentId: null, sizeGroupId: null, subCategories: [
+    { id: "a8b9fced-0ff9-4a0e-b309-e7c456754e02", code: "accessories_bags", slug: "travel", parentId: "c4", sizeGroupId: null, subCategories: [] },
   ] },
 )
 
@@ -123,9 +118,9 @@ function categoryTreeIds(category) {
   ]
 }
 
-const categoryNames = Object.fromEntries(
+const categoryCodes = Object.fromEntries(
   categories.flatMap((c) =>
-    [c, ...(c.subCategories ?? [])].map((x) => [x.id, x.name]),
+    [c, ...(c.subCategories ?? [])].map((x) => [x.id, x.code]),
   ),
 )
 
@@ -137,9 +132,9 @@ function paginated(items, query) {
 
 function listingSummary(listing) {
   const { id, title, price, condition, status, userId, sellerSlug, sellerFirstName, sellerLastName,
-    sellerProfileImageKey, createdAt, categoryName, storeId, sellerName, sellerJoinedDate, sellerLocation, seller } = listing
+    sellerProfileImageKey, createdAt, categoryCode, categorySlug, storeId, sellerName, sellerJoinedDate, sellerLocation, seller } = listing
   return { id, title, price, condition, status, userId, sellerSlug, sellerFirstName, sellerLastName,
-    sellerProfileImageKey, createdAt, categoryName, storeId, sellerName, sellerJoinedDate, sellerLocation, seller, coverAssetKey: listing.assetKeys?.[0] ?? null,
+    sellerProfileImageKey, createdAt, categoryCode, categorySlug, storeId, sellerName, sellerJoinedDate, sellerLocation, seller, coverAssetKey: listing.assetKeys?.[0] ?? null,
     colors: listing.colors ?? [], cityNames: listing.cityNames ?? [], sizeNames: listing.sizeNames ?? [] }
 }
 
@@ -159,7 +154,8 @@ const listings = [
     cityIds: ["1"],
     categoryId: "c1",
     cityNames: ["Casablanca"],
-    categoryName: "Femme",
+    categoryCode: "women",
+    categorySlug: "women",
     sizeIds: [],
     sizeNames: [],
     userId: "user-1",
@@ -177,7 +173,8 @@ const listings = [
     cityIds: ["2"],
     categoryId: "c2",
     cityNames: ["Rabat"],
-    categoryName: "Homme",
+    categoryCode: "men",
+    categorySlug: "men",
     sizeIds: ["s2"],
     sizeNames: ["M"],
     userId: "user-1",
@@ -195,7 +192,8 @@ const listings = [
     cityIds: ["1", "3"],
     categoryId: "c21",
     cityNames: ["Casablanca", "Marrakech"],
-    categoryName: "T-shirts",
+    categoryCode: "men_tshirts_tops_polos",
+    categorySlug: "tshirts-tops-polos",
     sizeIds: null,
     sizeNames: null,
     userId: "user-1",
@@ -1120,8 +1118,9 @@ async function handle(req, res, pathname, query) {
         cityNames: (input.cityIds ?? [])
           .map((id) => cityNames[id])
           .filter(Boolean),
-        categoryName:
-          categoryNames[input.categoryId ?? input.category?.id] ?? null,
+        categoryCode:
+          categoryCodes[input.categoryId ?? input.category?.id] ?? null,
+        categorySlug: findCategory(categories, input.categoryId ?? input.category?.id)?.slug ?? null,
         sizeIds:
           input.sizeIds ??
           (Array.isArray(input.sizes) ? input.sizes.map((s) => s.id) : []),

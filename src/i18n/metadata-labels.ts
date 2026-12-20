@@ -1,4 +1,13 @@
-/** Display-only translations: retain API names for URLs, IDs and submissions. */
+import categoryLabels from "./categories.json"
+
+type CategoryLabels = {
+  fr: string
+  en: string
+  ar: string
+}
+const categories: Record<string, CategoryLabels> = categoryLabels
+
+/** Categories use stable API codes; names belong to the local translation catalog. */
 const arabicLabels: Record<string, string> = {
   Casablanca: "الدار البيضاء",
   Rabat: "الرباط",
@@ -19,100 +28,15 @@ const arabicLabels: Record<string, string> = {
   Safi: "آسفي",
   Mohammédia: "المحمدية",
   Mohammedia: "المحمدية",
-  Femme: "نساء",
-  Women: "نساء",
-  Robes: "فساتين",
-  Dresses: "فساتين",
-  "T-shirts, tops et polos": "تي شيرت وتوبات وبولو",
-  "Pantalons et shorts": "سراويل وشورتات",
-  "Vestes, blazers et manteaux": "سترات وبليزرات ومعاطف",
-  Chaussures: "أحذية",
-  Shoes: "أحذية",
-  "Pulls, sweats et gilets": "كنزات وسويت شيرت وسترات صوفية",
-  Jeans: "جينز",
-  Jupes: "تنانير",
-  Autres: "أخرى",
-  Gants: "قفازات",
-  Homme: "رجال",
-  Men: "رجال",
-  "Chemises et blouses": "قمصان وبلوزات",
-  Enfant: "أطفال",
-  Kids: "أطفال",
-  Bébé: "رضع",
-  Fille: "بنات",
-  Garçon: "أولاد",
-  Jouets: "ألعاب",
-  Périculture: "مستلزمات الأطفال",
-  Puériculture: "مستلزمات الأطفال",
-  Accessoires: "إكسسوارات",
-  Accessories: "إكسسوارات",
-  "Vêtements enfant": "ملابس الأطفال",
-  Maison: "المنزل",
-  Tapis: "سجاد",
-  Coussins: "وسائد",
-  "Art de la table": "أدوات المائدة",
-  Déco: "ديكور",
-  Luminaires: "إضاءة",
-  Artisanat: "صناعات تقليدية",
-  "Linge de maison": "مفروشات منزلية",
-  Rangement: "تخزين وتنظيم",
-  Livres: "كتب",
-  "Vêtements traditionnels": "ملابس تقليدية",
-  Sacs: "حقائب",
-  "Montres et bijoux": "ساعات ومجوهرات",
-  Ceintures: "أحزمة",
-  "Chapeaux, casquettes et bonnets": "قبعات",
-  "Écharpes et foulards": "أوشحة",
-  "Lunettes de soleil": "نظارات شمسية",
-  Tops: "توبات",
-  "T-shirts": "تي شيرت",
-}
-
-const englishLabels: Record<string, string> = {
-  Femme: "Women",
-  Robes: "Dresses",
-  "T-shirts, tops et polos": "T-shirts, tops and polo shirts",
-  "Pantalons et shorts": "Trousers and shorts",
-  "Vestes, blazers et manteaux": "Jackets, blazers and coats",
-  Chaussures: "Shoes",
-  "Pulls, sweats et gilets": "Jumpers, sweatshirts and cardigans",
-  Jeans: "Jeans",
-  Jupes: "Skirts",
-  Autres: "Other",
-  Gants: "Gloves",
-  Homme: "Men",
-  "Chemises et blouses": "Shirts and blouses",
-  Enfant: "Kids",
-  Bébé: "Baby",
-  Fille: "Girls",
-  Garçon: "Boys",
-  Jouets: "Toys",
-  Périculture: "Baby care",
-  Puériculture: "Baby care",
-  Accessoires: "Accessories",
-  "Vêtements enfant": "Kids’ clothing",
-  Maison: "Home",
-  Tapis: "Rugs",
-  Coussins: "Cushions",
-  "Art de la table": "Tableware",
-  Déco: "Home decor",
-  Luminaires: "Lighting",
-  Artisanat: "Handicrafts",
-  "Linge de maison": "Household linen",
-  Rangement: "Storage",
-  Livres: "Books",
-  "Vêtements traditionnels": "Traditional clothing",
-  Sacs: "Bags",
-  "Montres et bijoux": "Watches and jewellery",
-  Ceintures: "Belts",
-  "Chapeaux, casquettes et bonnets": "Hats, caps and beanies",
-  "Écharpes et foulards": "Scarves",
-  "Lunettes de soleil": "Sunglasses",
 }
 
 export function metadataLabel(name: string, locale: string): string {
-  const labels =
-    locale === "ar" ? arabicLabels : locale === "en" ? englishLabels : undefined
+  const category = Object.prototype.hasOwnProperty.call(categories, name)
+    ? categories[name]
+    : undefined
+  if (category)
+    return category[locale === "ar" ? "ar" : locale === "en" ? "en" : "fr"]
+  const labels = locale === "ar" ? arabicLabels : undefined
   return labels && Object.prototype.hasOwnProperty.call(labels, name)
     ? labels[name]
     : name

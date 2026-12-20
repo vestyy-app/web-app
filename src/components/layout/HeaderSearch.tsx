@@ -174,8 +174,8 @@ export default function HeaderSearch({
                         <span className="rounded-md bg-deep-accent/8 px-2 py-0.5 font-semibold text-deep-accent">
                           {t(`conditions.${listing.condition}.short`)}
                         </span>
-                        {listing.categoryName && (
-                          <span>{label(listing.categoryName)}</span>
+                        {listing.categoryCode && (
+                          <span>{label(listing.categoryCode)}</span>
                         )}
                         {!!listing.sizeNames?.length && (
                           <span>

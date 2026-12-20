@@ -629,7 +629,7 @@ export default function SellForm({ listing }: { listing?: Listing }) {
                           })
                         }}
                       >
-                        {label(category.name)}
+                        {label(category.code)}
                       </Choice>
                     ))}
                   </div>
@@ -653,7 +653,7 @@ export default function SellForm({ listing }: { listing?: Listing }) {
                       <option value="">{t("sell.chooseSubcategory")}</option>
                       {subcategories.map((category) => (
                         <option key={category.id} value={category.id}>
-                          {label(category.name)}
+                          {label(category.code)}
                         </option>
                       ))}
                     </NativeSelect>
@@ -860,11 +860,11 @@ export default function SellForm({ listing }: { listing?: Listing }) {
                         t("sell.mainCategory"),
                         [
                           selectedParent
-                            ? label(selectedParent.name)
+                            ? label(selectedParent.code)
                             : undefined,
                           selectedCategory?.id !== selectedParent?.id
                             ? selectedCategory
-                              ? label(selectedCategory.name)
+                              ? label(selectedCategory.code)
                               : undefined
                             : undefined,
                         ]

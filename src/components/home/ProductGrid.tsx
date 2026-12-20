@@ -1,14 +1,18 @@
 "use client"
 
-import { DEFAULT_PAGE_SIZE } from "@/lib/pagination"
+import { DEFAULT_PAGE_SIZE, paginationPages } from "@/lib/pagination"
 
 import { ArrowIcon } from "@/components/shared/Icons"
 import { listingsApi } from "@/lib/api"
+import { getLatestListingsAction } from "@/lib/actions/listings"
 import { useApiQuery } from "@/hooks/use-api-query"
 import { useState } from "react"
 import Pagination from "@/components/shared/Pagination"
 import GalleryResults from "@/components/listings/GalleryResults"
-import { ListingGridSkeleton } from "@/components/shared/ListingSkeletons"
+import {
+  ListingGridSkeleton,
+  searchGridColumns,
+} from "@/components/shared/ListingSkeletons"
 import { useTranslations } from "next-intl"
 import Link from "next/link"
 interface ProductGridProps {
@@ -17,6 +21,8 @@ interface ProductGridProps {
   limit?: number
   compact?: boolean
   authenticated?: boolean
+  source?: "home" | "latest"
+  layout?: "card" | "masonry"
 }
 
 export default function ProductGrid({
@@ -25,13 +31,18 @@ export default function ProductGrid({
   limit = DEFAULT_PAGE_SIZE,
   compact = false,
   authenticated = false,
+  source = "home",
+  layout = "card",
 }: ProductGridProps) {
   const t = useTranslations()
   const [page, setPage] = useState(1)
   const { data, loading, error } = useApiQuery(
-    () => listingsApi.list(page - 1, limit),
+    () =>
+      source === "latest"
+        ? getLatestListingsAction(page - 1, limit)
+        : listingsApi.list(page - 1, limit),
     {
-      deps: [page, limit],
+      deps: [page, limit, source],
       loading: false,
       onSuccess(result) {
         if (page > result.totalPages) setPage(Math.max(1, result.totalPages))
@@ -40,8 +51,8 @@ export default function ProductGrid({
   )
   return (
     <section
-      id={authenticated ? "shop" : undefined}
-      className={`${compact ? "py-0" : "py-20 w-full"}`}
+      id={authenticated || source === "latest" ? "shop" : undefined}
+      className={`${compact ? "py-0" : "w-full"}`}
     >
       <div className="mb-9 flex items-end justify-between">
         <div>
@@ -50,13 +61,18 @@ export default function ProductGrid({
               {subtitle}
             </p>
           )}
-          <h2 className="text-4xl font-black tracking-[-0.045em] sm:text-5xl">
-            {title ?? t("home.products.defaultTitle")}
+          <h2 className="text-4xl font-black tracking-[-0.045em] sm:text-4xl">
+            {title ??
+              t(
+                source === "latest"
+                  ? "search.latestTitle"
+                  : "home.products.defaultTitle",
+              )}
           </h2>
         </div>
         {!compact && (
           <Link
-            href="/search"
+            href={source === "latest" ? "/latest" : "/search"}
             className="hidden items-center gap-2 text-sm font-bold sm:flex"
           >
             {t("common.seeMore")} <ArrowIcon className="h-5 w-5" />
@@ -65,22 +81,45 @@ export default function ProductGrid({
       </div>
 
       {loading ? (
-        <ListingGridSkeleton masonry />
+        <ListingGridSkeleton
+          columns={searchGridColumns}
+          masonry={layout === "masonry"}
+        />
       ) : error || !data ? (
         <p role="alert">{t("search.loadError")}</p>
       ) : (
         <GalleryResults
-          key={`${limit}-${page}`}
+          key={`${source}-${limit}-${page}`}
           page={page - 1}
           initial={data}
           size={limit}
-          source="home"
+          source={source}
+          showLoadMore={source !== "latest"}
+          layout={layout}
           authenticated={authenticated}
         >
           <Pagination
             currentPage={page}
             totalPages={data.totalPages}
-            onPageChange={setPage}
+            onPageChange={source === "home" ? setPage : undefined}
+            pageLinks={
+              source === "latest"
+                ? Object.fromEntries(
+                    [
+                      ...paginationPages(page, data.totalPages),
+                      page - 1,
+                      page + 1,
+                    ]
+                      .filter(
+                        (target) => target >= 1 && target <= data.totalPages,
+                      )
+                      .map((target) => [
+                        target,
+                        target === 1 ? "/latest" : `/latest?page=${target - 1}`,
+                      ]),
+                  )
+                : undefined
+            }
           />
         </GalleryResults>
       )}

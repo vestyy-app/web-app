@@ -1,18 +1,16 @@
 import type { Category } from "@/lib/api/schemas"
+import categoryLabels from "@/i18n/categories.json"
 
-export function categorySlug(name: string) {
-  return (
-    name
-      .normalize("NFKD")
-      .replace(/\p{Mark}/gu, "")
-      .toLowerCase()
-      .replace(/[^\p{Letter}\p{Number}]+/gu, "-")
-      .replace(/^-|-$/g, "") || name.trim()
-  )
+type CategoryLabels = {
+  fr: string
+  en: string
+  ar: string
+  legacySlugs?: string[]
 }
+const labels: Record<string, CategoryLabels> = categoryLabels
 
-export function categoryHref(...names: string[]) {
-  return `/categories/${names.map((name) => encodeURIComponent(categorySlug(name))).join("/")}`
+export function categoryHref(...categories: Pick<Category, "slug">[]) {
+  return `/categories/${categories.map(({ slug }) => encodeURIComponent(slug)).join("/")}`
 }
 
 export function findCategoryPath(
@@ -34,7 +32,12 @@ export function findCategoryPathBySlug(
   const path: Category[] = []
   let siblings = categories
   for (const slug of slugs) {
-    const category = siblings.find((item) => categorySlug(item.name) === slug)
+    const category = siblings.find(
+      (item) =>
+        item.slug === slug ||
+        (Object.prototype.hasOwnProperty.call(labels, item.code) &&
+          labels[item.code].legacySlugs?.includes(slug)),
+    )
     if (!category) return []
     path.push(category)
     siblings = category.subCategories ?? []
@@ -53,7 +56,7 @@ export function categoryRedirectHref(
       if (item?.trim()) params.append(key, item.trim())
     }
   }
-  const href = categoryHref(...path.map((category) => category.name))
+  const href = categoryHref(...path)
   return params.size ? `${href}?${params}` : href
 }
 
@@ -69,7 +72,7 @@ export function categoryToString(
 ): string {
   const spacing = "  ".repeat(indent)
   const sizeGroupId = category.sizeGroup?.id || category.sizeGroupId
-  let result = `${spacing}- ${category.name} (ID: ${category.id}, sizeGroupId: ${sizeGroupId})\n`
+  let result = `${spacing}- ${category.code} (ID: ${category.id}, sizeGroupId: ${sizeGroupId})\n`
 
   if (category.subCategories && category.subCategories.length > 0) {
     category.subCategories.forEach((child: any) => {

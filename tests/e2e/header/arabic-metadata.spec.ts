@@ -1,4 +1,7 @@
 import { expect, test } from "@playwright/test"
+import ar from "../../../src/i18n/dictionaries/ar"
+import en from "../../../src/i18n/dictionaries/en"
+import fr from "../../../src/i18n/dictionaries/fr"
 
 for (const [locale, labels] of Object.entries({
   ar: {
@@ -36,20 +39,31 @@ for (const [locale, labels] of Object.entries({
     ])
     await page.goto("/")
     const category = page
-      .locator('header nav a[href="/categories/femme"]')
+      .locator('header nav a[href="/categories/women"]')
       .first()
     await expect(category).toHaveText(labels.women)
-    await expect(page.locator('footer a[href="/categories/femme"]')).toHaveText(
+    await expect(page.locator('footer a[href="/categories/women"]')).toHaveText(
       labels.women,
     )
+    const allCities = { ar, en, fr }[(locale as "ar" | "en" | "fr")].header
+      .allCities
+    await page
+      .locator("header")
+      .getByRole("button", { name: allCities, exact: true })
+      .click()
     await expect(
       page
         .getByText(labels.casablanca, { exact: true })
         .filter({ visible: true })
         .first(),
     ).toBeVisible()
+    await page
+      .locator("header")
+      .getByRole("button", { name: allCities, exact: true })
+      .first()
+      .click()
     await category.click()
-    await expect(page).toHaveURL(/\/categories\/femme$/)
+    await expect(page).toHaveURL(/\/categories\/women$/)
     await expect(
       page.getByRole("heading", { name: labels.women, exact: true }),
     ).toBeVisible()
@@ -57,14 +71,14 @@ for (const [locale, labels] of Object.entries({
       .getByRole("link", { name: labels.dresses, exact: true })
       .filter({ visible: true })
       .last()
-    await expect(dresses).toHaveAttribute("href", "/categories/femme/robes")
+    await expect(dresses).toHaveAttribute("href", "/categories/women/dresses")
     await dresses.click()
     await expect(
       page.getByRole("heading", { name: labels.dresses, exact: true }),
     ).toBeVisible()
 
     await page.goto("/listings/00000000-0000-4000-8000-000000000002")
-    await expect(page.locator('main a[href="/categories/homme"]')).toHaveText(
+    await expect(page.locator('main a[href="/categories/men"]')).toHaveText(
       labels.men,
     )
     await expect(

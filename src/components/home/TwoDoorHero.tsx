@@ -147,7 +147,7 @@ export default function TwoDoorHero() {
   const [mobileActiveTab, setMobileActiveTab] = useState<"shop" | "sell">("shop")
 
   return (
-      <div className="hero paper-grain relative w-full overflow-hidden bg-sand lg:h-[clamp(348px,40.8svh,396px)] lg:[background:linear-gradient(90deg,var(--color-sand)_var(--split),var(--color-forest)_var(--split))]">
+      <div className="hero mb-5 paper-grain relative w-full overflow-hidden bg-sand lg:h-[clamp(348px,40.8svh,396px)] lg:[background:linear-gradient(90deg,var(--color-sand)_var(--split),var(--color-forest)_var(--split))]">
         {/* ───────────── DESKTOP (dir="ltr" keeps Shop left / Sell right in every language; text blocks set their own dir) ───────────── */}
         <div dir="ltr" className="hidden h-full w-full pt-3 lg:grid lg:grid-cols-[var(--split)_calc(100%-var(--split))] lg:grid-rows-[auto_minmax(0,1fr)]">
           {/* ROW 1: one-line headline, centered across the full hero */}

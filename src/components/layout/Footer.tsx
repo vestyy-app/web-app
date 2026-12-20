@@ -21,8 +21,8 @@ export default function Footer() {
       links: (categories ?? [])
         .filter((category) => !category.parentId)
         .map((category) => ({
-          name: label(category.name),
-          href: categoryHref(category.name),
+          name: label(category.code),
+          href: categoryHref(category),
         })),
     },
     {

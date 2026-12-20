@@ -1,3 +1,4 @@
+import { setupAuthenticatedSession } from "../../helpers/api-mock"
 import { test, expect, type Page, type Locator } from "@playwright/test"
 import { openFilter } from "../../helpers/filter-panel"
 
@@ -151,13 +152,11 @@ test("browses a category and returns from a subcategory to its parent", async ({
   page,
 }) => {
   await page.goto("/welcome")
-  const categoryLink = page
-    .getByRole("main")
-    .locator('#shop a[href="/categories/homme"]')
+  const categoryLink = page.locator('header a[href="/categories/men"]').first()
   await categoryLink.scrollIntoViewIfNeeded()
   await categoryLink.click()
 
-  await expect(page).toHaveURL(/\/categories\/homme$/)
+  await expect(page).toHaveURL(/\/categories\/men$/)
   const main = page.getByRole("main")
   const breadcrumb = main.locator('[data-slot="breadcrumb"]')
   await expect(
@@ -178,14 +177,14 @@ test("browses a category and returns from a subcategory to its parent", async ({
     main.getByRole("heading", { name: "Sac en cuir vintage" }),
   ).toHaveCount(0)
 
-  await main.getByRole("link", { name: "T-shirts" }).click()
-  await expect(page).toHaveURL(/\/categories\/homme\/t-shirts$/)
+  await main.getByRole("link", { name: "T-shirts, tops et polos" }).click()
+  await expect(page).toHaveURL(/\/categories\/men\/tshirts-tops-polos$/)
   await expect(breadcrumb.locator('[aria-current="page"]')).toHaveText(
-    "T-shirts",
+    "T-shirts, tops et polos",
   )
   await expect(
     breadcrumb.getByRole("link", { name: "Homme", exact: true }),
-  ).toHaveAttribute("href", "/categories/homme")
+  ).toHaveAttribute("href", "/categories/men")
   await expect(
     main.getByRole("heading", { name: "Baskets rétro" }),
   ).toBeVisible()
@@ -195,19 +194,19 @@ test("browses a category and returns from a subcategory to its parent", async ({
 
   await limitPrice(page)
   await main.locator('[data-filter-actions] button[type="submit"]').click()
-  await expect(page).toHaveURL(/\/categories\/homme\/t-shirts\?/)
+  await expect(page).toHaveURL(/\/categories\/men\/tshirts-tops-polos\?/)
   await expect(
     main.getByRole("heading", { name: "Aucune annonce trouvée", exact: true }),
   ).toBeVisible()
 
   await main.getByRole("link", { name: "Homme", exact: true }).click()
-  await expect(page).toHaveURL(/\/categories\/homme$/)
+  await expect(page).toHaveURL(/\/categories\/men$/)
   await expect(
     main.getByRole("heading", { name: "Hoodie gris essentiel" }),
   ).toBeVisible()
 })
 
-test("uses category names in search URLs and redirects older links", async ({
+test("uses explicit category slugs in search URLs and redirects older links", async ({
   page,
 }) => {
   await page.goto("/search?query=baskets")
@@ -215,10 +214,13 @@ test("uses category names in search URLs and redirects older links", async ({
   await openFilter(main, "category")
   await main.getByRole("combobox", { name: "Catégories" }).click()
   await main
-    .getByRole("option", { name: "Homme / T-shirts", exact: true })
+    .getByRole("option", {
+      name: "Homme / T-shirts, tops et polos",
+      exact: true,
+    })
     .click()
   await main.locator('[data-filter-actions] button[type="submit"]').click()
-  await expect(page).toHaveURL(/\/categories\/homme\/t-shirts\?/)
+  await expect(page).toHaveURL(/\/categories\/men\/tshirts-tops-polos\?/)
   expect(new URL(page.url()).searchParams.get("query")).toBe("baskets")
   expect(new URL(page.url()).searchParams.has("categoryId")).toBe(false)
   await expect(
@@ -226,7 +228,9 @@ test("uses category names in search URLs and redirects older links", async ({
   ).toBeVisible()
 
   await page.goto("/categories/c21?query=baskets")
-  await expect(page).toHaveURL(/\/categories\/homme\/t-shirts\?query=baskets$/)
+  await expect(page).toHaveURL(
+    /\/categories\/men\/tshirts-tops-polos\?query=baskets$/,
+  )
 })
 
 function selected(url: string, key: string) {
@@ -360,7 +364,7 @@ test("category redirects preserve repeated filter selections", async ({
   await page.goto(
     "/search?category=homme&cityIds=1&cityIds=2&sizeIds=s1&sizeIds=s2&conditions=GOOD&conditions=VERY_GOOD&contactTypes=DELIVERY&contactTypes=PARCEL",
   )
-  await expect(page).toHaveURL(/\/categories\/homme\?/)
+  await expect(page).toHaveURL(/\/categories\/men\?/)
   for (const [name, values] of Object.entries({
     cityIds: ["1", "2"],
     sizeIds: ["s1", "s2"],
@@ -439,14 +443,14 @@ for (const locale of ["en", "ar"] as const) {
         ? {
             parents: ["نساء", "رجال", "أحذية", "إكسسوارات"],
             women: "نساء",
-            shirts: "تي شيرت",
-            category: "رجال / تي شيرت",
+            shirts: "تي شيرت وتوبات وبولو",
+            category: "رجال / تي شيرت وتوبات وبولو",
           }
         : {
             parents: ["Women", "Men", "Shoes", "Accessories"],
             women: "Women",
-            shirts: "T-shirts",
-            category: "Men / T-shirts",
+            shirts: "T-shirts, tops and polo shirts",
+            category: "Men / T-shirts, tops and polo shirts",
           }
     await page.context().addCookies([
       {
@@ -467,14 +471,15 @@ for (const locale of ["en", "ar"] as const) {
     )
     await expect(field.getByRole("checkbox")).toHaveCount(0)
     await field.getByRole("option", { name: labels.women, exact: true }).click()
-    await expect(field.locator('input[name="category"]')).toHaveValue("femme")
-    await input.fill(labels.shirts)
-    await expect(field.getByRole("option")).toHaveCount(1)
-    await input.press("ArrowDown")
+    await expect(field.locator('input[name="category"]')).toHaveValue("women")
+    await input.fill(labels.category)
+    // The English substring "Men" also matches "Women"; the men group is last.
+    await expect(field.getByRole("option")).toHaveCount(locale === "en" ? 2 : 1)
+    await input.press("End")
     await input.press("Enter")
     await expect(field.locator('input[name="category"]')).toHaveCount(1)
     await expect(field.locator('input[name="category"]')).toHaveValue(
-      "homme/t-shirts",
+      "men/tshirts-tops-polos",
     )
     await input.press("Backspace")
     await expect(field.locator('input[name="category"]')).toHaveValue("")
@@ -485,7 +490,7 @@ for (const locale of ["en", "ar"] as const) {
     await page
       .locator('aside [data-filter-actions] button[type="submit"]')
       .click()
-    await expect(page).toHaveURL(/\/categories\/homme\/t-shirts\?/)
+    await expect(page).toHaveURL(/\/categories\/men\/tshirts-tops-polos\?/)
     await expect(
       page.getByRole("heading", { name: "Baskets rétro" }),
     ).toBeVisible()
@@ -568,17 +573,50 @@ for (const locale of ["en", "ar"] as const) {
   })
 }
 
-test("empty gallery opens categories", async ({ page }) => {
+test("empty search keeps the standard listing empty state", async ({
+  page,
+}) => {
   await page
     .context()
     .addCookies([
       { name: "vestio_locale", value: "en", domain: "localhost", path: "/" },
     ])
   await page.goto("/search?query=unmatched-gallery-item-827361")
-  await page
-    .getByRole("button", { name: "Explore categories", exact: true })
-    .click()
   await expect(
-    page.locator('main section a[href^="/categories/"]').first(),
+    page.getByRole("heading", { name: "No listings found", exact: true }),
   ).toBeVisible()
+  await expect(
+    page.getByRole("link", { name: "Add a product", exact: true }),
+  ).toBeVisible()
+})
+
+test("only welcome uses photo overlays for listing cards", async ({ page }) => {
+  await page.goto("/welcome")
+  const welcomeCard = page.locator("main article").first()
+  await expect(welcomeCard).toBeVisible()
+  await expect(welcomeCard.locator("h3").locator("..")).toHaveCSS(
+    "position",
+    "absolute",
+  )
+  for (const path of ["/search", "/latest", "/categories/men"]) {
+    await page.goto(path)
+    const card = page.locator("main article").first()
+    await expect(card).toBeVisible()
+    await expect(card.locator("h3").locator("..")).toHaveCSS(
+      "position",
+      "static",
+    )
+    await expect(card.locator("h3").locator("..")).toHaveCSS(
+      "flex-direction",
+      "column",
+    )
+  }
+  await setupAuthenticatedSession(page)
+  await page.goto("/")
+  const homeCard = page.locator("main article").first()
+  await expect(homeCard).toBeVisible()
+  await expect(homeCard.locator("h3").locator("..")).toHaveCSS(
+    "position",
+    "static",
+  )
 })

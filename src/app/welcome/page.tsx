@@ -2,7 +2,7 @@
 
 import Header from "@/components/layout/Header"
 import Footer from "@/components/layout/Footer"
-import CategoryListings from "@/components/home/CategoryListings"
+import ProductGrid from "@/components/home/ProductGrid"
 import Manifesto from "@/components/home/Manifesto"
 import TwoDoorHero from "@/components/home/TwoDoorHero"
 
@@ -12,7 +12,7 @@ export default function WelcomePage() {
       <Header />
       <TwoDoorHero />
       <main className="main-container page-main">
-        <CategoryListings />
+        <ProductGrid source="latest" layout="masonry" />
         <Manifesto />
       </main>
       <Footer />

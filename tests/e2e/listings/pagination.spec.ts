@@ -246,32 +246,91 @@ test("pending listing pages and offer drawer pages are reachable on mobile", asy
   }
 })
 
-test("marketplace photos vary in height and fit narrow screens", async ({
+test("standard cards stay uniform and welcome photos vary on narrow screens", async ({
   page,
   request,
 }) => {
   const { prefix, items } = await seed(request, 7)
   try {
-    await page.goto(`/search?query=${prefix}`)
-    const cards = page.locator("article").filter({ has: page.locator("h3 a") })
-    await expect(cards.nth(2)).toBeVisible()
-    for (const width of [390, 768, 1280]) {
-      await page.setViewportSize({ width, height: 844 })
-      const boxes = await cards.evaluateAll((nodes) =>
-        nodes.map((node) => node.getBoundingClientRect().toJSON()),
-      )
-      expect(
-        new Set(boxes.map((box) => Math.round(box.height))).size,
-      ).toBeGreaterThan(1)
-      expect(
-        new Set(boxes.map((box) => Math.round(box.left))).size,
-      ).toBeGreaterThanOrEqual(width === 390 ? 2 : 3)
-      expect(
-        await page.evaluate(() => document.documentElement.scrollWidth),
-      ).toBeLessThanOrEqual(width)
+    for (const path of ["/welcome", `/search?query=${prefix}`]) {
+      await page.goto(path)
+      const cards =
+        path === "/welcome"
+          ? page.locator("main #shop article")
+          : page.locator("main article")
+      await expect(cards.nth(4)).toBeVisible()
+      for (const width of [390, 768, 1280, 1536]) {
+        await page.setViewportSize({ width, height: 844 })
+        const boxes = await cards.evaluateAll((nodes) =>
+          nodes.map((node) => node.getBoundingClientRect().toJSON()),
+        )
+        const heights = new Set(boxes.map((box) => Math.round(box.height))).size
+        if (path === "/welcome") {
+          expect(heights).toBeGreaterThan(1)
+          const bottoms = await page
+            .locator("[data-masonry-gallery] > div")
+            .evaluateAll((columns) =>
+              columns.map(
+                (column) =>
+                  column.lastElementChild!.getBoundingClientRect().bottom,
+              ),
+            )
+          expect(Math.max(...bottoms) - Math.min(...bottoms)).toBeLessThan(2)
+        } else expect(heights).toBe(1)
+        expect(
+          new Set(boxes.map((box) => Math.round(box.left))).size,
+        ).toBeGreaterThanOrEqual(width >= 1280 ? 3 : 2)
+        expect(
+          await page.evaluate(() => document.documentElement.scrollWidth),
+        ).toBeLessThanOrEqual(width)
+      }
     }
+    const cards = page.locator("main article")
     await cards.first().locator("h3 a").click()
     await expect(page).toHaveURL(/\/listings\//)
+  } finally {
+    await cleanup(request, items)
+  }
+})
+
+test("welcome pagination opens the matching latest-listings page", async ({
+  page,
+  request,
+}) => {
+  const { items } = await seed(request, 21)
+  try {
+    await page
+      .context()
+      .addCookies([
+        { name: "vestio_locale", value: "en", domain: "localhost", path: "/" },
+      ])
+    await page.goto("/welcome")
+    await expect(
+      page.getByRole("button", { name: "Load more", exact: true }),
+    ).toHaveCount(0)
+    const pagination = page.getByRole("navigation", {
+      name: "Pagination",
+      exact: true,
+    })
+    const secondPage = pagination.getByRole("link", {
+      name: "Page 2",
+      exact: true,
+    })
+    await expect(secondPage).toHaveAttribute("href", "/latest?page=1")
+    await expect(
+      pagination.getByRole("link", { name: "Page 1", exact: true }),
+    ).toHaveAttribute("href", "/latest")
+    await secondPage.click()
+    await expect(page).toHaveURL("/latest?page=1")
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Latest listings" }),
+    ).toBeVisible()
+    await page.goBack()
+    await expect(page).toHaveURL("/welcome")
+    await pagination
+      .getByRole("link", { name: "Next page", exact: true })
+      .click()
+    await expect(page).toHaveURL("/latest?page=1")
   } finally {
     await cleanup(request, items)
   }

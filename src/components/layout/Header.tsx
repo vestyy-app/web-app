@@ -176,7 +176,7 @@ export default function Header({
     : searchFilters
 
   return (
-     <header className="sticky top-0 z-50 border-b border-primary/8 bg-[#E8DFD3] shadow-sm z-100">
+    <header className="sticky top-0 z-50 border-b border-primary/8 bg-[#E8DFD3] shadow-sm z-100">
       <div className="flex h-20 items-center gap-3 main-container lg:gap-5 xl:gap-7">
         <Link href="/" className="shrink-0" aria-label={t("header.homeAria")}>
           <Image
@@ -299,10 +299,10 @@ export default function Header({
                   className="group h-full flex items-center gap-5 sm:gap-8"
                 >
                   <Link
-                    href={categoryHref(parent.name)}
+                    href={categoryHref(parent)}
                     className="flex h-full items-center hover:text-deep-accent"
                   >
-                    {label(parent.name)}
+                    {label(parent.code)}
                   </Link>
 
                   {index < categories.length - 1 && (
@@ -319,18 +319,18 @@ export default function Header({
                           {parent.subCategories.slice(0, 14).map((child) => (
                             <li key={child.id}>
                               <Link
-                                href={categoryHref(parent.name, child.name)}
-                                title={label(child.name)}
+                                href={categoryHref(parent, child)}
+                                title={label(child.code)}
                                 className="group/item flex flex-row rtl:flex-row-reverse items-center justify-between truncate hover:text-deep-accent hover:underline"
                               >
-                                {label(child.name)}
+                                {label(child.code)}
                                 <ArrowIcon className="h-3 w-3 text-black/20 transition-colors group-hover/item:text-black" />
                               </Link>
                             </li>
                           ))}
                           <li>
                             <Link
-                              href={categoryHref(parent.name)}
+                              href={categoryHref(parent)}
                               className="group/item flex flex-row rtl:flex-row-reverse items-center justify-between truncate text-deep-accent hover:underline"
                             >
                               {t("header.showAll")}
@@ -526,28 +526,28 @@ export default function Header({
                     className="border-b border-primary/8"
                   >
                     <summary className="cursor-pointer py-4 text-sm font-bold">
-                      {label(parent.name)}
+                      {label(parent.code)}
                     </summary>
                     <div className="flex flex-col gap-1 pb-4 ps-4 text-[13px]">
                       <Link
-                        href={categoryHref(parent.name)}
+                        href={categoryHref(parent)}
                         className="rounded-lg px-3 py-2.5 font-bold text-deep-accent"
                       >
-                        {label(parent.name)}
+                        {label(parent.code)}
                       </Link>
                       {parent.subCategories?.map((child) => (
                         <Link
                           key={child.id}
-                          href={categoryHref(parent.name, child.name)}
+                          href={categoryHref(parent, child)}
                           className="group/item flex flex-row rtl:flex-row-reverse items-center justify-between rounded-lg px-3 py-2.5 hover:bg-white"
                         >
-                          {label(child.name)}
+                          {label(child.code)}
                           <ArrowIcon className="h-3 w-3 text-black/20 transition-colors group-hover/item:text-black" />
                         </Link>
                       ))}
                       <Link
                         key={`show-all-${parent.id}`}
-                        href={categoryHref(parent.name)}
+                        href={categoryHref(parent)}
                         className="group/item flex flex-row rtl:flex-row-reverse items-center justify-between rounded-lg px-3 py-2.5 font-bold text-deep-accent hover:bg-white"
                       >
                         {t("header.showAll")}

@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test"
 import { openFilter } from "../../helpers/filter-panel"
 import { setupAuthenticatedSession } from "../../helpers/api-mock"
 
-for (const locale of ["en", "ar"] as const) {
+for (const locale of ["fr", "en", "ar"] as const) {
   test(`horizontal filters sit above results beside a guest login block and show all colors (${locale})`, async ({
     page,
   }) => {
@@ -34,13 +34,23 @@ for (const locale of ["en", "ar"] as const) {
     const tips = sidebar.locator("[data-selling-tips]")
     await expect(
       tips.getByRole("heading", {
-        name: locale === "en" ? "Sell faster" : "بع بشكل أسرع",
+        name:
+          locale === "fr"
+            ? "Vendez plus vite"
+            : locale === "en"
+              ? "Sell faster"
+              : "بع بشكل أسرع",
       }),
     ).toBeVisible()
     await expect(tips.getByRole("listitem")).toHaveCount(3)
     await expect(giveaway.getByRole("link")).toHaveAttribute("href", "/auth")
     const learnMore = giveaway.getByRole("button", {
-      name: locale === "en" ? "Read more" : "معرفة المزيد",
+      name:
+        locale === "fr"
+          ? "En savoir plus"
+          : locale === "en"
+            ? "Read more"
+            : "معرفة المزيد",
     })
     await learnMore.click()
     const details = page.getByRole("dialog")
@@ -51,10 +61,12 @@ for (const locale of ["en", "ar"] as const) {
     await expect(details).toHaveCount(0)
     await expect(learnMore).toBeFocused()
     await expect(loginBlock.locator('a[href="/auth"]')).toBeVisible()
-    await expect(loginBlock.locator('a[href="/auth?mode=register"]')).toBeVisible()
+    await expect(
+      loginBlock.locator('a[href="/auth?mode=register"]'),
+    ).toBeVisible()
     const sidebarBounds = (await sidebar.boundingBox())!
     const panelBounds = (await panel.boundingBox())!
-    if (locale === "en") {
+    if (locale !== "ar") {
       expect(sidebarBounds.x + sidebarBounds.width).toBeLessThan(panelBounds.x)
     } else {
       expect(sidebarBounds.x).toBeGreaterThan(panelBounds.x + panelBounds.width)
@@ -81,7 +93,20 @@ for (const locale of ["en", "ar"] as const) {
     await expect(colors.locator('button[type="button"]')).toHaveCount(0)
     await colors.locator('input[value="Blue"]').focus()
     await page.keyboard.press("Space")
-    await expect(colors.locator('button[type="submit"]')).toBeVisible()
+    const filterApply = colors.locator('button[type="submit"]')
+    const applyAll = panel.locator(
+      '[data-filter-actions] button[type="submit"]',
+    )
+    for (const button of [filterApply, applyAll]) {
+      await expect(button).toBeVisible()
+      await expect(button).not.toHaveCSS("background-color", "rgba(0, 0, 0, 0)")
+      expect(
+        await button.evaluate((element) => {
+          const style = getComputedStyle(element)
+          return style.color !== style.backgroundColor
+        }),
+      ).toBe(true)
+    }
     await expect(page).toHaveURL(/maxPrice=300$/)
     await expect(colors.locator('input[value="Blue"]')).toBeChecked()
     await expect(colors.getByRole("checkbox")).toHaveCount(14)
@@ -168,6 +193,14 @@ for (const locale of ["en", "ar"] as const) {
     await expect(maximum).toHaveValue("300")
     await minimum.fill("6000")
     await maximum.fill("8500")
+    const priceApply = panel.locator(
+      '[data-filter="price"] button[type="submit"]',
+    )
+    await expect(priceApply).toBeVisible()
+    await expect(priceApply).not.toHaveCSS(
+      "background-color",
+      "rgba(0, 0, 0, 0)",
+    )
     await expect(pricePill).toContainText(`${number(6000)}–${number(8500)}`)
     await expect(sliders.nth(0)).toHaveAttribute("aria-valuenow", "6000")
     await expect(sliders.nth(1)).toHaveAttribute("aria-valuenow", "8500")

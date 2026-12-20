@@ -10,12 +10,9 @@ import {
 } from "@/components/ui/empty"
 import { listingHref } from "@/lib/listing-urls"
 import ProductCard from "./ProductCard"
+import MasonryGrid from "./MasonryGrid"
 import type { ListingSummary } from "@/lib/api/schemas"
-import {
-  galleryColumns,
-  ListingGridSkeleton,
-  ListingRowsSkeleton,
-} from "./ListingSkeletons"
+import { ListingGridSkeleton, ListingRowsSkeleton } from "./ListingSkeletons"
 import { useTranslations } from "next-intl"
 import Link from "next/link"
 import { useState } from "react"
@@ -99,38 +96,40 @@ export default function ListingGrid({
   }
 
   const sparse = layout === "masonry" && listings.length <= 3
+  const cards = listings.map((listing) => (
+    <ProductCard
+      key={listing.id}
+      sparse={sparse}
+      product={listing}
+      compactImage={compactImages}
+      compactText={compactText}
+      layout={layout}
+      href={
+        !listing.status ||
+        listing.status === "AVAILABLE" ||
+        listing.status === "SOLD"
+          ? listingHref(listing.id, listing.title)
+          : undefined
+      }
+      isSaved={savedIds.includes(listing.id)}
+      onToggleSave={onToggleSave && (() => onToggleSave(listing))}
+      saveDisabled={saveDisabled}
+    />
+  ))
+
+  if (layout === "masonry" && !sparse) return <MasonryGrid>{cards}</MasonryGrid>
+
   return (
     <div
       className={
         sparse
           ? "flex flex-wrap items-start gap-3 lg:gap-4"
-          : layout === "masonry"
-            ? galleryColumns
-            : layout === "row"
-              ? "grid grid-cols-1"
-              : `grid auto-rows-fr ${columns} gap-x-4 gap-y-9 lg:gap-6`
+          : layout === "row"
+            ? "grid grid-cols-1"
+            : `grid auto-rows-fr ${columns} gap-x-4 gap-y-9 lg:gap-6`
       }
     >
-      {listings.map((listing) => (
-        <ProductCard
-          key={listing.id}
-          sparse={sparse}
-          product={listing}
-          compactImage={compactImages}
-          compactText={compactText}
-          layout={layout}
-          href={
-            !listing.status ||
-            listing.status === "AVAILABLE" ||
-            listing.status === "SOLD"
-              ? listingHref(listing.id, listing.title)
-              : undefined
-          }
-          isSaved={savedIds.includes(listing.id)}
-          onToggleSave={onToggleSave && (() => onToggleSave(listing))}
-          saveDisabled={saveDisabled}
-        />
-      ))}
+      {cards}
     </div>
   )
 }

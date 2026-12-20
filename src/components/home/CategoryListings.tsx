@@ -59,11 +59,11 @@ function CategoryListingSection({ category }: { category: Category }) {
             id={headingId}
             className="text-4xl font-black tracking-[-0.045em] sm:text-4xl"
           >
-            {label(category.name)}
+            {label(category.code)}
           </h2>
         </div>
         <Link
-          href={categoryHref(category.name)}
+          href={categoryHref(category)}
           className="inline-flex items-center gap-2 text-sm font-bold hover:text-[#173fdb]"
         >
           {t("common.seeMore")}
@@ -81,6 +81,7 @@ function CategoryListingSection({ category }: { category: Category }) {
         <ListingGridSkeleton count={listingsPerCategory} masonry />
       ) : (
         <GalleryResults
+          layout="masonry"
           initial={data}
           size={listingsPerCategory}
           source={filters}

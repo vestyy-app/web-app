@@ -11,6 +11,7 @@ import {
 } from "@/lib/actions/listings"
 import type { ListingSummary, PaginatedResponse } from "@/lib/api/schemas"
 import SearchResults from "./SearchResults"
+import { searchGridColumns } from "@/components/shared/ListingSkeletons"
 
 export default function GalleryResults({
   initial,
@@ -18,6 +19,8 @@ export default function GalleryResults({
   size,
   source,
   authenticated = false,
+  layout = "card",
+  showLoadMore = true,
   children,
 }: {
   initial: PaginatedResponse<ListingSummary>
@@ -25,6 +28,8 @@ export default function GalleryResults({
   size: number
   source: "home" | "latest" | Record<string, string>
   authenticated?: boolean
+  layout?: "card" | "masonry"
+  showLoadMore?: boolean
   children?: ReactNode
 }) {
   const t = useTranslations()
@@ -53,11 +58,12 @@ export default function GalleryResults({
   return (
     <>
       <SearchResults
-        layout="masonry"
+        layout={layout}
+        columns={searchGridColumns}
         listings={listings}
         authenticated={authenticated}
       />
-      {next < (data ?? initial).totalPages && (
+      {showLoadMore && next < (data ?? initial).totalPages && (
         <div className="mt-6 text-center">
           {error && (
             <p role="alert" className="mb-3 text-sm">

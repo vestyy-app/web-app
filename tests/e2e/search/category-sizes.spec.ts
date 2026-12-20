@@ -23,12 +23,13 @@ test("size groups include descendants, embedded groups and direct category sizes
   }
   const parent = {
     id: "root",
-    name: "Root",
+    code: "root",
+    slug: "root",
     subCategories: [
-      { id: "tops", name: "Tops", sizeGroupId: "clothes" },
-      { id: "shirts", name: "Shirts", sizeGroupId: "clothes" },
-      { id: "footwear", name: "Footwear", sizeGroup: shoes },
-      { id: "accessories", name: "Accessories" },
+      { id: "tops", code: "women_tops", slug: "tops", sizeGroupId: "clothes" },
+      { id: "shirts", code: "shirts", slug: "shirts", sizeGroupId: "clothes" },
+      { id: "footwear", code: "footwear", slug: "footwear", sizeGroup: shoes },
+      { id: "accessories", code: "accessories", slug: "accessories" },
     ],
   }
   expect(
@@ -37,7 +38,10 @@ test("size groups include descendants, embedded groups and direct category sizes
     ),
   ).toEqual(["m", "40", "one"])
   expect(
-    categorySizeGroups({ id: "none", name: "No sizes" }, [clothes, shoes]),
+    categorySizeGroups({ id: "none", code: "none", slug: "none" }, [
+      clothes,
+      shoes,
+    ]),
   ).toEqual([])
   expect(categorySizeGroups(undefined, [clothes, shoes])).toEqual([
     clothes,
@@ -82,7 +86,7 @@ test("changing categories updates sizes immediately, preserves valid sizes and c
   await input.click()
   await expect(option("shoe40")).toHaveCount(0)
   await input.press("Escape")
-  await selectCategory("Men / T-shirts")
+  await selectCategory("Men / T-shirts, tops and polo shirts")
   await expect(saved("s2")).toHaveCount(1)
   await selectCategory("Shoes")
   await expect(saved("s2")).toHaveCount(0)
@@ -106,7 +110,7 @@ test("changing categories updates sizes immediately, preserves valid sizes and c
   expect(new URL(page.url()).searchParams.get("sizeIds")).toBe("shoe41")
   await page.reload()
   await expect(saved("shoe41")).toHaveCount(1)
-  await page.goto("/categories/homme?sizeIds=shoe41")
+  await page.goto("/categories/men?sizeIds=shoe41")
   await expect(saved("shoe41")).toHaveCount(0)
   await page.goto("/categories/accessories")
   await openFilter(panel, "sizeIds")
@@ -128,18 +132,21 @@ for (const locale of ["en", "ar"] as const) {
         path: "/",
       },
     ])
-    await page.goto("/categories/homme/t-shirts?cityIds=1&minPrice=50")
+    await page.goto("/categories/men/tshirts-tops-polos?cityIds=1&minPrice=50")
     const panel = page.getByRole("complementary")
     const section = panel.locator('[data-filter="category"]')
     const pill = section.locator("summary")
-    const categoryName = locale === "en" ? "Men / T-shirts" : "رجال / تي شيرت"
+    const categoryName =
+      locale === "en"
+        ? "Men / T-shirts, tops and polo shirts"
+        : "رجال / تي شيرت وتوبات وبولو"
     await expect(pill).toContainText(categoryName)
     await expect(pill).toHaveAttribute("data-active", "true")
     await expect(panel.locator('button[type="submit"]')).toHaveCount(0)
     await openFilter(panel, "category")
     const select = section.getByRole("combobox")
     await expect(section.locator('input[name="category"]')).toHaveValue(
-      "homme/t-shirts",
+      "men/tshirts-tops-polos",
     )
     await select.click()
     await section
@@ -174,5 +181,34 @@ for (const locale of ["en", "ar"] as const) {
     await expect(page).toHaveURL(/\/search\?/)
     expect(new URL(page.url()).searchParams.get("cityIds")).toBe("1")
     expect(new URL(page.url()).searchParams.get("minPrice")).toBe("50")
+  })
+}
+
+for (const locale of ["fr", "en", "ar"] as const) {
+  test(`legacy category paths redirect to explicit slugs and retain filters (${locale})`, async ({
+    page,
+  }) => {
+    await page.context().addCookies([
+      {
+        name: "vestio_locale",
+        value: locale,
+        domain: "localhost",
+        path: "/",
+      },
+    ])
+    await page.goto("/categories/femme/robes?cityIds=1&cityIds=2&minPrice=50")
+    await expect(page).toHaveURL(/\/categories\/women\/dresses\?/)
+    expect(new URL(page.url()).searchParams.getAll("cityIds")).toEqual([
+      "1",
+      "2",
+    ])
+    expect(new URL(page.url()).searchParams.get("minPrice")).toBe("50")
+    await expect(
+      page.getByRole("heading", {
+        name:
+          locale === "fr" ? "Robes" : locale === "en" ? "Dresses" : "فساتين",
+        exact: true,
+      }),
+    ).toBeVisible()
   })
 }

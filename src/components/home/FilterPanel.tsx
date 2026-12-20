@@ -15,7 +15,7 @@ import { useFormatter, useTranslations } from "next-intl"
 import { conditions, contactTypes } from "@/constants/data"
 import { useApiQuery } from "@/hooks/use-api-query"
 import { profileApi } from "@/lib/api"
-import { categorySlug, findCategoryPathBySlug } from "@/lib/category-utils"
+import { findCategoryPathBySlug } from "@/lib/category-utils"
 import type { Category } from "@/lib/api/schemas"
 import { categorySizeGroups, sizeSystemOptions } from "@/lib/category-sizes"
 
@@ -67,7 +67,7 @@ export default function FilterPanel({
     ),
   ])
   const appliedCategoryValue = appliedCategoryPath
-    .map((category) => categorySlug(category.name))
+    .map((category) => category.slug)
     .join("/")
   const [categoryPath, setCategoryPath] = useState(appliedCategoryValue)
   const categoryChanged = categoryPath !== appliedCategoryValue
@@ -122,7 +122,7 @@ export default function FilterPanel({
       : selectedCategoryPath
   const selectedCategory = resolvedCategoryPath.at(-1)
   const categoryLabel = resolvedCategoryPath.length
-    ? `${t("filters.categories")}: ${resolvedCategoryPath.map((category) => label(category.name)).join(" / ")}`
+    ? `${t("filters.categories")}: ${resolvedCategoryPath.map((category) => label(category.code)).join(" / ")}`
     : t("filters.categories")
   const sizeGroups = categorySizeGroups(selectedCategory, data?.sizes ?? [])
 

@@ -1,5 +1,8 @@
 import FilterPanelSkeleton from "@/components/home/FilterPanelSkeleton"
-import { ListingGridSkeleton } from "@/components/shared/ListingSkeletons"
+import {
+  ListingGridSkeleton,
+  searchGridColumns,
+} from "@/components/shared/ListingSkeletons"
 import PageSkeleton from "@/components/shared/PageSkeleton"
 import Skeleton from "@/components/shared/Skeleton"
 
@@ -13,7 +16,7 @@ export default function Loading() {
           <div className="flex min-w-0 flex-1 flex-col gap-6">
             <FilterPanelSkeleton />
             <div className="min-w-0 flex-1">
-              <ListingGridSkeleton masonry />
+              <ListingGridSkeleton columns={searchGridColumns} />
             </div>
           </div>
         </div>

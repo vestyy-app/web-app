@@ -21,7 +21,10 @@ import BrowseSidebar from "@/components/home/BrowseSidebar"
 import Header from "@/components/layout/Header"
 import Footer from "@/components/layout/Footer"
 import GalleryResults from "@/components/listings/GalleryResults"
-import { ListingGridSkeleton } from "@/components/shared/ListingSkeletons"
+import {
+  ListingGridSkeleton,
+  searchGridColumns,
+} from "@/components/shared/ListingSkeletons"
 import { AUTH_INDICATOR_COOKIE } from "@/constants/auth"
 import {
   getLatestListingsAction,
@@ -66,8 +69,7 @@ export default async function ListingBrowsePage({
   const category = categoryPath.at(-1)
   const rootCategory = categoryPath[0]
   const bannerImage = getCategoryImage(category, rootCategory)
-  const categoryNames = categoryPath.map(({ name }) => name)
-  const path = category ? categoryHref(...categoryNames) : browsePath
+  const path = category ? categoryHref(...categoryPath) : browsePath
   const params = new URLSearchParams()
   for (const key of searchKeys) {
     const value = input[key]
@@ -114,7 +116,7 @@ export default async function ListingBrowsePage({
       />
       <main id="shop" className="main-container page-main pb-12">
         {category ? (
-          <section className="relative overflow-hidden w-full rounded-2xl border border-primary/10 bg-slate-900 px-5 pt-6 pb-10 sm:px-8 sm:pt-8 sm:pb-12 lg:px-10 text-white">
+          <section className="relative mt-5 overflow-hidden w-full rounded-2xl border border-primary/10 bg-slate-900 px-5 pt-6 pb-10 sm:px-8 sm:pt-8 sm:pb-12 lg:px-10 text-white">
             {bannerImage && (
               <Image
                 src={bannerImage}
@@ -151,9 +153,9 @@ export default async function ListingBrowsePage({
                         {index === categoryPath.length - 1 ? (
                           <BreadcrumbPage
                             className="truncate font-semibold text-white"
-                            title={label(item.name)}
+                            title={label(item.code)}
                           >
-                            {label(item.name)}
+                            {label(item.code)}
                           </BreadcrumbPage>
                         ) : (
                           <BreadcrumbLink
@@ -162,11 +164,11 @@ export default async function ListingBrowsePage({
                           >
                             <Link
                               href={categoryHref(
-                                ...categoryNames.slice(0, index + 1),
+                                ...categoryPath.slice(0, index + 1),
                               )}
-                              title={label(item.name)}
+                              title={label(item.code)}
                             >
-                              {label(item.name)}
+                              {label(item.code)}
                             </Link>
                           </BreadcrumbLink>
                         )}
@@ -176,13 +178,8 @@ export default async function ListingBrowsePage({
                 </BreadcrumbList>
               </Breadcrumb>
               <h1 className="break-words text-3xl font-black tracking-tight text-white sm:text-4xl md:text-5xl">
-                {label(category.name)}
+                {label(category.code)}
               </h1>
-              {category.description && (
-                <p className="mt-3 max-w-2xl text-sm text-white/85 sm:text-base">
-                  {category.description}
-                </p>
-              )}
               {Boolean(category.subCategories?.length) && (
                 <nav
                   aria-label={t("header.categoriesAria")}
@@ -194,8 +191,8 @@ export default async function ListingBrowsePage({
                       asChild
                       className="border-white/30 bg-transparent text-white hover:border-white hover:bg-white/15 hover:text-white"
                     >
-                      <Link href={categoryHref(...categoryNames, child.name)}>
-                        {label(child.name)}
+                      <Link href={categoryHref(...categoryPath, child)}>
+                        {label(child.code)}
                       </Link>
                     </FilterPill>
                   ))}
@@ -234,7 +231,9 @@ export default async function ListingBrowsePage({
                 ) : (
                   <Suspense
                     key={`${params}:${page}`}
-                    fallback={<ListingGridSkeleton masonry />}
+                    fallback={
+                      <ListingGridSkeleton columns={searchGridColumns} />
+                    }
                   >
                     <SearchPageResults
                       filters={params.toString()}

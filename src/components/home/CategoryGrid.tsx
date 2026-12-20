@@ -95,10 +95,7 @@ export default function CategoryGrid({
           <div className="flex gap-4">
             {categories.map((category) => (
               <div key={category.id} className={tileClass}>
-                <Link
-                  href={categoryHref(category.name)}
-                  className="group block"
-                >
+                <Link href={categoryHref(category)} className="group block">
                   <div className="relative aspect-[4/5] overflow-hidden rounded-t-[6rem] bg-gray-200">
                     {getCategoryImage(category) && (
                       <Image
@@ -111,7 +108,7 @@ export default function CategoryGrid({
                     )}
                   </div>
                   <div className="flex items-center justify-between border-b border-black/20 py-4">
-                    <span className="font-bold">{label(category.name)}</span>
+                    <span className="font-bold">{label(category.code)}</span>
                     <AnimatedArrowIcon
                       size={16}
                       className="transition group-hover:translate-x-1"
