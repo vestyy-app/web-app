@@ -11,12 +11,12 @@ export default function WelcomeBanner() {
   return (
     <div className="relative w-full overflow-hidden bg-black text-white">
       <div className="relative flex h-[240px] items-center px-5 sm:h-[320px] lg:px-10">
-        <div 
+        <div
           className="absolute inset-0 opacity-40 pointer-events-none"
-          style={{ 
+          style={{
             backgroundImage: 'url("/img.png")',
-            backgroundSize: '50% auto',
-            backgroundRepeat: 'repeat'
+            backgroundSize: "50% auto",
+            backgroundRepeat: "repeat",
           }}
         />
         <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/20 to-transparent" />

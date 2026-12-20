@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test"
+import { listingHref } from "../../../src/lib/listing-urls"
 
 for (const legacyThumbnail of [false, true]) {
   test(`card images open the listing page with ${
@@ -163,7 +164,8 @@ test("listing cards and details display a plain seller address", async ({
         .locator('[data-slot="hover-card-content"]')
         .getByText(address, { exact: true }),
     ).toBeVisible()
-    await page.goto(`/listings/${id}`)
+    await page.mouse.move(0, 0)
+    await page.goto(listingHref(id, title))
     await page
       .getByRole("heading", { level: 1 })
       .locator("..")

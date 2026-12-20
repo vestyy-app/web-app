@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto"
 import { expect, test } from "@playwright/test"
+import { listingHref } from "../../../src/lib/listing-urls"
 
 for (const { locale, slug, scenario } of [
   { locale: "en", slug: "nora-benali-2", scenario: "en" },
@@ -70,8 +71,7 @@ for (const { locale, slug, scenario } of [
         has: page.getByRole("heading", { name: title, exact: true }),
       })
       const price = card.locator("strong")
-      await expect(price).toContainText("120")
-      await expect(price.locator('svg[aria-hidden="true"]')).toHaveCount(1)
+      await expect(price).toHaveText(`120 ${locale === "ar" ? "د.م." : "DH"}`)
       const seller = card.locator('[data-slot="hover-card-trigger"]')
       await expect(seller).toContainText(name)
       await expect(seller).toHaveAttribute("href", profilePath)
@@ -293,7 +293,7 @@ for (const scenario of [
         await page.goto(
           location === "card"
             ? `/search?query=${encodeURIComponent(title)}`
-            : `/listings/${id}`,
+            : listingHref(id, title),
         )
         const trigger =
           location === "card"
@@ -307,8 +307,10 @@ for (const scenario of [
                 .getByRole("heading", { level: 1 })
                 .locator("..")
                 .locator('[data-slot="hover-card-trigger"]')
-        if (location === "detail") await trigger.focus()
-        else await trigger.hover()
+        if (location === "detail") {
+          await page.mouse.move(0, 0)
+          await trigger.focus()
+        } else await trigger.hover()
         const preview = page.locator('[data-slot="hover-card-content"]')
         await expect(preview).toBeVisible()
         // The store creation year confirms its public metadata has loaded.
