@@ -567,3 +567,18 @@ for (const locale of ["en", "ar"] as const) {
     ).toBeTruthy()
   })
 }
+
+test("empty gallery opens categories", async ({ page }) => {
+  await page
+    .context()
+    .addCookies([
+      { name: "vestio_locale", value: "en", domain: "localhost", path: "/" },
+    ])
+  await page.goto("/search?query=unmatched-gallery-item-827361")
+  await page
+    .getByRole("button", { name: "Explore categories", exact: true })
+    .click()
+  await expect(
+    page.locator('main section a[href^="/categories/"]').first(),
+  ).toBeVisible()
+})

@@ -70,6 +70,10 @@ test("search pages preserve filters, stop at the last page, and recover stale UR
     await expect(
       page.getByRole("img", { name: items[0].title, exact: true }),
     ).toBeVisible()
+    const more = page.getByRole("button", { name: "Load more", exact: true })
+    await more.click()
+    await expect(page.locator("article h3")).toHaveCount(21)
+    await expect(more).toHaveCount(0)
     await pagination
       .getByRole("link", { name: "Next page", exact: true })
       .click()
@@ -237,6 +241,37 @@ test("pending listing pages and offer drawer pages are reachable on mobile", asy
     await expect(
       dialog.getByRole("link", { name: "Paged offer 0", exact: true }),
     ).toHaveCount(0)
+  } finally {
+    await cleanup(request, items)
+  }
+})
+
+test("marketplace photos vary in height and fit narrow screens", async ({
+  page,
+  request,
+}) => {
+  const { prefix, items } = await seed(request, 7)
+  try {
+    await page.goto(`/search?query=${prefix}`)
+    const cards = page.locator("article").filter({ has: page.locator("h3 a") })
+    await expect(cards.nth(2)).toBeVisible()
+    for (const width of [390, 768, 1280]) {
+      await page.setViewportSize({ width, height: 844 })
+      const boxes = await cards.evaluateAll((nodes) =>
+        nodes.map((node) => node.getBoundingClientRect().toJSON()),
+      )
+      expect(
+        new Set(boxes.map((box) => Math.round(box.height))).size,
+      ).toBeGreaterThan(1)
+      expect(
+        new Set(boxes.map((box) => Math.round(box.left))).size,
+      ).toBeGreaterThanOrEqual(width === 390 ? 2 : 3)
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth),
+      ).toBeLessThanOrEqual(width)
+    }
+    await cards.first().locator("h3 a").click()
+    await expect(page).toHaveURL(/\/listings\//)
   } finally {
     await cleanup(request, items)
   }

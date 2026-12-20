@@ -20,11 +20,8 @@ import FilterPanel from "@/components/home/FilterPanel"
 import BrowseSidebar from "@/components/home/BrowseSidebar"
 import Header from "@/components/layout/Header"
 import Footer from "@/components/layout/Footer"
-import SearchResults from "@/components/listings/SearchResults"
-import {
-  ListingGridSkeleton,
-  searchGridColumns,
-} from "@/components/shared/ListingSkeletons"
+import GalleryResults from "@/components/listings/GalleryResults"
+import { ListingGridSkeleton } from "@/components/shared/ListingSkeletons"
 import { AUTH_INDICATOR_COOKIE } from "@/constants/auth"
 import {
   getLatestListingsAction,
@@ -237,9 +234,7 @@ export default async function ListingBrowsePage({
                 ) : (
                   <Suspense
                     key={`${params}:${page}`}
-                    fallback={
-                      <ListingGridSkeleton columns={searchGridColumns} />
-                    }
+                    fallback={<ListingGridSkeleton masonry />}
                   >
                     <SearchPageResults
                       filters={params.toString()}
@@ -274,17 +269,17 @@ async function SearchPageResults({
   authenticated: boolean
 }) {
   const params = new URLSearchParams(filters)
-  const [result, t] = await Promise.all([
+  const source =
     path === "/latest" && !params.size
+      ? "latest"
+      : {
+          ...Object.fromEntries(params),
+          ...(categoryId && { categoryId, includeSubcategories: "true" }),
+        }
+  const [result, t] = await Promise.all([
+    source === "latest"
       ? getLatestListingsAction(page, pageSize)
-      : searchListingsAction(
-          {
-            ...Object.fromEntries(params),
-            ...(categoryId && { categoryId, includeSubcategories: "true" }),
-          },
-          page,
-          pageSize,
-        ),
+      : searchListingsAction(source, page, pageSize),
     getTranslations(),
   ])
 
@@ -316,16 +311,19 @@ async function SearchPageResults({
   )
 
   return (
-    <>
-      <SearchResults
-        listings={result.data.items}
-        authenticated={authenticated}
-      />
+    <GalleryResults
+      key={JSON.stringify([path, source, page])}
+      initial={result.data}
+      page={page}
+      size={pageSize}
+      source={source}
+      authenticated={authenticated}
+    >
       <Pagination
         currentPage={page + 1}
         totalPages={totalPages}
         pageLinks={pageLinks}
       />
-    </>
+    </GalleryResults>
   )
 }

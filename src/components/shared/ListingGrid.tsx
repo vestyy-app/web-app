@@ -11,9 +11,17 @@ import {
 import { listingHref } from "@/lib/listing-urls"
 import ProductCard from "./ProductCard"
 import type { ListingSummary } from "@/lib/api/schemas"
-import { ListingGridSkeleton, ListingRowsSkeleton } from "./ListingSkeletons"
+import {
+  galleryColumns,
+  ListingGridSkeleton,
+  ListingRowsSkeleton,
+} from "./ListingSkeletons"
 import { useTranslations } from "next-intl"
 import Link from "next/link"
+import { useState } from "react"
+import CategoryGrid from "@/components/home/CategoryGrid"
+import Button from "./Button"
+import { Shirt, Sparkles } from "lucide-react"
 import { OfferIcon } from "./Icons"
 
 interface ListingGridProps {
@@ -26,7 +34,7 @@ interface ListingGridProps {
   saveDisabled?: boolean
   compactImages?: boolean
   compactText?: boolean
-  layout?: "card" | "row"
+  layout?: "card" | "row" | "masonry"
 }
 
 export default function ListingGrid({
@@ -47,6 +55,7 @@ export default function ListingGrid({
     if (layout === "row") return <ListingRowsSkeleton />
     return (
       <ListingGridSkeleton
+        masonry={layout === "masonry"}
         count={8}
         columns={columns}
         compactImages={compactImages}
@@ -55,6 +64,7 @@ export default function ListingGrid({
   }
 
   if (!listings || listings.length === 0) {
+    if (layout === "masonry") return <EmptyGallery />
     return (
       <Empty className="border border-primary/10 bg-paper py-12 md:py-16">
         <EmptyHeader>
@@ -88,17 +98,23 @@ export default function ListingGrid({
     )
   }
 
+  const sparse = layout === "masonry" && listings.length <= 3
   return (
     <div
       className={
-        layout === "row"
-          ? "grid grid-cols-1"
-          : `grid auto-rows-fr ${columns} gap-x-4 gap-y-9 lg:gap-6`
+        sparse
+          ? "flex flex-wrap items-start gap-3 lg:gap-4"
+          : layout === "masonry"
+            ? galleryColumns
+            : layout === "row"
+              ? "grid grid-cols-1"
+              : `grid auto-rows-fr ${columns} gap-x-4 gap-y-9 lg:gap-6`
       }
     >
       {listings.map((listing) => (
         <ProductCard
           key={listing.id}
+          sparse={sparse}
           product={listing}
           compactImage={compactImages}
           compactText={compactText}
@@ -116,5 +132,39 @@ export default function ListingGrid({
         />
       ))}
     </div>
+  )
+}
+
+function EmptyGallery() {
+  const t = useTranslations()
+  const [expanded, setExpanded] = useState(false)
+  return expanded ? (
+    <CategoryGrid embedded />
+  ) : (
+    <Empty className="rounded-2xl bg-paper-2/60 py-14">
+      <EmptyHeader>
+        <div
+          aria-hidden="true"
+          className="relative mb-3 grid size-24 place-items-center rounded-full bg-sub-accent text-primary"
+        >
+          <Shirt className="size-14 -rotate-12 fill-paper" strokeWidth={1.2} />
+          <Sparkles
+            className="absolute -end-1 top-0 size-7 text-deep-accent"
+            strokeWidth={1.5}
+          />
+        </div>
+        <EmptyTitle>
+          <h2>{t("listings.empty")}</h2>
+        </EmptyTitle>
+      </EmptyHeader>
+      <EmptyContent>
+        <Button
+          className="rounded-full bg-deep-accent px-6 py-3 text-sm font-bold text-white hover:bg-deep-accent/90"
+          onClick={() => setExpanded(true)}
+        >
+          {t("listings.explore")}
+        </Button>
+      </EmptyContent>
+    </Empty>
   )
 }

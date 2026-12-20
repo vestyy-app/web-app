@@ -38,7 +38,7 @@ export default function Page() {
             <Skeleton className="h-56 rounded-3xl" />
             <Skeleton className="h-8 w-48" />
           </SkeletonGroup>
-          <ListingGridSkeleton />
+          <ListingGridSkeleton masonry />
         </main>
       </PageSkeleton>
     )

@@ -39,7 +39,7 @@ export default function SellerHoverCard({
   firstName?: string | null
   lastName?: string | null
   avatarSrc?: string
-  variant?: "card" | "detail"
+  variant?: "card" | "detail" | "gallery"
   subtitle?: ReactNode
   joinedAt?: string | null
   location?: string | null
@@ -117,28 +117,34 @@ export default function SellerHoverCard({
       : (lastName ?? undefined),
     alt: t("profile.avatarAlt", { name }),
   }
-  const identity = (
-    <>
-      <ProfileAvatar
-        {...avatarProps}
-        size="sm"
-        className={
-          variant === "detail" ? "h-8 w-8 text-xs" : "h-7 w-7 text-[10px]"
-        }
-      />
-      <span className="min-w-0">
-        <span className="block truncate">{name}</span>
-        {subtitle && (
-          <span className="block text-xs font-normal text-black/50">
-            {subtitle}
-          </span>
-        )}
-      </span>
-    </>
-  )
-  const triggerClass = `relative z-10 flex min-w-0 items-center rounded text-start transition hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-deep-accent ${
-    variant === "detail" ? "gap-2 text-sm font-semibold" : "gap-1.5"
-  }`
+  const identity =
+    variant === "gallery" ? (
+      <span className="truncate">{name}</span>
+    ) : (
+      <>
+        <ProfileAvatar
+          {...avatarProps}
+          size="sm"
+          className={
+            variant === "detail" ? "h-8 w-8 text-xs" : "h-7 w-7 text-[10px]"
+          }
+        />
+        <span className="min-w-0">
+          <span className="block truncate">{name}</span>
+          {subtitle && (
+            <span className="block text-xs font-normal text-black/50">
+              {subtitle}
+            </span>
+          )}
+        </span>
+      </>
+    )
+  const triggerClass =
+    variant === "gallery"
+      ? "relative z-10 flex max-w-full text-start text-xs text-white/90 hover:underline focus-visible:outline-white"
+      : `relative z-10 flex min-w-0 items-center rounded text-start transition hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-deep-accent ${
+          variant === "detail" ? "gap-2 text-sm font-semibold" : "gap-1.5"
+        }`
 
   return (
     <HoverCard openDelay={200} closeDelay={150} onOpenChange={setOpen}>

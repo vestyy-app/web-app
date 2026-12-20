@@ -176,7 +176,7 @@ export default function Header({
     : searchFilters
 
   return (
-    <header className="relative z-50 border-b border-primary/8 bg-background">
+     <header className="sticky top-0 z-50 border-b border-primary/8 bg-[#E8DFD3] shadow-sm z-100">
       <div className="flex h-20 items-center gap-3 main-container lg:gap-5 xl:gap-7">
         <Link href="/" className="shrink-0" aria-label={t("header.homeAria")}>
           <Image

@@ -229,7 +229,7 @@ const en: Dictionary = {
       titleLine2: "Resell.",
       titleLine3: "Repeat.",
       description:
-          "The Moroccan community where every wardrobe finds a new story. New or secondhand, buy and sell directly, your way.",
+        "The Moroccan community where every wardrobe finds a new story. New or secondhand, buy and sell directly, your way.",
       explore: "Explore items",
       exploreSubtitle: "Shop preloved finds",
       emptyCloset: "Clear out my wardrobe",
@@ -246,9 +246,10 @@ const en: Dictionary = {
         shopCta: "Browse listings",
         sellLabel: "Sell",
         sellSubcopy: "Individual or pro, new or used: list in 60 seconds.",
+        sellProLink: "Ouvrez votre boutique avec nous",
         sellCta: "Post a listing",
         trustBar:
-            "Free to list · Individuals & professionals · New & used · Direct contact",
+          "Free to list · Individuals & professionals · New & used · Direct contact",
         pro: "Pro",
         conditionNew: "New",
         conditionUsed: "Used",
@@ -368,6 +369,8 @@ const en: Dictionary = {
     retry: "Try again",
   },
   listings: {
+    loadMore: "Load more",
+    explore: "Explore categories",
     empty: "No listings found",
     emptyDescription: "Be the first to add a product and give it a new home.",
     addProduct: "Add a product",

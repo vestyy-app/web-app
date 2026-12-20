@@ -230,7 +230,7 @@ const fr = {
       titleLine2: "Revendez.",
       titleLine3: "Recommencez.",
       description:
-          "La communauté marocaine où chaque dressing trouve une nouvelle histoire. Neuf ou seconde main, achetez et vendez directement, à votre façon.",
+        "La communauté marocaine où chaque dressing trouve une nouvelle histoire. Neuf ou seconde main, achetez et vendez directement, à votre façon.",
       explore: "Explorer les pièces",
       exploreSubtitle: "Acheter un article",
       emptyCloset: "Vider mon dressing",
@@ -244,13 +244,15 @@ const fr = {
         headlineB: "seconde main",
         shopLabel: "Acheter",
         shopSubcopy:
-            "Neuf ou d'occasion, de particuliers et de boutiques près de chez vous.",
+          "Neuf ou d'occasion, de particuliers et de boutiques près de chez vous.",
         shopCta: "Parcourir les annonces",
         sellLabel: "Vendre",
-        sellSubcopy: "Particulier ou pro, neuf ou occasion : publiez en 60 secondes.",
+        sellSubcopy:
+          "Particulier ou pro, neuf ou occasion : publiez en 60 secondes.",
+        sellProLink: "Avez-vous un magasin ?",
         sellCta: "Publier une annonce",
         trustBar:
-            "Publication gratuite · Particuliers & professionnels · Neuf & occasion · Contact direct",
+          "Publication gratuite · Particuliers & professionnels · Neuf & occasion · Contact direct",
         pro: "Pro",
         conditionNew: "Neuf",
         conditionUsed: "Occasion",
@@ -372,6 +374,8 @@ const fr = {
     retry: "Réessayer",
   },
   listings: {
+    loadMore: "Afficher plus",
+    explore: "Explorer les catégories",
     empty: "Aucune annonce trouvée",
     emptyDescription:
       "Soyez la première personne à ajouter un article et offrez-lui une seconde vie.",
