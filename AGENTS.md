@@ -14,9 +14,8 @@ Use `src/components/shared/Spinner.tsx` for loading indicators and the shared `B
 
 ## Project context and agent sync
 
-- Browser Grafana Faro starts before hydration from `src/instrumentation-client.ts`
-  in production builds, using the configured Grafana Cloud collector and 65%
-  session sampling. See `doc/observability.md`; no Faro build variables are needed.
+- Frontend observability uses Vercel Analytics and the existing `@vercel/otel`
+  server instrumentation. Grafana Faro is removed; see `doc/observability.md`.
 - In the combined Vestyy workspace, read `../AGENTS.md` for the current cross-repository contracts. Read `doc/business.md`, `doc/testing.md` and `doc/styling.md` before changing the related behavior.
 - Store roles are Owner and Manager. Only owners edit store details/pictures or delete stores; team additions require invitation acceptance. Pro status enables creation, while Regular users can manage invited stores.
 - Keep personal/store selection in the existing HttpOnly-cookie and `X-Store-Id` flow. Login/logout clear selection, refresh preserves it, and switching uses full navigation. Profile, notification and tour calls omit store context.

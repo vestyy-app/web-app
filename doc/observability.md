@@ -1,25 +1,18 @@
 # Frontend observability
 
-Grafana Faro starts before hydration from `src/instrumentation-client.ts` in
-production builds. Development runs do not collect telemetry. The initializer
-prevents duplicate setup and catches initialization failures to preserve hydration.
+The frontend uses Vercel Analytics through `@vercel/analytics/next` in the root
+layout and retains `@vercel/otel` server instrumentation in
+`src/instrumentation.ts`. Backend fetches continue to propagate W3C trace context.
 
-The configuration uses the Grafana Cloud collector directly, with app name
-`vestyy-web-app`, version `1.0.0`, environment `production` and 65% session
-sampling. No Faro environment variables are required. Production preview builds
-also use this configuration.
+Grafana Faro and its browser tracing packages are removed. There is no browser
+collector initializer or Faro configuration. Vercel's platform handles the
+existing server observability integration.
 
-Default web instrumentations and `TracingInstrumentation` capture browser
-telemetry and fetch/XHR traces. This app uses Next.js App Router, so the React
-Router integration from Grafana's React example does not apply.
+Do not configure a Grafana OTLP exporter for this frontend. Remove any previous
+Grafana `OTEL_EXPORTER_OTLP_ENDPOINT`, `OTEL_EXPORTER_OTLP_PROTOCOL` and
+`OTEL_EXPORTER_OTLP_HEADERS` variables from the Vercel project. Third-party
+tracing integrations must also be managed in Vercel settings if installed there.
 
-Allow deployed frontend origins in the Grafana application's CORS settings.
-After deployment, check successful collector requests in browser developer tools
-and sessions under `vestyy-web-app` in Grafana. Session sampling means not every
-session is sent. Live ingestion has to be verified after deployment.
-
-The existing Next.js server instrumentation in `src/instrumentation.ts` remains
-separately configured; browser collection alone does not configure backend export
-or full browser-to-database correlation.
-
-Reference: [Grafana's Next.js instrumentation guide](https://grafana.com/docs/grafana-cloud/observe-and-act/monitor-applications/frontend-observability/get-started/instrument-nextjs/).
+Backend Grafana telemetry is independent and remains managed by the backend and
+infrastructure repositories. Removing frontend Faro does not disable backend
+traces, metrics or application logs.
