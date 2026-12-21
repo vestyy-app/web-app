@@ -26,7 +26,7 @@ import {
 const focus =
   "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#222]"
 const textLink = `text-sm font-semibold underline underline-offset-4 ${focus}`
-const overlay = "z-[110] bg-black/35 motion-reduce:!animate-none"
+const overlay = "bg-black/35 motion-reduce:!animate-none"
 
 function CloseButton() {
   const t = useTranslations("common")
@@ -121,7 +121,7 @@ export default function GiveawayBlock({
       <DialogContent
         showCloseButton={false}
         overlayClassName={overlay}
-        className="top-auto bottom-0 z-[111] flex max-h-[94dvh] max-w-none translate-y-0 flex-col gap-0 overflow-hidden rounded-t-[28px] rounded-b-none border-0 bg-white p-0 text-[#222] shadow-xl sm:max-w-none md:top-1/2 md:bottom-auto md:max-h-[calc(100dvh-3rem)] md:w-[calc(100%-3rem)] md:max-w-[920px] md:-translate-y-1/2 md:flex-row md:rounded-[28px] motion-safe:data-[state=open]:animate-in motion-safe:data-[state=open]:fade-in-0 motion-safe:data-[state=closed]:animate-out motion-safe:data-[state=closed]:fade-out-0"
+        className="top-auto bottom-0 flex max-h-[94dvh] max-w-none translate-y-0 flex-col gap-0 overflow-hidden rounded-t-[28px] rounded-b-none border-0 bg-white p-0 text-[#222] shadow-xl sm:max-w-none md:top-1/2 md:bottom-auto md:max-h-[calc(100dvh-3rem)] md:w-[calc(100%-3rem)] md:max-w-[920px] md:-translate-y-1/2 md:flex-row md:rounded-[28px] motion-safe:data-[state=open]:animate-in motion-safe:data-[state=open]:fade-in-0 motion-safe:data-[state=closed]:animate-out motion-safe:data-[state=closed]:fade-out-0"
       >
         <CloseButton />
         <div

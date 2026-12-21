@@ -206,7 +206,7 @@ export default function GuidedTourStep({
   return createPortal(
     <div
       data-onboarding-tour
-      className="fixed inset-0 z-[100] isolate"
+      className="fixed inset-0 z-(--z-tour) isolate"
       onPointerDown={(event) => event.stopPropagation()}
     >
       <svg className="absolute inset-0 size-full" aria-hidden="true">

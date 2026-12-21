@@ -97,6 +97,37 @@ for (const legacyThumbnail of [false, true]) {
       )
       await expect(page.getByRole("dialog")).toHaveCount(0)
       await expect(page.getByText(description, { exact: true })).toBeVisible()
+      {
+        const photo = page.getByRole("button", {
+          name: "Open photo 1 of 2",
+          exact: true,
+        })
+        await photo.click()
+        const viewer = page.getByRole("dialog", { name: title, exact: true })
+        await expect(viewer).toBeVisible()
+        await expect
+          .poll(() => viewer.boundingBox())
+          .toEqual({
+            x: 0,
+            y: 0,
+            width: await page.evaluate(() => window.innerWidth),
+            height: await page.evaluate(() => window.innerHeight),
+          })
+        await expect
+          .poll(() =>
+            viewer.evaluate((el) =>
+              el.contains(document.elementFromPoint(window.innerWidth / 2, 40)),
+            ),
+          )
+          .toBe(true)
+        await viewer
+          .getByRole("button", { name: "Next photo", exact: true })
+          .click()
+        await expect(viewer.getByText("2 of 2", { exact: true })).toBeVisible()
+        await page.keyboard.press("Escape")
+        await expect(viewer).toHaveCount(0)
+        await expect(photo).toBeFocused()
+      }
 
       await page.setViewportSize({ width: 390, height: 844 })
       await page.goto(`/search?query=${encodeURIComponent(title)}`)
@@ -114,6 +145,37 @@ for (const legacyThumbnail of [false, true]) {
       )
       await expect(page.getByRole("dialog")).toHaveCount(0)
       await expect(page.getByText(description, { exact: true })).toBeVisible()
+      {
+        const photo = page.getByRole("button", {
+          name: "Open photo 1 of 2",
+          exact: true,
+        })
+        await photo.click()
+        const viewer = page.getByRole("dialog", { name: title, exact: true })
+        await expect(viewer).toBeVisible()
+        await expect
+          .poll(() => viewer.boundingBox())
+          .toEqual({
+            x: 0,
+            y: 0,
+            width: await page.evaluate(() => window.innerWidth),
+            height: await page.evaluate(() => window.innerHeight),
+          })
+        await expect
+          .poll(() =>
+            viewer.evaluate((el) =>
+              el.contains(document.elementFromPoint(window.innerWidth / 2, 40)),
+            ),
+          )
+          .toBe(true)
+        await viewer
+          .getByRole("button", { name: "Next photo", exact: true })
+          .click()
+        await expect(viewer.getByText("2 of 2", { exact: true })).toBeVisible()
+        await page.keyboard.press("Escape")
+        await expect(viewer).toHaveCount(0)
+        await expect(photo).toBeFocused()
+      }
       const detail = await (
         await request.get(`http://localhost:8081/api/listings/${id}`)
       ).json()

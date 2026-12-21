@@ -114,6 +114,17 @@
   --color-traditionnel: #bcc3a1;
 }
 
+/* Document layers. Native modal panels use the browser top layer; their nested
+   portals reuse this order inside the panel. Keep page decoration below header. */
+:root {
+  --z-header: 60;
+  --z-modal: 100;
+  --z-popover: 110;
+  --z-tour: 120;
+  --z-toast: 140;
+  --z-loading: 200;
+}
+
 @property --split {
   syntax: '<percentage>';
   inherits: true;

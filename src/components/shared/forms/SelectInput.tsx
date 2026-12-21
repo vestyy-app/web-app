@@ -169,7 +169,7 @@ export default function SelectInput(props: SelectInputProps) {
             dropdownIndicator: () => "px-2",
             clearIndicator: () => "cursor-pointer p-1 hover:text-deep-accent",
             menu: () =>
-              "z-50 mt-2 min-w-56 overflow-hidden rounded-xl border border-primary/10 bg-white p-1 shadow-xl",
+              "z-(--z-popover) mt-2 min-w-56 overflow-hidden rounded-xl border border-primary/10 bg-white p-1 shadow-xl",
             menuList: () => "max-h-60",
             option: ({ isFocused, isSelected }) =>
               `cursor-pointer rounded-lg px-3 py-2.5 text-sm ${

@@ -57,6 +57,16 @@ Chat, offers, and notification history use modal panels over the current page. T
 
 Panel CSS uses a 220ms horizontal entry/exit animation, with the offset reversed for RTL. Reduced-motion media rules shorten transitions and panel entry animation. Keep keyboard focus inside dialogs, provide a labeled close control, support Escape, lock background scrolling, and restore focus to the trigger on dismissal.
 
+Global stacking levels are defined by `--z-*` variables in `globals.css`: header
+60, modal backdrop/content 100, popovers 110, guided tour 120,
+toasts 140 and global loading 200. Use the corresponding `z-(--z-…)` utilities
+instead of introducing per-feature modal levels. Page decorations stay below the
+header. Modal backdrops and content share a level so portal order keeps nested
+modals above their parent. Fullscreen image viewers use the shared Modal and the same modal levels.
+Modal portals must escape header/page stacking contexts; when opened from a native
+modal panel or mobile menu, keep the portal inside that native dialog so it stays
+in the browser top layer. Preferences uses the shared Modal for this behavior.
+
 Shared toast rendering owns placement, stacking, dismissal, and timer behavior. Keep event-specific wording in the resolvers; avoid separate notification styling for each event type. Native modal content and notification overlays need to stay in the same top-layer context, which the current providers coordinate.
 
 ## Before finishing a styling change

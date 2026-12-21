@@ -179,7 +179,7 @@ export default function Header({
     : searchFilters
 
   return (
-    <header className="sticky top-0 z-50 border-b border-primary/8 bg-[#E8DFD3] shadow-sm z-100">
+    <header className="sticky top-0 z-(--z-header) border-b border-primary/8 bg-[#E8DFD3] shadow-sm">
       <div className="flex h-20 items-center gap-3 main-container lg:gap-5 xl:gap-7">
         <Link
           href="/"

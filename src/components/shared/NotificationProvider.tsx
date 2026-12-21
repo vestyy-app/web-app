@@ -109,7 +109,7 @@ export default function NotificationProvider({
       {portalRoot &&
         createPortal(
           <div
-            className="pointer-events-none fixed bottom-4 right-4 z-[100] flex w-[min(24rem,calc(100vw-2rem))] flex-col gap-1.5"
+            className="pointer-events-none fixed bottom-4 right-4 z-(--z-toast) flex w-[min(24rem,calc(100vw-2rem))] flex-col gap-1.5"
             aria-live="polite"
             aria-relevant="additions"
           >
