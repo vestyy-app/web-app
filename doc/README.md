@@ -4,6 +4,7 @@ Welcome to the Vestyy Web documentation. This documentation provides comprehensi
 
 ## Working guides
 
+- [Frontend observability](observability.md) — Grafana Faro, Next.js traces and deployment configuration.
 - [Testing and mocks](testing.md) — runners, isolated servers, fixtures, seeding, realtime and CI.
 - [Styling](styling.md) — tokens, typography, components, mobile and RTL.
 - [Business behavior](business.md) — discovery, listings, offers, chat, notifications and accounts.

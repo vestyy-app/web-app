@@ -21,6 +21,7 @@ function backendOriginPattern(): RegExp {
 export function register() {
   registerOTel({
     serviceName: "vestio-web-frontend",
+    attributes: { "service.namespace": "vestyy" },
     instrumentationConfig: {
       fetch: {
         // Only attach traceparent to your own backend
