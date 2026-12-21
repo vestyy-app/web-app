@@ -59,7 +59,7 @@ test("search pages preserve filters, stop at the last page, and recover stale UR
   page,
   request,
 }) => {
-  const { prefix, items } = await seed(request, 21)
+  const { prefix, items } = await seed(request, 41)
   try {
     await session(page)
     await page.goto(`/search?query=${prefix}&cityIds=1`)
@@ -71,15 +71,16 @@ test("search pages preserve filters, stop at the last page, and recover stale UR
       page.getByRole("img", { name: items[0].title, exact: true }),
     ).toBeVisible()
     const more = page.getByRole("button", { name: "Load more", exact: true })
+    await expect(page.locator("article h3")).toHaveCount(40)
     await more.click()
-    await expect(page.locator("article h3")).toHaveCount(21)
+    await expect(page.locator("article h3")).toHaveCount(41)
     await expect(more).toHaveCount(0)
     await pagination
       .getByRole("link", { name: "Next page", exact: true })
       .click()
     await expect(page).toHaveURL(new RegExp(`query=${prefix}&cityIds=1&page=1`))
     await expect(
-      page.getByRole("img", { name: items[20].title, exact: true }),
+      page.getByRole("img", { name: items[40].title, exact: true }),
     ).toBeVisible()
     await expect(
       page.getByRole("img", { name: items[0].title, exact: true }),
@@ -99,7 +100,7 @@ test("search pages preserve filters, stop at the last page, and recover stale UR
     await page.goto(`/search?query=${prefix}&page=99`)
     await expect(page).toHaveURL(new RegExp(`query=${prefix}&page=1$`))
     await expect(
-      page.getByRole("img", { name: items[20].title, exact: true }),
+      page.getByRole("img", { name: items[40].title, exact: true }),
     ).toBeVisible()
   } finally {
     await cleanup(request, items)
@@ -146,7 +147,7 @@ test("signed-in home and profile expose all pages and profile filters by owner",
   page,
   request,
 }) => {
-  const { items } = await seed(request, 25)
+  const { items } = await seed(request, 45)
   const other = await request.post(`${backend}/api/listings`, {
     data: {
       title: "Other seller pagination",
@@ -170,7 +171,7 @@ test("signed-in home and profile expose all pages and profile filters by owner",
       .getByRole("button", { name: "Next page", exact: true })
       .click()
     await expect(
-      page.getByRole("img", { name: items[24].title, exact: true }),
+      page.getByRole("img", { name: items[44].title, exact: true }),
     ).toBeVisible()
     await page.goto("/profile")
     await pagination
@@ -178,7 +179,7 @@ test("signed-in home and profile expose all pages and profile filters by owner",
       .last()
       .click()
     await expect(
-      page.getByRole("img", { name: items[24].title, exact: true }),
+      page.getByRole("img", { name: items[44].title, exact: true }),
     ).toBeVisible()
     await expect(
       page.getByRole("img", { name: stranger.title, exact: true }),
@@ -268,7 +269,7 @@ test("standard cards stay uniform and welcome photos vary on narrow screens", as
         if (path === "/welcome") {
           expect(heights).toBeGreaterThan(1)
           const bottoms = await page
-            .locator("[data-masonry-gallery] > div")
+            .locator("main #shop [data-masonry-gallery]:visible > div")
             .evaluateAll((columns) =>
               columns.map(
                 (column) =>
@@ -297,7 +298,7 @@ test("welcome pagination opens the matching latest-listings page", async ({
   page,
   request,
 }) => {
-  const { items } = await seed(request, 21)
+  const { items } = await seed(request, 41)
   try {
     await page
       .context()
@@ -305,6 +306,7 @@ test("welcome pagination opens the matching latest-listings page", async ({
         { name: "vestio_locale", value: "en", domain: "localhost", path: "/" },
       ])
     await page.goto("/welcome")
+    await expect(page.locator("main #shop article")).toHaveCount(40)
     await expect(
       page.getByRole("button", { name: "Load more", exact: true }),
     ).toHaveCount(0)

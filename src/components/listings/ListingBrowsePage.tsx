@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation"
 import Pagination from "@/components/shared/Pagination"
-import { DEFAULT_PAGE_SIZE, paginationPages } from "@/lib/pagination"
+import { BROWSE_PAGE_SIZE, paginationPages } from "@/lib/pagination"
 import { Fragment, Suspense } from "react"
 import {
   Breadcrumb,
@@ -34,7 +34,7 @@ import { getCategoryImage } from "@/lib/category-images"
 import type { Category } from "@/lib/api/schemas"
 import { categoryHref } from "@/lib/category-utils"
 
-const pageSize = DEFAULT_PAGE_SIZE
+const pageSize = BROWSE_PAGE_SIZE
 const searchKeys = [
   "query",
   "brandId",

@@ -97,32 +97,36 @@ export default function HeaderActions({
       ) : (
         <Link
           href="/auth"
-          className={`${headerPillClassName} hidden h-11 items-center gap-2 px-3 pt-0.5 text-sm font-semibold text-primary/75 lg:flex`}
+          className={`${headerPillClassName} flex h-10 min-w-10 items-center justify-center gap-2 whitespace-nowrap px-2 text-xs font-semibold text-primary/75 sm:px-3 lg:h-11 lg:pt-0.5 lg:text-sm`}
         >
-          <UserIcon className="size-4" />
-          {t("header.login")}
+          <UserIcon
+            aria-hidden="true"
+            className="size-4 min-[380px]:hidden sm:block"
+          />
+          <span className="max-[380px]:sr-only">{t("header.login")}</span>
         </Link>
       )}
       {authenticated && <StoreSwitcher activeIdentity={activeIdentity} />}
-      <MenuTooltip
-        label={t(authenticated ? "header.sell" : "header.createAccount")}
-      >
+      {!authenticated && (
+        <Link
+          href="/auth?mode=register"
+          className={`${headerPillClassName} hidden h-11 items-center px-3 text-sm font-semibold text-primary/75 lg:flex`}
+        >
+          {t("header.createAccount")}
+        </Link>
+      )}
+      <MenuTooltip label={t("header.sell")}>
         <Link
           data-tour="sell"
-          href={authenticated ? "/listings/new" : "/auth?mode=register"}
-          className="ms-1 flex h-10 shrink-0 items-center gap-2 rounded-full bg-accent px-4 text-xs font-bold text-white shadow-sm shadow-accent/15 transition hover:-translate-y-0.5 hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent lg:h-11 lg:px-5 lg:text-sm"
+          href={authenticated ? "/listings/new" : "/auth"}
+          className="ms-1 flex h-10 shrink-0 items-center gap-2 rounded-full bg-accent px-2.5 min-[380px]:px-4 text-xs font-bold text-white shadow-sm shadow-accent/15 transition hover:-translate-y-0.5 hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent lg:h-11 lg:px-5 lg:text-sm"
         >
-          {authenticated ? (
-            <UploadIcon className="hidden size-4 shrink-0 -translate-y-px sm:block" />
-          ) : (
-            <UserIcon className="hidden size-4 shrink-0 sm:block" />
-          )}
-          <span
-            className={`inline-flex min-h-4 items-center leading-none ${
-              authenticated ? "translate-y-px" : ""
-            }`}
-          >
-            {t(authenticated ? "header.sell" : "header.createAccount")}
+          <UploadIcon
+            aria-hidden="true"
+            className="hidden size-4 shrink-0 -translate-y-px sm:block"
+          />
+          <span className="inline-flex min-h-4 translate-y-px items-center leading-none">
+            {t("header.sell")}
           </span>
         </Link>
       </MenuTooltip>

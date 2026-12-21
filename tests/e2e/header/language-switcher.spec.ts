@@ -42,6 +42,8 @@ test("English covers every message and preserves interpolation arguments", () =>
       buyer: "Buyer",
       sender: "Buyer",
       amount: "100",
+      channel: "[channel]",
+      payment: "[payment method]",
       currency: "DH",
       query: "Jacket",
       day: "Monday",

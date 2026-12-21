@@ -33,6 +33,8 @@ import type { AccountDisplayName } from "@/lib/api/schemas"
 import { useTranslations } from "next-intl"
 import Link from "next/link"
 import Image from "next/image"
+import { HugeiconsIcon } from "@hugeicons/react"
+import { getCategoryIcon } from "@/lib/category-icons"
 import { categoryHref } from "@/lib/category-utils"
 import HeaderSearch from "@/components/layout/HeaderSearch"
 import { HeaderNavSkeleton } from "@/components/layout/HeaderSkeletons"
@@ -54,6 +56,7 @@ export default function Header({
 }: HeaderProps) {
   const t = useTranslations()
   const label = useMetadataLabel()
+  const [hoveredCategory, setHoveredCategory] = useState<string | null>(null)
   const [mobileOpen, setMobileOpen] = useState(false)
   const [searchFocused, setSearchFocused] = useState(false)
   const [selectedCityId, setSelectedCityId] = useState(
@@ -178,7 +181,11 @@ export default function Header({
   return (
     <header className="sticky top-0 z-50 border-b border-primary/8 bg-[#E8DFD3] shadow-sm z-100">
       <div className="flex h-20 items-center gap-3 main-container lg:gap-5 xl:gap-7">
-        <Link href="/" className="shrink-0" aria-label={t("header.homeAria")}>
+        <Link
+          href="/"
+          className="min-w-0 sm:shrink-0"
+          aria-label={t("header.homeAria")}
+        >
           <Image
             src="https://static.vestyy.com/static/logo.png"
             alt="Vestyy"
@@ -296,7 +303,16 @@ export default function Header({
               {categories.map((parent, index) => (
                 <div
                   key={parent.id}
-                  className="group h-full flex items-center gap-5 sm:gap-8"
+                  className="h-full flex items-center gap-5 sm:gap-8"
+                  onPointerMove={(event) => {
+                    if (
+                      event.pointerType !== "touch" &&
+                      hoveredCategory !== parent.id
+                    )
+                      setHoveredCategory(parent.id)
+                  }}
+                  onPointerLeave={() => setHoveredCategory(null)}
+                  onClick={() => setHoveredCategory(null)}
                 >
                   <Link
                     href={categoryHref(parent)}
@@ -313,7 +329,10 @@ export default function Header({
                   )}
 
                   {parent.subCategories && parent.subCategories.length > 0 && (
-                    <div className="absolute top-full end-0 start-0 hidden border-t border-black/10 bg-background shadow-[0_22px_50px_rgba(0,0,0,0.16)] group-hover:block">
+                    <div
+                      hidden={hoveredCategory !== parent.id}
+                      className="absolute top-full end-0 start-0 border-t border-black/10 bg-background shadow-[0_22px_50px_rgba(0,0,0,0.16)]"
+                    >
                       <div className="main-container py-6">
                         <ul className="grid grid-flow-col grid-rows-5 gap-x-20 gap-y-3 text-xs font-medium tracking-normal normal-case text-black/60">
                           {parent.subCategories.slice(0, 14).map((child) => (
@@ -323,7 +342,10 @@ export default function Header({
                                 title={label(child.code)}
                                 className="group/item flex flex-row rtl:flex-row-reverse items-center justify-between truncate hover:text-deep-accent hover:underline"
                               >
-                                {label(child.code)}
+                                <SubcategoryLabel
+                                  code={child.code}
+                                  name={label(child.code)}
+                                />
                                 <ArrowIcon className="h-3 w-3 text-black/20 transition-colors group-hover/item:text-black" />
                               </Link>
                             </li>
@@ -541,7 +563,10 @@ export default function Header({
                           href={categoryHref(parent, child)}
                           className="group/item flex flex-row rtl:flex-row-reverse items-center justify-between rounded-lg px-3 py-2.5 hover:bg-white"
                         >
-                          {label(child.code)}
+                          <SubcategoryLabel
+                            code={child.code}
+                            name={label(child.code)}
+                          />
                           <ArrowIcon className="h-3 w-3 text-black/20 transition-colors group-hover/item:text-black" />
                         </Link>
                       ))}
@@ -562,5 +587,25 @@ export default function Header({
         </dialog>
       )}
     </header>
+  )
+}
+
+interface SubcategoryLabelProps {
+  code: string
+  name: string
+}
+
+function SubcategoryLabel({ code, name }: SubcategoryLabelProps) {
+  return (
+    <span className="flex min-w-0 items-center gap-2.5">
+      <HugeiconsIcon
+        icon={getCategoryIcon(code)}
+        size={20}
+        strokeWidth={1.6}
+        aria-hidden="true"
+        className="shrink-0 text-deep-accent"
+      />
+      <span className="truncate">{name}</span>
+    </span>
   )
 }

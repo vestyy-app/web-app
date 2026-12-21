@@ -1,6 +1,6 @@
 "use client"
 
-import { DEFAULT_PAGE_SIZE, paginationPages } from "@/lib/pagination"
+import { BROWSE_PAGE_SIZE, paginationPages } from "@/lib/pagination"
 
 import { ArrowIcon } from "@/components/shared/Icons"
 import { listingsApi } from "@/lib/api"
@@ -28,7 +28,7 @@ interface ProductGridProps {
 export default function ProductGrid({
   title,
   subtitle,
-  limit = DEFAULT_PAGE_SIZE,
+  limit = BROWSE_PAGE_SIZE,
   compact = false,
   authenticated = false,
   source = "home",
@@ -61,7 +61,13 @@ export default function ProductGrid({
               {subtitle}
             </p>
           )}
-          <h2 className="text-4xl font-black tracking-[-0.045em] sm:text-4xl">
+          <h2
+            className={
+              source === "latest"
+                ? "text-2xl font-black tracking-tight sm:text-3xl"
+                : "text-4xl font-black tracking-[-0.045em]"
+            }
+          >
             {title ??
               t(
                 source === "latest"

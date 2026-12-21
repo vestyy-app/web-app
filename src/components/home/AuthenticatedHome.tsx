@@ -21,7 +21,6 @@ export default function AuthenticatedHome() {
               <ProductGrid
                 title={t("home.authenticated.title")}
                 subtitle={t("home.authenticated.subtitle")}
-                limit={20}
                 compact
                 authenticated
               />

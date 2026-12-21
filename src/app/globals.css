@@ -159,7 +159,7 @@
   }
 
   .page-main {
-    @apply pt-0;
+    @apply pt-0 mt-5;
   }
 
   .paper-grain {

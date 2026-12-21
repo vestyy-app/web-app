@@ -128,3 +128,29 @@ for (const submit of ["button", "Enter"] as const) {
       .not.toBe("hidden")
   })
 }
+
+test("guests can start selling from the header without opening the menu", async ({
+  page,
+}) => {
+  await page.goto("/welcome")
+  const sell = page
+    .locator("header")
+    .getByRole("link", { name: en.header.sell, exact: true })
+  await expect(sell).toBeInViewport()
+  await sell.click()
+  await expect(page).toHaveURL(/\/auth$/)
+})
+
+test("guest login stays beside Sell on mobile", async ({ page }) => {
+  await page.goto("/welcome")
+  const header = page.locator("header")
+  const login = header.getByRole("link", { name: en.header.login, exact: true })
+  await expect(login.locator("span")).toBeInViewport()
+  await page.setViewportSize({ width: 320, height: 700 })
+  await expect(login).toBeInViewport({ ratio: 1 })
+  await expect(header.locator("#header-mobile-toggle:visible")).toBeInViewport({
+    ratio: 1,
+  })
+  await login.click()
+  await expect(page).toHaveURL(/\/auth$/)
+})

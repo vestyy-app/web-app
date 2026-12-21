@@ -7,6 +7,8 @@
 
 // Public metadata is shared across users and refreshed hourly.
 
+// A sidebar read must not rewrite session cookies or refresh the current route.
+
 import { z } from "zod"
 import { cookies } from "next/headers"
 import {
@@ -74,6 +76,14 @@ export async function getStaticDataAction(): Promise<ApiResult<StaticData>> {
     }
 
     return data
+  })
+}
+export async function getMonthlyGiveawayEntriesAction() {
+  return runAction(async () => {
+    const profile = await request<unknown>("/api/profile", {}, true, false)
+    return UserProfileSchema.pick({ monthlyGiveawayEntries: true }).parse(
+      profile,
+    )
   })
 }
 

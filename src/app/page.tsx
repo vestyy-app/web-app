@@ -12,7 +12,6 @@ import TwoDoorHero from "@/components/home/TwoDoorHero"
 import CategoryGrid from "@/components/home/CategoryGrid"
 import ProductGrid from "@/components/home/ProductGrid"
 import CallToAction from "@/components/home/CallToAction"
-import Manifesto from "@/components/home/Manifesto"
 import AuthenticatedHome from "@/components/home/AuthenticatedHome"
 import { isAuthenticated as hasAuthSession } from "@/lib/auth"
 
@@ -58,7 +57,6 @@ export default function Page() {
               <CategoryGrid />
               <ProductGrid />
               <CallToAction />
-              <Manifesto />
             </div>
           </>
         )}

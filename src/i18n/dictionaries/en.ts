@@ -181,34 +181,29 @@ const en: Dictionary = {
   },
   home: {
     giveaway: {
-      preview:
-        "Add clear photos and describe your article before publishing. Discover how to participate and give yourself more chances in our weekly giveaway.",
-      learnMore: "Read more",
-      detailsTitle: "How to join the Giveaway",
-      steps: {
-        publish: {
-          title: "Publish an article",
-          description: "List an article for sale from your account.",
-        },
-        chances: {
-          title: "Give yourself more chances",
-          description:
-            "Publish more articles to increase your chances of winning.",
-        },
-        prizes: {
-          title: "Win cash prizes every week",
-          description:
-            "Take part for a chance to win money in our weekly giveaway.",
-        },
-      },
-      label: "Giveaway",
-      title: "Publish.",
-      highlight: "Win cash.",
-      prize: "Cash prizes to win every week.",
-      description:
-        "Publish an article to enter our giveaway. The more articles you publish, the more chances you have to win.",
-      action: "Publish an article",
-      signInHint: "Sign in to publish your article.",
+      cardPrize: "Win {amount} DH",
+      cardTitle: "Publish.",
+      cardHighlight: "Win.",
+      badge: "Monthly draw",
+      title: "List an item for a chance to win {amount} DH",
+      subtitle:
+        "Each item you list enters you in this month’s draw. Participation is free.",
+      publish: "List your item",
+      publishText: "Add a few photos, a price and a short description.",
+      chances: "Every item counts",
+      chancesText: "1 item gives you 1 chance. 5 items give you 5 chances.",
+      result: "One winner is drawn",
+      resultText:
+        "If you win, we’ll contact you via {channel} and send you {amount} DH via {payment}.",
+      finePrint: "Duplicates and deleted listings don’t count.",
+      action: "Publish an item",
+      another: "Publish another item",
+      entries:
+        "You have {count, plural, one {# chance} other {# chances}} this month",
+      chance: "+1 chance",
+      learnMore: "How to enter the giveaway",
+      rules: "Read the rules",
+      signInHint: "Sign in to publish your item.",
     },
     sellingTips: {
       title: "Sell faster",
@@ -279,6 +274,7 @@ const en: Dictionary = {
       subtitle: "Discover the latest finds from the Moroccan community.",
     },
     categories: {
+      popular: "Popular categories",
       eyebrow: "Find your next favorite",
       title: "Browse by category",
     },

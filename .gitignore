@@ -34,6 +34,10 @@ playwright-report/
 tests/*
 !tests/e2e/
 tests/e2e/*
+!tests/e2e/welcome/
+tests/e2e/welcome/*
+!tests/e2e/welcome/welcome-banner.spec.ts
+!tests/e2e/welcome/welcome.spec.ts
 !tests/e2e/listings/
 tests/e2e/listings/*
 !tests/e2e/listings/summary.spec.ts
@@ -51,6 +55,7 @@ tests/e2e/auth/*
 !tests/e2e/auth/signup-password-policy.spec.ts
 !tests/e2e/header/
 tests/e2e/header/*
+!tests/e2e/header/category-icons.spec.ts
 !tests/e2e/header/language-switcher.spec.ts
 !tests/e2e/header/arabic-metadata.spec.ts
 !tests/e2e/header/mobile-menu.spec.ts
@@ -58,6 +63,8 @@ tests/e2e/header/*
 !tests/e2e/header/notifications-panel.spec.ts
 !tests/e2e/home/
 tests/e2e/home/*
+!tests/e2e/home/giveaway.spec.ts
+!tests/e2e/home/popular-categories.spec.ts
 !tests/e2e/home/metadata.spec.ts
 !tests/e2e/search/
 tests/e2e/search/*

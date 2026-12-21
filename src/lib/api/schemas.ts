@@ -253,6 +253,7 @@ export const StaticDataSchema = z.object({
 })
 
 export const UserProfileSchema = z.object({
+  monthlyGiveawayEntries: z.number().int().nonnegative().optional(),
   accountType: AccountTypeSchema.default("REGULAR"),
   slug: z.string().nullish(),
   profileImageKey: z.string().nullish(),

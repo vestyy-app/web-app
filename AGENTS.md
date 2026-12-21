@@ -22,3 +22,4 @@ Use `src/components/shared/Spinner.tsx` for loading indicators and the shared `B
 - Keep store schemas, mock API behavior and shared-core invitation fixtures aligned. Update this context and the relevant guides when contracts change.
 
 - Categories use API `code`/`slug`; keep `src/i18n/categories.json` aligned with backend Liquibase catalog data. Render localized labels from codes and build links from explicit slugs. Preserve legacy French category redirects and filter queries.
+- Giveaway counts use the optional personal profile field `monthlyGiveawayEntries`. Keep campaign details in `src/constants/giveaway.ts` and never infer entries from listings.

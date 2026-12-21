@@ -181,34 +181,29 @@ const fr = {
   },
   home: {
     giveaway: {
-      preview:
-        "Ajoutez des photos claires et décrivez votre article avant de le publier. Découvrez comment participer et multiplier vos chances lors de notre giveaway hebdomadaire.",
-      learnMore: "En savoir plus",
-      detailsTitle: "Comment participer au Giveaway",
-      steps: {
-        publish: {
-          title: "Publiez un article",
-          description:
-            "Mettez en ligne un article à vendre depuis votre compte.",
-        },
-        chances: {
-          title: "Multipliez vos chances",
-          description:
-            "Publiez davantage d’articles pour augmenter vos chances de gagner.",
-        },
-        prizes: {
-          title: "Des gains chaque semaine",
-          description:
-            "Participez au giveaway pour tenter de remporter des prix en argent chaque semaine.",
-        },
-      },
-      label: "Giveaway",
-      title: "Publiez.",
-      highlight: "Gagnez.",
-      prize: "Des gains en argent chaque semaine.",
-      description:
-        "Publiez un article pour participer au giveaway. Plus vous publiez d’articles, plus vous avez de chances de gagner.",
+      cardPrize: "{amount} DH à gagner",
+      cardTitle: "Publiez.",
+      cardHighlight: "Gagnez.",
+      badge: "Tirage mensuel",
+      title: "Publiez un article, tentez de gagner {amount} DH",
+      subtitle:
+        "Chaque article mis en vente vous inscrit au tirage du mois. La participation est gratuite.",
+      publish: "Publiez votre article",
+      publishText:
+        "Ajoutez quelques photos, un prix et une courte description.",
+      chances: "Chaque article compte",
+      chancesText: "1 article, c'est 1 chance. 5 articles, ce sont 5 chances.",
+      result: "Un seul gagnant est tiré au sort",
+      resultText:
+        "Si vous gagnez, nous vous contactons par {channel} et vous envoyons {amount} DH par {payment}.",
+      finePrint: "Les doublons et les annonces supprimées ne comptent pas.",
       action: "Publier un article",
+      another: "Publier un autre article",
+      entries:
+        "Vous avez {count, plural, one {# chance} other {# chances}} ce mois-ci",
+      chance: "+1 chance",
+      learnMore: "Comment participer au Giveaway",
+      rules: "Lire le règlement",
       signInHint: "Connectez-vous pour publier votre article.",
     },
     sellingTips: {
@@ -282,6 +277,7 @@ const fr = {
       subtitle: "Découvrez les dernières pépites de la communauté marocaine.",
     },
     categories: {
+      popular: "Catégories populaires",
       eyebrow: "Trouvez votre prochain favori",
       title: "Parcourir par catégorie",
     },

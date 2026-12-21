@@ -1,4 +1,7 @@
 import { expect, test } from "@playwright/test"
+import fr from "../../../src/i18n/dictionaries/fr"
+import en from "../../../src/i18n/dictionaries/en"
+import ar from "../../../src/i18n/dictionaries/ar"
 import { openFilter } from "../../helpers/filter-panel"
 import { setupAuthenticatedSession } from "../../helpers/api-mock"
 
@@ -44,19 +47,15 @@ for (const locale of ["fr", "en", "ar"] as const) {
     ).toBeVisible()
     await expect(tips.getByRole("listitem")).toHaveCount(3)
     await expect(giveaway.getByRole("link")).toHaveAttribute("href", "/auth")
-    const learnMore = giveaway.getByRole("button", {
-      name:
-        locale === "fr"
-          ? "En savoir plus"
-          : locale === "en"
-            ? "Read more"
-            : "معرفة المزيد",
-    })
+    const copy = { fr, en, ar }[locale].home.giveaway
+    const learnMore = giveaway.getByRole("button", { name: copy.learnMore })
     await learnMore.click()
     const details = page.getByRole("dialog")
     await expect(details).toBeVisible()
     await expect(details.getByRole("listitem")).toHaveCount(3)
-    await expect(details.getByRole("link")).toHaveAttribute("href", "/auth")
+    await expect(
+      details.getByRole("link", { name: copy.action, exact: true }),
+    ).toHaveAttribute("href", "/auth")
     await page.keyboard.press("Escape")
     await expect(details).toHaveCount(0)
     await expect(learnMore).toBeFocused()
