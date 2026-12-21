@@ -1,20 +1,7 @@
 import { NextResponse } from "next/server"
 import type { NextRequest } from "next/server"
-import { isSpanContextValid, trace } from "@opentelemetry/api"
 import { AUTH_INDICATOR_COOKIE } from "./constants/auth"
 import { isPublicPath } from "./constants/routes"
-
-function withTraceCorrelation(response: NextResponse): NextResponse {
-  const spanContext = trace.getActiveSpan()?.spanContext()
-  if (spanContext && isSpanContextValid(spanContext)) {
-    const flags = spanContext.traceFlags.toString(16).padStart(2, "0")
-    response.headers.append(
-      "Server-Timing",
-      `traceparent;desc="00-${spanContext.traceId}-${spanContext.spanId}-${flags}"`,
-    )
-  }
-  return response
-}
 
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl
@@ -23,7 +10,7 @@ export function proxy(request: NextRequest) {
 
   // Allow public paths
   if (isPublicPath(pathname)) {
-    return withTraceCorrelation(NextResponse.next())
+    return NextResponse.next()
   }
 
   // Check auth
@@ -42,10 +29,10 @@ export function proxy(request: NextRequest) {
     ) {
       url.searchParams.set("next", "pro")
     }
-    return withTraceCorrelation(NextResponse.redirect(url))
+    return NextResponse.redirect(url)
   }
 
-  return withTraceCorrelation(NextResponse.next())
+  return NextResponse.next()
 }
 
 export const config = {

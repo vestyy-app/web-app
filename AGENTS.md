@@ -15,9 +15,8 @@ Use `src/components/shared/Spinner.tsx` for loading indicators and the shared `B
 ## Project context and agent sync
 
 - Browser Grafana Faro starts before hydration from `src/instrumentation-client.ts`
-  only with `NEXT_PUBLIC_FARO_URL`; session sampling defaults to 60%. See
-  `doc/observability.md` for public build variables, server-only OTLP credentials,
-  and the separate backend instrumentation needed for complete traces.
+  in production builds, using the configured Grafana Cloud collector and 65%
+  session sampling. See `doc/observability.md`; no Faro build variables are needed.
 - In the combined Vestyy workspace, read `../AGENTS.md` for the current cross-repository contracts. Read `doc/business.md`, `doc/testing.md` and `doc/styling.md` before changing the related behavior.
 - Store roles are Owner and Manager. Only owners edit store details/pictures or delete stores; team additions require invitation acceptance. Pro status enables creation, while Regular users can manage invited stores.
 - Keep personal/store selection in the existing HttpOnly-cookie and `X-Store-Id` flow. Login/logout clear selection, refresh preserves it, and switching uses full navigation. Profile, notification and tour calls omit store context.
