@@ -4,7 +4,7 @@ Vercel Analytics and Speed Insights remain in the root layout. Grafana Faro star
 before hydration from `src/instrumentation-client.ts` in production builds,
 including production-mode previews. It uses the configured public collector URL,
 app `vestyy-web-app`, namespace `vestyy`, version `1.0.0`, environment `production`
-and the existing 65% session sampling. No Faro build variables are required.
+and 80% session sampling. No Faro build variables are required.
 Development does not initialize Faro. No React Router integration is needed for
 Next.js App Router.
 

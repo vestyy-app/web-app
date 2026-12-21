@@ -23,7 +23,7 @@ if (process.env.NODE_ENV === "production" && !faro.config) {
         environment: "production",
       },
       sessionTracking: {
-        samplingRate: 0.65,
+        samplingRate: 0.8,
       },
       instrumentations: [
         ...getWebInstrumentations(),
