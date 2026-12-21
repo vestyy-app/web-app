@@ -19,11 +19,17 @@ Use `src/components/shared/Spinner.tsx` for loading indicators and the shared `B
   Browser app `vestyy-web-app` and server `vestyy-web-frontend` share namespace
   `vestyy` with the backend. Matched page responses carry active trace context in
   `Server-Timing`. See `doc/observability.md` for OTLP export and graph prerequisites.
+  User/store IDs enrich application logs and new spans through invocation/API-call
+  OTel context, never process-wide server state. Token subjects are correlation
+  hints only; backend authorization remains authoritative. Browser Faro identity
+  comes from authenticated profile/store reads and resets on auth changes. Keep
+  identity off server metric labels and preserve personal/store API separation.
 - In the combined Vestyy workspace, read `../AGENTS.md` for the current cross-repository contracts. Read `doc/business.md`, `doc/testing.md` and `doc/styling.md` before changing the related behavior.
 - Store roles are Owner and Manager. Only owners edit store details/pictures or delete stores; team additions require invitation acceptance. Pro status enables creation, while Regular users can manage invited stores.
 - Keep personal/store selection in the existing HttpOnly-cookie and `X-Store-Id` flow. Login/logout clear selection, refresh preserves it, and switching uses full navigation. Profile, notification and tour calls omit store context.
 - Preserve separate Regular/Pro onboarding completion, per-user state and replay. Keep translations aligned across French, English and Arabic, including RTL.
 - Use Node 22. Validate with `npx tsc --noEmit`, targeted Playwright coverage and `npx oxfmt --check <changed-files>` as appropriate. `npm run lint` checks formatting with oxfmt (Next.js 16 removed `next lint`). E2E owns ports 8081/3100 and its isolated Next output directory; follow `doc/testing.md`.
+  Dedicated logger/telemetry test suites are omitted at the user's request.
 - Keep store schemas, mock API behavior and shared-core invitation fixtures aligned. Update this context and the relevant guides when contracts change.
 
 - Categories use API `code`/`slug`; keep `src/i18n/categories.json` aligned with backend Liquibase catalog data. Render localized labels from codes and build links from explicit slugs. Preserve legacy French category redirects and filter queries.

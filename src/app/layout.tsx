@@ -7,6 +7,7 @@ import { getLocale, getTranslations } from "next-intl/server"
 import NotificationProvider from "@/components/shared/NotificationProvider"
 import GlobalLoadingProvider from "@/components/shared/GlobalLoadingProvider"
 import SessionBootstrap from "@/components/shared/SessionBootstrap"
+import TelemetryIdentity from "@/components/shared/TelemetryIdentity"
 import RealtimeProvider from "@/components/shared/RealtimeProvider"
 import ChatPanelProvider from "@/components/chats/ChatPanelProvider"
 import ChatDrawer from "@/components/chats/ChatDrawer"
@@ -76,6 +77,7 @@ export default async function RootLayout({
                     <NotificationsPanelProvider>
                       <NotificationProvider>
                         <SessionBootstrap needsRefresh={needsRefresh}>
+                          <TelemetryIdentity />
                           <RealtimeProvider>
                             <StoreInvitationsProvider>
                               <FirstVisitTour />

@@ -16,6 +16,7 @@ import {
   WEB_VERSION,
 } from "./config"
 import { setTelemetryFlushScheduler } from "./lifecycle"
+import { identitySpanProcessor } from "./identity"
 
 export function registerNodeTelemetry(): void {
   const endpoint = process.env.OTEL_EXPORTER_OTLP_ENDPOINT
@@ -51,7 +52,7 @@ export function registerNodeTelemetry(): void {
     },
     traceSampler: "parentbased_always_on",
     propagators: ["tracecontext", "baggage"],
-    spanProcessors: traces ? [traces] : ["auto"],
+    spanProcessors: traces ? [identitySpanProcessor(traces)] : ["auto"],
     logRecordProcessors: logs ? [logs] : [],
     metricReaders: metrics ? [metrics] : [],
     instrumentationConfig: {

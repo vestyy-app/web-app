@@ -28,6 +28,9 @@ Create a temporary config in the repository root that imports the main config, o
 
 ## Process coordination
 
+Dedicated logger and telemetry test suites are omitted at the user's request.
+Store-switching and metadata browser regressions remain in the normal E2E configuration.
+
 `playwright.config.ts` starts these processes in order and waits for readiness before launching tests:
 
 | Process | Address | Purpose |

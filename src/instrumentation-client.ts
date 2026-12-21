@@ -3,7 +3,13 @@ import {
   getWebInstrumentations,
   initializeFaro,
 } from "@grafana/faro-web-sdk"
-import { TracingInstrumentation } from "@grafana/faro-web-tracing"
+import {
+  TracingInstrumentation,
+  FaroTraceExporter,
+  FaroMetaAttributesSpanProcessor,
+} from "@grafana/faro-web-tracing"
+import { BatchSpanProcessor } from "@opentelemetry/sdk-trace-base"
+import { identitySpanProcessor } from "@/lib/telemetry/identity"
 import {
   BROWSER_APP_NAME,
   TELEMETRY_NAMESPACE,
@@ -25,17 +31,26 @@ if (process.env.NODE_ENV === "production" && !faro.config) {
       sessionTracking: {
         samplingRate: 0.8,
       },
-      instrumentations: [
-        ...getWebInstrumentations(),
-        // Same-origin requests, including Server Actions, carry trace context.
-        new TracingInstrumentation({
-          resourceAttributes: {
-            "service.namespace": TELEMETRY_NAMESPACE,
-            "deployment.environment.name": "prod",
-          },
-        }),
-      ],
+      instrumentations: getWebInstrumentations(),
     })
+    faro.instrumentations.add(
+      // Same-origin requests, including Server Actions, carry trace context.
+      new TracingInstrumentation({
+        spanProcessor: identitySpanProcessor(
+          new FaroMetaAttributesSpanProcessor(
+            new BatchSpanProcessor(new FaroTraceExporter({ api: faro.api }), {
+              scheduledDelayMillis: 1_000,
+              maxExportBatchSize: 30,
+            }),
+            faro.metas,
+          ),
+        ),
+        resourceAttributes: {
+          "service.namespace": TELEMETRY_NAMESPACE,
+          "deployment.environment.name": "prod",
+        },
+      }),
+    )
   } catch {
     // Telemetry failures must not prevent app hydration.
     console.warn("Frontend observability could not be initialized")

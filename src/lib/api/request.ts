@@ -13,6 +13,9 @@ import { ApiError } from "@/lib/api/api-error"
 import { getApiError } from "@/lib/api/errors"
 import { logger } from "@/lib/logger"
 import { recordApiRequest } from "@/lib/telemetry/api-metrics"
+import { trace, SpanStatusCode } from "@opentelemetry/api"
+import { apiStoreId, withTelemetryIdentity } from "@/lib/telemetry/identity"
+import { tokenIdentity } from "@/lib/telemetry/server-identity"
 
 export { ApiError } from "@/lib/api/api-error"
 
@@ -180,6 +183,38 @@ async function refreshAccessToken(
 }
 
 async function requestOnce<T>(
+  endpoint: string,
+  options: RequestInit,
+  accessToken?: string,
+): Promise<T> {
+  const identity = tokenIdentity(
+    accessToken,
+    apiStoreId(
+      endpoint,
+      new Headers(options.headers).get("X-Store-Id") ?? undefined,
+    ),
+  )
+  return withTelemetryIdentity(identity, () =>
+    trace
+      .getTracer("vestyy.api")
+      .startActiveSpan(
+        "backend.request",
+        { attributes: identity },
+        async (span) => {
+          try {
+            return await executeRequest<T>(endpoint, options, accessToken)
+          } catch (error) {
+            span.setStatus({ code: SpanStatusCode.ERROR })
+            throw error
+          } finally {
+            span.end()
+          }
+        },
+      ),
+  )
+}
+
+async function executeRequest<T>(
   endpoint: string,
   options: RequestInit,
   accessToken?: string,

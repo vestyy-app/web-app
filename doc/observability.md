@@ -41,6 +41,44 @@ trace/span MDC. JDBC spans measure backend database calls; PostgreSQL server
 internals and downstream service internals require separate instrumentation.
 `X-Request-Id` remains a separate HTTP log correlation identifier.
 
+## User and store correlation
+
+Frontend application logs include `userId` and, for a store operation, `storeId`.
+Server Actions establish an OpenTelemetry context per invocation, and each backend
+API call uses its own identity scope and `backend.request` span. Newly created
+server spans inherit these attributes through the identity span processor.
+No process-wide server identity is stored. Public calls omit identity; personal
+API calls omit store selection. Store administration uses the target store UUID
+from its API path ahead of any selected-store header.
+
+Server user IDs are UUID-only hints read from the access token's subject, and
+store IDs come from the outgoing API path/header. This decoding does not verify
+the token or authorize store access. Backend MDC remains authoritative. Malformed
+or missing token subjects produce no identity attributes, including store identity.
+Only IDs are extracted; tokens, email addresses and names are not telemetry fields.
+
+After session bootstrap, the browser reads an authenticated profile and validates
+the selected store through a Server Action. Faro user metadata contains `id` and
+`attributes.userId`/`attributes.storeId`, applying to subsequent browser logs,
+errors, events and measurements. Browser spans also carry `userId`/`storeId`
+captured when the span starts. Early events can remain anonymous while identity
+loads. Auth changes clear the previous identity immediately, and stale asynchronous
+responses are ignored. Full navigation on store switches loads the new identity.
+Failed store validation omits the store ID; logout resets Faro user metadata.
+
+Identity is attached to logs, spans and Faro metadata, not server metric labels.
+Sampling remains 80%. The local production smoke intercepts browser exports and
+captures server OTLP; live Grafana ingestion still requires deployment verification.
+
+In Grafana Explore, select Loki and inspect Next.js application logs with
+`{service_name="vestyy-web-frontend"} | userId="<user UUID>"`.
+Add `| storeId="<store UUID>"` to filter store operations. These are OTLP log
+attributes/structured metadata, not extra indexed labels. Browser Faro data is
+separate: open the browser application's logs, use its existing stream selector,
+search for the UUID and expand the log fields. The browser payload carries
+`user.id` and `user.attributes.userId`/`user.attributes.storeId`; collector mappings
+can flatten those field names. These fields appear only after this code is deployed.
+
 The proxy appends a `Server-Timing` traceparent field to matched page responses
 when an active valid span exists. This preserves the sampling flag and existing
 timing fields and lets Faro correlate page performance with server work. The

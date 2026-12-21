@@ -3,6 +3,7 @@ import "server-only"
 import { getApiError } from "@/lib/api/errors"
 import { ApiError, type ApiResult } from "@/lib/api/result"
 import { logger } from "@/lib/logger"
+import { withServerIdentity } from "@/lib/telemetry/server-identity"
 
 export type { ApiCallOptions, ApiError, ApiResult } from "@/lib/api/result"
 
@@ -24,6 +25,12 @@ export type { ApiCallOptions, ApiError, ApiResult } from "@/lib/api/result"
  * ```
  */
 export async function runAction<T>(
+  action: () => Promise<T>,
+): Promise<ApiResult<T>> {
+  return withServerIdentity(() => executeAction(action))
+}
+
+async function executeAction<T>(
   action: () => Promise<T>,
 ): Promise<ApiResult<T>> {
   try {

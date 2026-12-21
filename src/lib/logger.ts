@@ -6,6 +6,7 @@ import {
 } from "@opentelemetry/api"
 import { logs, SeverityNumber } from "@opentelemetry/api-logs"
 import { scheduleTelemetryFlush } from "@/lib/telemetry/lifecycle"
+import { telemetryIdentity } from "@/lib/telemetry/identity"
 
 const SENSITIVE_KEYS = new Set([
   "authorization",
@@ -119,6 +120,7 @@ class Logger {
     context: string,
     fields: Record<string, unknown>,
   ): void {
+    fields = { ...telemetryIdentity(), ...fields }
     const activeContext = otelContext.active()
     const spanContext = trace.getSpan(activeContext)?.spanContext()
     if (spanContext && isSpanContextValid(spanContext)) {
