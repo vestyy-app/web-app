@@ -12,6 +12,7 @@ import { JwtResponseSchema } from "@/lib/api/schemas"
 import { ApiError } from "@/lib/api/api-error"
 import { getApiError } from "@/lib/api/errors"
 import { logger } from "@/lib/logger"
+import { recordApiRequest } from "@/lib/telemetry/api-metrics"
 
 export { ApiError } from "@/lib/api/api-error"
 
@@ -188,6 +189,15 @@ async function requestOnce<T>(
 
   const headers = new Headers(options.headers)
 
+  const canonicalUuid =
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+  const suppliedRequestId = headers.get("X-Request-Id")
+  let requestId =
+    suppliedRequestId && canonicalUuid.test(suppliedRequestId)
+      ? suppliedRequestId.toLowerCase()
+      : crypto.randomUUID()
+  headers.set("X-Request-Id", requestId)
+
   headers.set("Accept", "application/json, text/plain")
 
   if (
@@ -213,6 +223,10 @@ async function requestOnce<T>(
       signal: options.signal ?? AbortSignal.timeout(15_000),
       next: options.next ?? { revalidate: 0 },
     })
+    const returnedRequestId = response.headers.get("X-Request-Id")
+    if (returnedRequestId && canonicalUuid.test(returnedRequestId)) {
+      requestId = returnedRequestId.toLowerCase()
+    }
     if (response.status !== 204) responseData = await parseResponse(response)
   } catch (error: unknown) {
     const durationMs = Date.now() - startTime
@@ -231,7 +245,8 @@ async function requestOnce<T>(
             validationErrors: [],
           })
         : getApiError(error)
-    logger.error("API_REQUEST", apiError, { method, durationMs })
+    logger.error("API_REQUEST", apiError, { method, durationMs, requestId })
+    recordApiRequest(method, 0, durationMs, url)
     throw apiError
   }
 
@@ -241,11 +256,14 @@ async function requestOnce<T>(
       path: endpoint,
       status: response.status,
       durationMs: Date.now() - startTime,
+      requestId,
     })
+    recordApiRequest(method, response.status, Date.now() - startTime, url)
     return undefined as T
   }
 
   const durationMs = Date.now() - startTime
+  recordApiRequest(method, response.status, durationMs, url)
 
   if (response.ok) {
     logger.info("API_REQUEST", "ok", {
@@ -253,6 +271,7 @@ async function requestOnce<T>(
       path: endpoint,
       status: response.status,
       durationMs,
+      requestId,
     })
     return responseData as T
   }
@@ -271,9 +290,9 @@ async function requestOnce<T>(
     response.status === 404 ||
     response.status === 410
   ) {
-    logger.error("API_REQUEST", apiError, { method, durationMs })
+    logger.error("API_REQUEST", apiError, { method, durationMs, requestId })
   } else {
-    logger.warn("API_REQUEST", apiError, { method, durationMs })
+    logger.warn("API_REQUEST", apiError, { method, durationMs, requestId })
   }
 
   throw apiError

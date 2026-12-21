@@ -1,4 +1,11 @@
 import { ApiError } from "@/lib/api/api-error"
+import {
+  context as otelContext,
+  isSpanContextValid,
+  trace,
+} from "@opentelemetry/api"
+import { logs, SeverityNumber } from "@opentelemetry/api-logs"
+import { scheduleTelemetryFlush } from "@/lib/telemetry/lifecycle"
 
 const SENSITIVE_KEYS = new Set([
   "authorization",
@@ -112,6 +119,15 @@ class Logger {
     context: string,
     fields: Record<string, unknown>,
   ): void {
+    const activeContext = otelContext.active()
+    const spanContext = trace.getSpan(activeContext)?.spanContext()
+    if (spanContext && isSpanContextValid(spanContext)) {
+      fields = {
+        ...fields,
+        trace_id: spanContext.traceId,
+        span_id: spanContext.spanId,
+      }
+    }
     const timestamp = new Date().toISOString()
     const body = Object.entries(fields)
       .map(([key, value]) => `${key}=${this.renderValue(value)}`)
@@ -126,6 +142,33 @@ class Logger {
         body,
       )
       return
+    }
+
+    try {
+      // Browser console logs are captured by Faro. Only server logs use OTLP
+      // here, after the same metadata redaction used for console output.
+      logs.getLogger("vestyy.application").emit({
+        context: activeContext,
+        eventName: context,
+        severityText: level,
+        severityNumber: SeverityNumber[level],
+        body: `${context} ${body}`,
+        attributes: Object.fromEntries(
+          Object.entries(fields)
+            .filter(([, value]) => value !== undefined)
+            .map(([key, value]) => [
+              key,
+              typeof value === "string" ||
+              typeof value === "number" ||
+              typeof value === "boolean"
+                ? value
+                : this.renderValue(value),
+            ]),
+        ),
+      })
+      scheduleTelemetryFlush()
+    } catch {
+      // Application logging must survive a telemetry exporter failure.
     }
 
     if (process.env.NODE_ENV === "development") {
