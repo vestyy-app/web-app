@@ -1,7 +1,8 @@
 # Frontend observability
 
-The frontend uses Vercel Analytics through `@vercel/analytics/next` in the root
-layout and retains `@vercel/otel` server instrumentation in
+The frontend uses Vercel Analytics through `@vercel/analytics/next` and Speed
+Insights through `@vercel/speed-insights/next` in the root layout. It retains
+`@vercel/otel` server instrumentation in
 `src/instrumentation.ts`. Backend fetches continue to propagate W3C trace context.
 
 Grafana Faro and its browser tracing packages are removed. There is no browser
