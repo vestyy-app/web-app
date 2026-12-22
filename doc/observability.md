@@ -13,7 +13,7 @@ attribute at a different environment and can split environment-scoped entities.
 
 Faro captures browser errors, navigation and fetch/XHR telemetry. Same-origin
 requests, including Server Actions, propagate W3C trace context. The Next.js
-server uses `@vercel/otel` with service `vestyy-web-frontend`, namespace `vestyy`,
+server uses `@vercel/otel` with service `vestyy-nextjs-server`, namespace `vestyy`,
 and propagates context only to the configured backend origin. Backend service
 `vestyy-backend` uses that same namespace.
 
@@ -74,7 +74,7 @@ Sampling remains 80%. The local production smoke intercepts browser exports and
 captures server OTLP; live Grafana ingestion still requires deployment verification.
 
 In Grafana Explore, select Loki and inspect Next.js application logs with
-`{service_name="vestyy-web-frontend"} | userId="<user UUID>"`.
+`{service_name="vestyy-nextjs-server"} | userId="<user UUID>"`.
 Add `| storeId="<store UUID>"` to filter store operations. These are OTLP log
 attributes/structured metadata, not extra indexed labels. Browser Faro data is
 separate: open the browser application's logs, use its existing stream selector,
@@ -156,7 +156,7 @@ Inspect in this order after deployment:
    endpoint, protocol and credentials without exposing their values. Check export
    failures in Vercel runtime logs and the Alloy journal.
 5. **Entity identity.** Browser service `vestyy-web-app`, Next.js service
-   `vestyy-web-frontend` and Spring service `vestyy-backend` have distinct names,
+   `vestyy-nextjs-server` and Spring service `vestyy-backend` have distinct names,
    namespace `vestyy`, and environment `prod`. Inspect the Faro payload's
    `meta.app.environment` and resource attributes: both legacy and canonical
    environment attributes must agree. Clear graph environment filters when
@@ -185,8 +185,8 @@ Only then verify **the arrows** in the same stack's hosted Prometheus datasource
 ```promql
 sum by (client, server) (
   increase(traces_service_graph_request_total{
-    client=~"vestyy-web-app|vestyy-web-frontend",
-    server=~"vestyy-web-frontend|vestyy-backend"
+    client=~"vestyy-web-app|vestyy-nextjs-server",
+    server=~"vestyy-nextjs-server|vestyy-backend"
   }[15m])
 )
 ```
@@ -211,6 +211,9 @@ policy and the running backend's Java agent, Alloy endpoint, W3C propagators and
 `prod` environment were inspected read-only. Production browser exports confirmed
 the pre-fix environment conflict. The Vercel environment-inspection API returned
 403; live Next.js export routing and Grafana graph metrics remain unverified.
+
+The Next.js service was subsequently renamed from `vestyy-web-frontend` to
+`vestyy-nextjs-server`; older telemetry retains the previous name.
 
 Local smoke checks can prove emitted payloads and request linkage. Grafana stack
 routing, generated metrics and the resulting entity graph require account-side

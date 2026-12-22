@@ -1,5 +1,5 @@
 export const TELEMETRY_NAMESPACE = "vestyy"
-export const WEB_SERVICE_NAME = "vestyy-web-frontend"
+export const WEB_SERVICE_NAME = "vestyy-nextjs-server"
 export const BROWSER_APP_NAME = "vestyy-web-app"
 export const WEB_VERSION = "1.0.0"
 

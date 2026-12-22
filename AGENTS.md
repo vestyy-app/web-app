@@ -16,7 +16,7 @@ Use `src/components/shared/Spinner.tsx` for loading indicators and the shared `B
 
 - Frontend observability uses Vercel Analytics, Speed Insights and the existing `@vercel/otel`
   server instrumentation alongside production Grafana Faro (80% session sampling).
-  Browser app `vestyy-web-app` and server `vestyy-web-frontend` share namespace
+  Browser app `vestyy-web-app` and server `vestyy-nextjs-server` share namespace
   `vestyy` with the backend. Matched page responses carry active trace context in
   `Server-Timing`. See `doc/observability.md` for OTLP export and graph prerequisites.
   User/store IDs enrich application logs and new spans through invocation/API-call
