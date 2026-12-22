@@ -105,16 +105,25 @@ export default function FilterPanel({
   const [selectedContactTypes, setSelectedContactTypes] = useState(
     filters.contactTypes?.split(",").filter(Boolean) ?? [],
   )
-  const { data, loading, error, refetch } = useApiQuery(
-    profileApi.getStaticData,
-    {
-      loading: false,
-    },
-  )
+  const categoriesQuery = useApiQuery(profileApi.getCategories, {
+    loading: false,
+  })
+  const citiesQuery = useApiQuery(profileApi.getCities, { loading: false })
+  const sizesQuery = useApiQuery(profileApi.getSizes, { loading: false })
+  const error = categoriesQuery.error || citiesQuery.error || sizesQuery.error
+  const refetch = () =>
+    Promise.all([
+      categoriesQuery.refetch(),
+      citiesQuery.refetch(),
+      sizesQuery.refetch(),
+    ])
   const resetParams = new URLSearchParams(query ? { query } : {})
   const resetHref = query ? `${action}?${resetParams}` : action
   const selectedCategoryPath = categoryPath
-    ? findCategoryPathBySlug(data?.categories ?? [], categoryPath.split("/"))
+    ? findCategoryPathBySlug(
+        categoriesQuery.data ?? [],
+        categoryPath.split("/"),
+      )
     : []
   const resolvedCategoryPath =
     !categoryChanged && !selectedCategoryPath.length
@@ -124,9 +133,9 @@ export default function FilterPanel({
   const categoryLabel = resolvedCategoryPath.length
     ? `${t("filters.categories")}: ${resolvedCategoryPath.map((category) => label(category.code)).join(" / ")}`
     : t("filters.categories")
-  const sizeGroups = categorySizeGroups(selectedCategory, data?.sizes ?? [])
+  const sizeGroups = categorySizeGroups(selectedCategory, sizesQuery.data ?? [])
 
-  if (loading) return <FilterPanelSkeleton />
+  if (categoriesQuery.loading) return <FilterPanelSkeleton />
 
   const changed = (selected: string[], applied = "") => {
     const normalize = (values: string[]) =>
@@ -187,13 +196,13 @@ export default function FilterPanel({
           <MultiSelect
             name="cityIds"
             label={t("sell.cities")}
-            options={(data?.cities ?? []).map((city) => ({
+            options={(citiesQuery.data ?? []).map((city) => ({
               value: city.id,
               label: label(city.name),
             }))}
             value={cityIds}
             onChange={setCityIds}
-            disabled={!data}
+            disabled={!citiesQuery.data}
             placeholder={t("header.allCities")}
           />
           <FilterApplyButton visible={changed(cityIds, filters.cityIds)} />
@@ -205,25 +214,30 @@ export default function FilterPanel({
           active={Boolean(categoryPath)}
         >
           <CategorySelect
-            categories={data?.categories ?? []}
-            disabled={!data}
+            categories={categoriesQuery.data ?? []}
+            disabled={!categoriesQuery.data}
             value={categoryPath}
             onChange={(path) => {
               const category = path
                 ? findCategoryPathBySlug(
-                    data?.categories ?? [],
+                    categoriesQuery.data ?? [],
                     path.split("/"),
                   ).at(-1)
                 : undefined
-              const available = categorySizeGroups(category, data?.sizes ?? [])
+              const available = categorySizeGroups(
+                category,
+                sizesQuery.data ?? [],
+              )
               const availableIds = new Set(
                 available.flatMap((group) =>
                   group.sizes.map((size) => size.id),
                 ),
               )
-              setSizeIds((selected) =>
-                selected.filter((id) => availableIds.has(id)),
-              )
+              if (sizesQuery.data) {
+                setSizeIds((selected) =>
+                  selected.filter((id) => availableIds.has(id)),
+                )
+              }
               setCategoryPath(path)
             }}
           />
@@ -264,7 +278,7 @@ export default function FilterPanel({
               }))
             })}
             value={
-              data
+              sizesQuery.data
                 ? sizeIds.filter((id) =>
                     sizeGroups.some((group) =>
                       group.sizes.some((size) => size.id === id),
@@ -274,7 +288,8 @@ export default function FilterPanel({
             }
             onChange={setSizeIds}
             disabled={
-              !data || (Boolean(selectedCategory) && sizeGroups.length === 0)
+              !sizesQuery.data ||
+              (Boolean(selectedCategory) && sizeGroups.length === 0)
             }
             placeholder={
               selectedCategory && sizeGroups.length === 0

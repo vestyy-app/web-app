@@ -34,3 +34,15 @@ Use `src/components/shared/Spinner.tsx` for loading indicators and the shared `B
 
 - Categories use API `code`/`slug`; keep `src/i18n/categories.json` aligned with backend Liquibase catalog data. Render localized labels from codes and build links from explicit slugs. Preserve legacy French category redirects and filter queries.
 - Giveaway counts use the optional personal profile field `monthlyGiveawayEntries`. Keep campaign details in `src/constants/giveaway.ts` and never infer entries from listings.
+
+- Public catalog results are cached before per-request headers are generated;
+  keep `X-Request-Id` on actual backend calls. Browser catalog and category groups
+  use versioned localStorage plus matching fetch-timestamp cookies for three
+  hours, with expiry refresh and recovery when either record is absent/invalid.
+  Categories, cities, sizes and groups use independent `/api/catalog/{resource}`
+  GETs and per-resource browser records. Category navigation/filter loading never
+  waits for cities or sizes.
+  Catalog queries expose synchronous snapshots/subscriptions to `useApiQuery` so
+  warm client mounts bypass skeletons and scheduled refreshes update mounted UI.
+  Keep the server snapshot empty for hydration consistency.
+  See `doc/api/API_LAYER.md`; never persist account/store data in this cache.

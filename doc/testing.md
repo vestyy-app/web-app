@@ -85,7 +85,7 @@ A realtime event should be seeded into REST history before socket emission so th
 - Panels preserve the background URL and restore their state after reload. Assert the restored dialog before interacting; the modal blocks clicks on the background header.
 - Use web-first assertions and `expect.poll` for asynchronous state. Use `page.clock` for notification expiry, midnight, and DST checks instead of real sleeps.
 - Verify backend state after mutations, including read flags and offer action counts. Do not replace persistence checks with only a success toast.
-- Metadata is shared among mounted components. Wait for the first observed metadata response before asserting its count, then ensure navigation does not trigger another browser metadata load.
+- `tests/e2e/home/metadata.spec.ts` covers three-hour localStorage persistence, matching fetch-time cookies, recovery from missing/corrupt/expired entries, refresh in an open tab with mounted UI updates, warm client mounts without category skeletons, and category navigation/filters rendering while cities and sizes remain pending. Metadata is shared among mounted components. Count completed `/api/catalog/categories` GETs to verify shared reads and ensure navigation does not trigger another category load.
 - Session-expired failures across unrelated tests often mean the app is connected to the wrong backend. Check the isolated server environment before changing authentication expectations.
 - Inspect `playwright-report/` and `test-results/`: screenshots are captured on failures and traces on the first retry. These generated artifacts are ignored by Git.
 

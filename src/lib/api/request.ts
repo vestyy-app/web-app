@@ -19,7 +19,7 @@ import { tokenIdentity } from "@/lib/telemetry/server-identity"
 
 export { ApiError } from "@/lib/api/api-error"
 
-const BASE_URL =
+export const API_BASE_URL =
   process.env.API_URL ||
   process.env.NEXT_PUBLIC_API_URL ||
   "http://localhost:8080"
@@ -273,7 +273,7 @@ async function executeRequest<T>(
     headers.set("Authorization", `Bearer ${accessToken}`)
   }
 
-  const url = `${BASE_URL}${endpoint}`
+  const url = `${API_BASE_URL}${endpoint}`
   let response: Response
   let responseData: unknown
 

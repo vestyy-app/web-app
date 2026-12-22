@@ -95,7 +95,7 @@ export default function Header({
   const cities = citiesQuery.data ?? []
   const selectedCity = cities.find((city) => city.id === selectedCityId)
   const categories = categoriesQuery.data ?? []
-  const loading = citiesQuery.loading || categoriesQuery.loading
+  const loading = categoriesQuery.loading
 
   useEffect(() => {
     const updateAuthentication = () => {

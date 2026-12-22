@@ -37,3 +37,38 @@ Domain enums and shapes (listing statuses, contact modes, offer directions, etc.
 ```
 
 Used by all server actions. See [ACTIONS.md](../modules/ACTIONS.md).
+
+## Public catalog caching
+
+Categories, cities, sizes and category groups use `src/lib/api/catalog.ts` to
+cache successful public results in Next.js for one hour, tagged `metadata`.
+The cache key includes the API origin, endpoint and catalog contract. Backend
+requests run only on cache misses/revalidation and retain a fresh `X-Request-Id`;
+per-request headers are generated inside the cached callback, outside its key.
+Failures are handled by the action boundary rather than stored as cached results.
+These reads never include authentication or store context.
+
+Browser catalog reads use independent public GETs at `/api/catalog/{resource}`
+for `categories`, `cities`, `sizes` and `category-groups`. This avoids the browser
+Server Action queue, and each result is cached independently. Header category
+navigation and category filter controls wait only for categories; city/size
+controls become available when their own results arrive. Full-catalog callers
+may explicitly use `getStaticData`, which composes the independent readers.
+
+Each resource stores `{ fetchedAt, data }` in localStorage under
+`vestyy:catalog:{resource}:v1`, with a matching timestamp cookie named
+`vestyy_catalog_{resource}_fetched_at` (hyphens become underscores in cookie names).
+Entries expire after three hours and an open tab schedules a refresh at expiry.
+A missing/mismatched cookie, missing/corrupt payload, invalid schema or expired
+timestamp triggers a new read and recreates both records after success. Cookies
+use Path=/, SameSite=Lax, a three-hour Max-Age and Secure on HTTPS. They track
+public catalog freshness only, never identity. Unavailable browser storage falls
+back to in-memory caching. Concurrent readers of the same resource share the
+pending request and failed reads remain retryable.
+
+Catalog query functions expose stable synchronous snapshots and subscriptions.
+`useApiQuery` reads these through `useSyncExternalStore`: a fresh browser cache
+provides data immediately on client mounts and suppresses catalog skeletons while
+its async read settles. The server/hydration snapshot remains empty because
+localStorage is browser-only; initial server HTML can still contain skeletons.
+Scheduled refreshes notify mounted consumers so updated catalog data appears.

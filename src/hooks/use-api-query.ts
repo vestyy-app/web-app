@@ -29,14 +29,30 @@
  */
 // `deps` intentionally controls when the query re-runs.
 // eslint-disable-next-line react-hooks/exhaustive-deps
+// The server snapshot stays empty for hydration. Client mounts can use valid
+// browser cache data immediately, without waiting for the asynchronous action.
 
-import { useEffect, useRef, type DependencyList } from "react"
+import {
+  useEffect,
+  useRef,
+  useSyncExternalStore,
+  type DependencyList,
+} from "react"
 import {
   useApiAction,
   type UseApiActionOptions,
   type UseApiActionResult,
 } from "@/hooks/use-api-action"
 import type { ApiResult } from "@/lib/api/result"
+import type { CachedMetadata } from "@/lib/api/metadata-cache"
+
+const emptySnapshot = () => null
+const emptySubscribe = () => () => {}
+
+interface QueryAction<T> extends Partial<CachedMetadata<T>> {
+  (): Promise<ApiResult<T>>
+}
+
 export interface UseApiQueryOptions<T> extends UseApiActionOptions<T> {
   deps?: DependencyList
   enabled?: boolean
@@ -46,14 +62,21 @@ export interface UseApiQueryResult<T> extends UseApiActionResult<[], T> {
   refetch: () => Promise<ApiResult<T>>
 }
 export function useApiQuery<T>(
-  action: () => Promise<ApiResult<T>>,
+  action: QueryAction<T>,
   options: UseApiQueryOptions<T> = {},
 ): UseApiQueryResult<T> {
   const { deps = [], enabled = true, ...actionOptions } = options
+  const cachedData = useSyncExternalStore(
+    action.subscribe ?? emptySubscribe,
+    enabled ? (action.getSnapshot ?? emptySnapshot) : emptySnapshot,
+    emptySnapshot,
+  )
 
   const { execute, ...state } = useApiAction(action, {
     ...actionOptions,
-    initialLoading: actionOptions.initialLoading ?? enabled,
+    initialData: actionOptions.initialData ?? cachedData,
+    initialLoading:
+      actionOptions.initialLoading ?? (enabled && cachedData === null),
   })
 
   const enabledRef = useRef(enabled)
@@ -65,5 +88,11 @@ export function useApiQuery<T>(
     }
   }, deps)
 
-  return { ...state, execute, refetch: execute }
+  return {
+    ...state,
+    data: cachedData ?? state.data,
+    loading: cachedData === null && state.loading,
+    execute,
+    refetch: execute,
+  }
 }

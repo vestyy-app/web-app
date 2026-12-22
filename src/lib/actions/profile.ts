@@ -20,6 +20,12 @@ import {
 import { runAction, type ApiResult } from "@/lib/api/action-result.ts"
 import { request } from "@/lib/api/request.ts"
 import { conditions, contactTypes } from "@/constants/data.ts"
+import {
+  readCategories,
+  readCities,
+  readSizes,
+  readCategoryGroups,
+} from "@/lib/api/catalog"
 import type {
   Category,
   CategoryGroup,
@@ -38,11 +44,6 @@ import {
 } from "@/lib/api/schemas"
 import { parseInput } from "@/lib/api/validation"
 const CategoryRefSchema = z.union([z.string(), z.object({ id: z.string() })])
-const metadataOptions = {
-  cache: "force-cache",
-  next: { revalidate: 3600, tags: ["metadata"] },
-} satisfies RequestInit
-
 const PreferencesResponseSchema = z.object({
   gender: z.string().nullish(),
   categoryIds: z.array(CategoryRefSchema).nullish(),
@@ -54,16 +55,9 @@ type PreferencesResponse = z.infer<typeof PreferencesResponseSchema>
 export async function getStaticDataAction(): Promise<ApiResult<StaticData>> {
   return runAction(async () => {
     const [categories, cities, sizes] = await Promise.all([
-      request<Category[]>(
-        "/api/categories",
-        {
-          ...metadataOptions,
-          headers: { "X-Category-Contract": "code-slug-v1" },
-        },
-        false,
-      ),
-      request<City[]>("/api/cities", metadataOptions, false),
-      request<SizeGroup[]>("/api/sizes", metadataOptions, false),
+      readCategories(),
+      readCities(),
+      readSizes(),
     ])
 
     const data: StaticData = {
@@ -195,38 +189,19 @@ export async function updatePreferencesAction(
 }
 
 export async function getCategoriesAction(): Promise<ApiResult<Category[]>> {
-  return runAction(async () => {
-    const categories = await request<Category[]>(
-      "/api/categories",
-      {
-        ...metadataOptions,
-        headers: { "X-Category-Contract": "code-slug-v1" },
-      },
-      false,
-    )
-    return categories
-  })
+  return runAction(readCategories)
 }
 
 export async function getSizesAction(): Promise<ApiResult<SizeGroup[]>> {
-  return runAction(async () => {
-    const sizes = await request<SizeGroup[]>(
-      "/api/sizes",
-      metadataOptions,
-      false,
-    )
-    return sizes
-  })
+  return runAction(readSizes)
 }
 
 export async function getCategoryGroupsAction(): Promise<ApiResult<CategoryGroup[]>> {
-  return runAction(() =>
-    request<CategoryGroup[]>("/api/categories/groups", metadataOptions, false),
-  )
+  return runAction(readCategoryGroups)
 }
 
 export async function getCitiesAction(): Promise<ApiResult<City[]>> {
-  return runAction(() => request<City[]>("/api/cities", metadataOptions, false))
+  return runAction(readCities)
 }
 export async function getConditionsAction(): Promise<ApiResult<Condition[]>> {
   return runAction(async () => [...conditions])
