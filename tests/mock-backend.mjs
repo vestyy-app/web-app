@@ -130,16 +130,22 @@ function paginated(items, query) {
   return { items: items.slice(page * size, (page + 1) * size), totalPages: Math.ceil(items.length / size), totalElements: items.length, size, page }
 }
 
-function listingSummary(listing) {
+function isLiked(listing, authorization) {
+  const account = authorization === "Bearer refreshed-access-token" ? "Bearer mock-access-token" : authorization
+  return Boolean(account && favoriteIdsByAccount.get(account)?.has(listing.id))
+}
+
+function listingSummary(listing, authorization) {
   const { id, title, price, condition, status, userId, sellerSlug, sellerFirstName, sellerLastName,
     sellerProfileImageKey, createdAt, categoryCode, categorySlug, storeId, sellerName, sellerJoinedDate, sellerLocation, seller } = listing
-  return { id, title, price, condition, status, userId, sellerSlug, sellerFirstName, sellerLastName,
+  return { liked: isLiked(listing, authorization), id, title, price, condition, status, userId, sellerSlug, sellerFirstName, sellerLastName,
     sellerProfileImageKey, createdAt, categoryCode, categorySlug, storeId, sellerName, sellerJoinedDate, sellerLocation, seller, coverAssetKey: listing.assetKeys?.[0] ?? null,
     colors: listing.colors ?? [], cityNames: listing.cityNames ?? [], sizeNames: listing.sizeNames ?? [] }
 }
 
 const listingRelatedControls = new Map()
 const favoriteIdsByAccount = new Map()
+const favoriteReadCalls = new Map()
 const listings = [
   {
     id: "00000000-0000-4000-8000-000000000001",
@@ -361,7 +367,7 @@ async function handle(req, res, pathname, query) {
     const store = [...proStores.values()].flat().find(s => s.slug === slug)
     if (!store) return apiError(res, 404, "ERR_RESOURCE_NOT_FOUND", "Store not found", pathname)
     if (publicStoreRoute[2]) {
-      const items = listings.filter(l => l.storeId === store.id && l.status === "AVAILABLE").map(l => listingSummary({ ...l, sellerSlug: store.slug, sellerName: store.shopName, sellerProfileImageKey: store.profileImageKey, sellerJoinedDate: store.createdAt, sellerLocation: store.includeLocation ? [store.address, store.city].filter(Boolean).join(", ") : null }))
+      const items = listings.filter(l => l.storeId === store.id && l.status === "AVAILABLE").map(l => listingSummary({ ...l, sellerSlug: store.slug, sellerName: store.shopName, sellerProfileImageKey: store.profileImageKey, sellerJoinedDate: store.createdAt, sellerLocation: store.includeLocation ? [store.address, store.city].filter(Boolean).join(", ") : null }, req.headers.authorization))
       return json(res, 200, paginated(items, query))
     }
     return json(res, 200, { includeOpeningHours: false, openingHours: {}, ...store })
@@ -680,6 +686,17 @@ async function handle(req, res, pathname, query) {
         totalPages: Math.ceil(items.length / size),
       })
     }
+    if (route === "GET /api/notifications/unread-offers")
+      return json(
+        res,
+        200,
+        inbox
+          .filter((item) => !item.readAt && item.type === "offer-sent")
+          .map((item) => ({
+            id: item.id,
+            offerId: typeof item.payload.offerId === "string" ? item.payload.offerId : null,
+          })),
+      )
     if (route === "GET /api/notifications/unread-count")
       return json(res, 200, {
         unreadCount: inbox.filter((item) => !item.readAt).length,
@@ -725,13 +742,14 @@ async function handle(req, res, pathname, query) {
     return json(res, 200, paginated(listings
       .filter((item) => item.userId === id && item.status === "AVAILABLE")
       .sort((a, b) => (b.createdAt ?? "").localeCompare(a.createdAt ?? "") || b.id.localeCompare(a.id))
-      .map(listingSummary), query))
+      .map((listing) => listingSummary(listing, req.headers.authorization)), query))
   }
 
   const favoriteMatch = pathname.match(/^\/api\/listings\/([^/]+)\/favorite$/)
   const listsFavorites = route === "GET /api/listings/favorites"
+  const favoriteStats = route === "GET /__test/favorites"
   if (
-    listsFavorites ||
+    listsFavorites || favoriteStats ||
     (favoriteMatch && ["POST", "DELETE"].includes(req.method))
   ) {
     if (
@@ -757,11 +775,16 @@ async function handle(req, res, pathname, query) {
       : req.headers.authorization
     if (!favoriteIdsByAccount.has(account)) favoriteIdsByAccount.set(account, new Set())
     const favoriteIds = favoriteIdsByAccount.get(account)
+    if (!favoriteReadCalls.has(account)) favoriteReadCalls.set(account, [])
+    if (favoriteStats) return json(res, 200, { calls: favoriteReadCalls.get(account) })
+    if (listsFavorites) favoriteReadCalls.get(account).push({
+      path: pathname, listingIds: query.get("listingIds")?.split(",") || [], storeId: req.headers["x-store-id"] || null,
+    })
 
     if (listsFavorites) {
       const ids = query.get("listingIds")?.split(",")
       const saved = [...favoriteIds].reverse().map(findListing).filter((listing) => listing && listing.status === "AVAILABLE" && (!ids || ids.includes(listing.id)))
-      return json(res, 200, paginated(saved.map(listingSummary), query))
+      return json(res, 200, paginated(saved.map((listing) => listingSummary(listing, req.headers.authorization)), query))
     }
 
     const id = favoriteMatch[1]
@@ -1048,7 +1071,7 @@ async function handle(req, res, pathname, query) {
       return json(
         res,
         200,
-        paginated([...pendingListings, ...listings.filter((listing) => listing.userId === profile.id && ["PENDING", "AWAITING_ASSETS", "REJECTED_CONTENT"].includes(listing.status))].map(listingSummary), query),
+        paginated([...pendingListings, ...listings.filter((listing) => listing.userId === profile.id && ["PENDING", "AWAITING_ASSETS", "REJECTED_CONTENT"].includes(listing.status))].map((listing) => listingSummary(listing, req.headers.authorization)), query),
       )
     }
 
@@ -1085,18 +1108,18 @@ async function handle(req, res, pathname, query) {
           listing.price >= minPrice &&
           listing.price <= maxPrice,
       )
-      return json(res, 200, paginated(matches.map(listingSummary), query))
+      return json(res, 200, paginated(matches.map((listing) => listingSummary(listing, req.headers.authorization)), query))
     }
 
     case "GET /api/listings/mine": {
       if (!req.headers.authorization) return apiError(res, 401, "ERR_UNAUTHORIZED", "Authentication required", pathname)
       const status = query.get("status")
-      return json(res, 200, paginated(listings.filter((listing) => listing.userId === profile.id && (!status || listing.status === status)).map(listingSummary), query))
+      return json(res, 200, paginated(listings.filter((listing) => listing.userId === profile.id && (!status || listing.status === status)).map((listing) => listingSummary(listing, req.headers.authorization)), query))
     }
 
     case "GET /api/listings/latest":
     case "GET /api/listings": {
-      return json(res, 200, paginated(listings.filter((listing) => listing.status === "AVAILABLE").map(listingSummary), query))
+      return json(res, 200, paginated(listings.filter((listing) => listing.status === "AVAILABLE").map((listing) => listingSummary(listing, req.headers.authorization)), query))
     }
 
     case "POST /api/listings": {
@@ -1131,7 +1154,7 @@ async function handle(req, res, pathname, query) {
         storeId: req.headers["x-store-id"] || null,
       }
       listings.push(listing)
-      return json(res, 200, listing)
+      return json(res, 200, { ...listing, liked: isLiked(listing, req.headers.authorization) })
     }
 
     default:
@@ -1183,7 +1206,7 @@ async function handle(req, res, pathname, query) {
         publisherCounts.set(item.userId, count + 1)
         return true
       })
-    const items = candidates.slice(page * size, (page + 1) * size).map(listingSummary)
+    const items = candidates.slice(page * size, (page + 1) * size).map((listing) => listingSummary(listing, req.headers.authorization))
     return json(res, 200, { items, page, size, totalElements: candidates.length, totalPages: Math.ceil(candidates.length / size) })
   }
 
@@ -1196,7 +1219,7 @@ async function handle(req, res, pathname, query) {
       if (!listing) {
         return apiError(res, 404, "NOT_FOUND", "Listing not found", pathname)
       }
-      return json(res, 200, listing)
+      return json(res, 200, { ...listing, liked: isLiked(listing, req.headers.authorization) })
     }
 
     if (req.method === "PUT") {
@@ -1225,7 +1248,7 @@ async function handle(req, res, pathname, query) {
       delete updated.cities
       delete updated.sizes
       Object.assign(listing, updated)
-      return json(res, 200, listing)
+      return json(res, 200, { ...listing, liked: isLiked(listing, req.headers.authorization) })
     }
 
     if (req.method === "DELETE") {

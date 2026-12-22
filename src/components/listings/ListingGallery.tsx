@@ -1,20 +1,30 @@
 "use client"
 
+// Recover image errors that occurred before hydration attached onError handlers.
+// Match the 1440px container, its gutters, and the detail page's 1.2fr/1fr split.
+
 import { useEffect, useRef, useState } from "react"
 import { useTranslations } from "next-intl"
 import Modal from "@/components/shared/Modal"
 import { ArrowIcon } from "@/components/shared/Icons"
+import { getListingImageUrls } from "@/lib/listing-images"
+import type { Listing } from "@/lib/api/schemas"
 
 export default function ListingGallery({
-  photos,
-  legacyPhotos,
+  listing,
   title,
 }: {
-  photos: string[]
-  legacyPhotos: string[]
+  listing: Pick<Listing, "id" | "assetKeys" | "image" | "imageUrls" | "status">
   title: string
 }) {
   const t = useTranslations("listingDetail")
+  const photos = getListingImageUrls(listing)
+  const legacyPhotos = getListingImageUrls(listing, "original", "nested")
+  const thumbnails = getListingImageUrls(listing, "thumbnail")
+  const legacyThumbnails = getListingImageUrls(listing, "thumbnail", "nested")
+  const mobilePhotos = getListingImageUrls(listing, "mobile")
+  const legacyMobilePhotos = getListingImageUrls(listing, "mobile", "nested")
+  const imageElements = useRef(new Map<string, HTMLImageElement>())
   const [interactive, setInteractive] = useState(false)
   const [active, setActive] = useState<number | null>(null)
   const [failed, setFailed] = useState<string[]>([])
@@ -29,6 +39,19 @@ export default function ListingGallery({
   useEffect(() => {
     setInteractive(true)
   }, [])
+  useEffect(() => {
+    const missing = [...imageElements.current.values()]
+      .filter((element) => element.complete && element.naturalWidth === 0)
+      .map((element) => element.currentSrc || element.src)
+      .filter(
+        (source) =>
+          source &&
+          !source.endsWith("/listing-image-unavailable.webp") &&
+          !failed.includes(source),
+      )
+    if (missing.length)
+      setFailed((current) => [...new Set([...current, ...missing])])
+  }, [active, failed])
 
   function tileLayout(index: number) {
     if (count <= 1) return ""
@@ -58,19 +81,65 @@ export default function ListingGallery({
     return () => document.removeEventListener("keydown", onKeyDown)
   }, [active, photos.length])
 
-  function image(index: number, className: string) {
-    const photo = photos[index]
-    const source = failed.includes(photo) ? legacyPhotos[index] : photo
-    const available = source && !failed.includes(source)
+  function tileSizes(index: number) {
+    const half =
+      count === 2 || index === 0 || count === 3 || (count === 4 && index === 3)
+    const fraction = count === 1 ? 1 : half ? 0.5 : 0.25
+    return `(min-width: 1440px) ${725 * fraction}px, (min-width: 1024px) calc(${54.545 * fraction}vw - ${61.091 * fraction}px), (min-width: 768px) calc(${54.545 * fraction}vw - ${34.909 * fraction}px), calc(${100 * fraction}vw - ${40 * fraction}px)`
+  }
+
+  function image(
+    index: number,
+    className: string,
+    variant: "tile" | "zoom" | "strip" = "tile",
+  ) {
+    const desktop = [thumbnails[index], legacyThumbnails[index]]
+    const mobile = [mobilePhotos[index], legacyMobilePhotos[index]]
+    const availableSource = (sources: string[]) =>
+      sources.find((source) => source && !failed.includes(source))
+    const source = availableSource(
+      variant === "zoom"
+        ? [photos[index], legacyPhotos[index], ...desktop, ...mobile]
+        : variant === "strip"
+          ? [...mobile, ...desktop]
+          : [...desktop, ...mobile],
+    )
+    const mobileSource =
+      variant === "tile" ? availableSource([...mobile, ...desktop]) : undefined
+    const responsive = source && mobileSource && source !== mobileSource
+    const imageKey = `${variant}:${index}`
     return (
       <img
-        src={available ? source : "/listing-image-unavailable.png"}
-        alt={available ? title : ""}
-        loading={index === 0 || active === index ? "eager" : "lazy"}
+        key={imageKey}
+        ref={(element) => {
+          if (element) imageElements.current.set(imageKey, element)
+          else imageElements.current.delete(imageKey)
+        }}
+        src={source || "/listing-image-unavailable.webp"}
+        srcSet={responsive ? `${mobileSource} 480w, ${source} 960w` : undefined}
+        sizes={responsive ? tileSizes(index) : undefined}
+        alt={source ? title : ""}
+        loading={
+          variant === "zoom" || (variant === "tile" && index === 0)
+            ? "eager"
+            : "lazy"
+        }
+        fetchPriority={
+          variant === "zoom" || (variant === "tile" && index === 0)
+            ? "high"
+            : "auto"
+        }
+        decoding="async"
         className={className}
         onError={
-          available
-            ? () => setFailed((current) => [...new Set([...current, source])])
+          source
+            ? (event) => {
+                const missing =
+                  event.currentTarget.currentSrc || event.currentTarget.src
+                setFailed((current) =>
+                  current.includes(missing) ? current : [...current, missing],
+                )
+              }
             : undefined
         }
       />
@@ -95,7 +164,7 @@ export default function ListingGallery({
         >
           {count === 0 ? (
             <img
-              src="/listing-image-unavailable.png"
+              src="/listing-image-unavailable.webp"
               alt=""
               className="size-full object-contain"
             />
@@ -171,7 +240,7 @@ export default function ListingGallery({
                 }
               }}
             >
-              {image(active, "max-h-full max-w-full object-contain")}
+              {image(active, "max-h-full max-w-full object-contain", "zoom")}
               {photos.length > 1 &&
                 [-1, 1].map((direction) => (
                   <button
@@ -224,7 +293,7 @@ export default function ListingGallery({
                         : "border-transparent opacity-60 hover:opacity-100"
                     }`}
                   >
-                    {image(index, "size-full object-cover")}
+                    {image(index, "size-full object-cover", "strip")}
                   </button>
                 ))}
               </div>

@@ -44,9 +44,9 @@ Consecutive regular messages from the same sender share one sender label and tim
 
 ## Notifications and realtime
 
-Saved notification history and read status are backend state. The bell uses the server's unread count; read-one and read-all operations persist. Received-offer badges account for unread offer notifications beyond the first page of general history, and viewed offers can be marked read.
+Saved notification history and read status are backend state. The bell uses the server's unread count; read-one and read-all operations persist. Received-offer badges use the authenticated `/api/notifications/unread-offers` endpoint, which returns compact `{id, offerId}` references across unread incoming offers without scanning general notification pages. Viewed offers can be marked read. The notification feed loads only the latest five once per session and remains capped at five as AppSync events arrive. There is no history pagination or automatic REST refetch on focus, reconnect, delivery, or read actions. Failed initial loads can be retried explicitly. Deploy the backend endpoint before the web consumer; this describes local source.
 
-AppSync events complement REST state. Validated event IDs deduplicate repeated delivery. Reconnect, window focus, and online recovery refresh persisted data. New events should not erase loaded history. Authentication changes clear prior-user activity and invalidate previous-session work.
+AppSync updates the notification snapshot and badges directly. Validated event IDs deduplicate repeated delivery. Reconnect restores subscriptions without fetching notification history; missed events and read changes from other devices reconcile on the next page/session load. Authentication changes clear prior-user activity and invalidate previous-session work.
 
 Live notification and incoming-chat events can show dismissible alerts for eight seconds. Hover or keyboard focus pauses expiry. At most three unique alerts are visible; a new one replaces the oldest without resetting surviving timers. Saved-history loads are silent, and self-sent chat messages do not create incoming-message alerts.
 
@@ -75,8 +75,15 @@ cancellation state.
 The selected store is held in an HttpOnly cookie and forwarded as `X-Store-Id`;
 omitting it means personal identity. Login/logout clear selection, refresh preserves
 it and switching identities performs full navigation. Profile, notification and tour
-calls omit store context. Store listings belong to the store seller, with separate
+calls omit store context. The header account avatar and dropdown follow the selected
+identity on desktop and mobile: store mode shows the store photo (or initials),
+name, public profile and store settings; personal mode restores the personal
+avatar, profile and preferences. Favorites links in the header and account menu
+are visible only in personal mode. Store listings belong to the store seller, with separate
 creator attribution; losing store permission removes access to those creations too.
+The switch confirmation highlights the target identity and explains that marketplace
+actions (listings, offers and messages) use it until the next switch. Both Regular
+and Pro walkthroughs explain this for store mode and returning to personal mode.
 
 ### Guided onboarding
 
@@ -131,3 +138,17 @@ Only the welcome page galleries use two to five responsive masonry columns from 
 Below the giveaway, a compact selling-tips block recommends clear photos, a description of condition and size, and an attractive price. It appears for guests and signed-in users and is translated in French, English, and Arabic.
 
 Categories expose stable English `code` values and explicit English URL `slug` segments. Display labels for French, English and Arabic live in `src/i18n/categories.json`, keyed by code; category names and descriptions are not stored in the API category contract. UUIDs, parent relationships and size groups remain authoritative. Legacy French slug paths redirect to canonical English paths while retaining filters. Backend listings expose `categoryCode` and `categorySlug`. Add translations alongside backend Liquibase catalog additions before deployment. Deploy the backend migration/API and this frontend together: the new frontend requires `code`/`slug` responses, and the previous frontend expects category names.
+
+Listing detail gallery tiles use the processor's responsive 480px/960px thumbnails.
+The zoom viewer requests a 2560px original only for the currently selected photo;
+its navigation strip uses 480px thumbnails. Flat and legacy nested image paths
+remain supported. Failed preview images try other preview renditions before the
+placeholder, without downloading originals. If a zoom original is unavailable,
+the viewer can show an available thumbnail. Supplied image URLs remain unchanged.
+
+Listing detail and summary responses include `liked`, computed by the backend for
+the optional authenticated viewer and false for guests. Public listing reads omit
+store context and bypass shared caching. Cards and detail use this inline flag and
+update locally after save/unsave, without a separate favorite-status request. The
+Favorites page retains its paginated summary read. Deploy backend before web; this
+describes local source.

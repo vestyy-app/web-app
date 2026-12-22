@@ -56,6 +56,7 @@ test("English covers every message and preserves interpolation arguments", () =>
       store: "Studio",
       target: "Personal account",
       account: (chunks) => chunks,
+      impact: (chunks) => chunks,
     })
   }
   expect(errors).toEqual([])

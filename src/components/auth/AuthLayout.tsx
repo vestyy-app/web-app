@@ -60,10 +60,11 @@ export default function AuthLayout({
         >
           <Image
             data-auth-illustration
-            src="/illustrations/auth-signup-morocco-v2.png"
+            src="/illustrations/auth-signup-morocco-v2.webp"
             alt=""
             fill
-            loading="eager"
+            priority
+            fetchPriority="high"
             sizes="(min-width: 1024px) 70vw, 100vw"
             className="-z-20 object-cover object-center"
           />

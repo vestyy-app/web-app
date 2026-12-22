@@ -99,6 +99,7 @@ test("regular guide supports Next, Back, durable completion and menu replay", as
     await expect(
       dialog.getByRole("heading", { name: en.welcomeTour[step].title }),
     ).toBeVisible()
+    await expect(dialog).toContainText(en.welcomeTour[step].description)
   }
   await dialog
     .getByRole("button", { name: en.welcomeTour.finishRegular })
@@ -156,6 +157,7 @@ test("Pro guide covers store creation, profile, switching and team", async ({
     await expect(
       dialog.getByRole("heading", { name: en.welcomeTour[step].title }),
     ).toBeVisible()
+    await expect(dialog).toContainText(en.welcomeTour[step].description)
     if (step !== "team")
       await dialog
         .getByRole("button", { name: en.welcomeTour.next, exact: true })
@@ -216,7 +218,7 @@ test("Arabic mobile guide fits the screen and remains dismissible without storag
   })
   const token = await session(page, request, "PRO", "ar")
   await page.goto("/")
-  const dialog = page.getByRole("dialog")
+  const dialog = page.locator("[data-onboarding-tour] [role=dialog]")
   await expect(
     dialog.getByRole("heading", { name: ar.welcomeTour.proWelcome.title }),
   ).toBeVisible()
@@ -226,6 +228,23 @@ test("Arabic mobile guide fits the screen and remains dismissible without storag
   await dialog
     .getByRole("button", { name: ar.welcomeTour.back, exact: true })
     .click()
+  for (const step of [
+    "createStore",
+    "storeProfile",
+    "selectStore",
+    "switchAccount",
+  ] as const) {
+    await dialog
+      .getByRole("button", { name: ar.welcomeTour.next, exact: true })
+      .click()
+    await expect(
+      dialog.getByRole("heading", { name: ar.welcomeTour[step].title }),
+    ).toBeVisible()
+    await expect(dialog).toContainText(ar.welcomeTour[step].description)
+    const box = await dialog.boundingBox()
+    expect(box!.y).toBeGreaterThanOrEqual(0)
+    expect(box!.y + box!.height).toBeLessThanOrEqual(844)
+  }
   await page.screenshot({ path: "/tmp/vestyy-tour-mobile-ar.png" })
   expect(
     await page.evaluate(

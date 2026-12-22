@@ -273,6 +273,7 @@ export default function Header({
         <HeaderActions
           authenticated={isAuthenticated}
           accountType={identity.data?.accountType}
+          activeStore={isAuthenticated ? identity.data?.activeStore : null}
           activeIdentity={identity.data?.storeName ?? undefined}
           searchFocused={searchFocused}
           displayName={displayName}
@@ -417,6 +418,7 @@ export default function Header({
                 <UserDropdown
                   displayName={displayName}
                   accountType={identity.data?.accountType}
+                  activeStore={identity.data?.activeStore}
                   inline
                 />
               ) : (

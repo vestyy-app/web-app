@@ -10,27 +10,44 @@ import { listingsApi, type Listing, type ListingSummary } from "@/lib/api"
 
 import { toListingSummary } from "@/lib/listing-summary"
 
-export function useFavorites(enabled = true, visibleIds?: string[]) {
+export function useFavorites(
+  enabled = true,
+  visibleListings?: readonly (Listing | ListingSummary)[],
+) {
   const t = useTranslations("favorites")
   const { notify } = useNotifications()
   const [listings, setListings] = useState<ListingSummary[]>([])
+  const [overrides, setOverrides] = useState<Record<string, boolean>>({})
   const saving = useRef(false)
   const [page, setPage] = useState(0)
-  const idsKey = visibleIds?.join(",")
-  const query = useApiQuery(
-    () =>
-      listingsApi.favorites(
-        visibleIds ? 0 : page,
-        visibleIds ? 100 : DEFAULT_PAGE_SIZE,
-        visibleIds,
-      ),
+  const inline = visibleListings !== undefined
+  const savedIds = (visibleListings ?? listings)
+    .filter((listing) => overrides[listing.id] ?? listing.liked)
+    .map(({ id }) => id)
+  const query = useApiQuery<{
+    items: ListingSummary[]
+    totalPages: number
+  }>(
+    async () => {
+      const result = await listingsApi.favorites(page, DEFAULT_PAGE_SIZE)
+      return result.success
+        ? {
+            success: true,
+            data: {
+              items: result.data.items,
+              totalPages: result.data.totalPages,
+            },
+          }
+        : result
+    },
     {
-      enabled,
-      deps: [enabled, page, idsKey],
+      enabled: enabled && !inline,
+      deps: [enabled, page, inline],
       loading: false,
       onSuccess: (result) => {
         setListings(result.items)
-        if (!visibleIds && page > 0 && page >= result.totalPages)
+        setOverrides({})
+        if (!inline && page > 0 && page >= result.totalPages)
           setPage(Math.max(0, result.totalPages - 1))
       },
     },
@@ -46,14 +63,11 @@ export function useFavorites(enabled = true, visibleIds?: string[]) {
       },
     },
   })
-  const savedIds = listings.map(({ id }) => id)
 
   async function toggle(listing: Listing | ListingSummary) {
     if (
       !enabled ||
-      !query.data ||
-      query.loading ||
-      query.error ||
+      (!inline && (!query.data || query.loading || query.error)) ||
       saving.current
     )
       return
@@ -63,12 +77,13 @@ export function useFavorites(enabled = true, visibleIds?: string[]) {
       const save = !savedIds.includes(listing.id)
       const result = await mutation.execute(listing.id, save)
       if (result.success) {
-        setListings((current) =>
-          save
-            ? [toListingSummary(listing), ...current]
-            : current.filter(({ id }) => id !== listing.id),
-        )
-        if (!visibleIds) {
+        setOverrides((current) => ({ ...current, [listing.id]: save }))
+        if (!inline) {
+          setListings((current) =>
+            save
+              ? [toListingSummary(listing), ...current]
+              : current.filter(({ id }) => id !== listing.id),
+          )
           if (!save && listings.length === 1 && page > 0) setPage(page - 1)
           else await query.refetch()
         }

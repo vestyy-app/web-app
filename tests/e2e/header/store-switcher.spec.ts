@@ -6,6 +6,8 @@ import {
   type APIRequestContext,
 } from "@playwright/test"
 import en from "../../../src/i18n/dictionaries/en"
+import fr from "../../../src/i18n/dictionaries/fr"
+import ar from "../../../src/i18n/dictionaries/ar"
 
 async function session(page: Page, request: APIRequestContext, pro = false) {
   const token = `switcher-${randomUUID()}`
@@ -17,6 +19,7 @@ async function session(page: Page, request: APIRequestContext, pro = false) {
       shopName: "Sage Studio",
       slug: "sage-studio",
       includeLocation: false,
+      profileImageKey: `${randomUUID()}/stores/${randomUUID()}/profile/${randomUUID()}.png`,
     },
     {
       id: randomUUID(),
@@ -31,6 +34,14 @@ async function session(page: Page, request: APIRequestContext, pro = false) {
     data: { token, accountType: pro ? "PRO" : "REGULAR", stores },
   })
   await page.context().addCookies([
+    {
+      name: "vestio_display_name",
+      value: encodeURIComponent(
+        JSON.stringify({ firstName: "Personal", lastName: "User" }),
+      ),
+      domain: "localhost",
+      path: "/",
+    },
     {
       name: "vestio_token",
       value: token,
@@ -62,6 +73,15 @@ test("regular managers switch between stores and personal mode directly in the h
 }) => {
   await page.setViewportSize({ width: 1440, height: 1000 })
   const { stores } = await session(page, request)
+  await page.route("https://**/users/**/stores/**/profile/**", (route) =>
+    route.fulfill({
+      contentType: "image/png",
+      body: Buffer.from(
+        "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+j/1sAAAAASUVORK5CYII=",
+        "base64",
+      ),
+    }),
+  )
   await page.goto("/")
   const trigger = page
     .locator("header")
@@ -89,6 +109,12 @@ test("regular managers switch between stores and personal mode directly in the h
   })
   await expect(confirmation).toContainText(en.proOnboarding.personalAccount)
   await expect(confirmation).toContainText("Sage Studio")
+  await expect(confirmation.getByRole("note")).toContainText(
+    "You’ll act as Sage Studio for all marketplace actions",
+  )
+  await expect(confirmation.getByRole("note")).toContainText(
+    "listings, offers and messages, until you switch again.",
+  )
   expect(
     (await page.context().cookies()).some((c) => c.name === "vestyy_store_id"),
   ).toBe(false)
@@ -114,6 +140,38 @@ test("regular managers switch between stores and personal mode directly in the h
     )
     .toBe(stores[0].id)
   await expect(trigger).toContainText("Sage Studio")
+  const account = page.locator('header [data-tour="account"]:visible')
+  await expect(account).toHaveAttribute("aria-label", "Sage Studio")
+  await expect(account.locator('[data-slot="avatar-image"]')).toHaveAttribute(
+    "src",
+    new RegExp(stores[0].profileImageKey),
+  )
+  await account.click()
+  const accountMenu = page.locator(
+    `[id="${await account.getAttribute("aria-controls")}"]`,
+  )
+  await expect(accountMenu).toContainText("Sage Studio")
+  await expect(page.locator('header a[href="/favorites"]')).toHaveCount(0)
+  await expect(
+    accountMenu.getByRole("link", {
+      name: en.storeSettings.viewProfile,
+      exact: true,
+    }),
+  ).toHaveAttribute("href", `/stores/${stores[0].slug}`)
+  await expect(
+    accountMenu.getByRole("link", {
+      name: en.storeSettings.title,
+      exact: true,
+    }),
+  ).toHaveAttribute("href", `/stores/${stores[0].slug}/settings`)
+  await expect(
+    accountMenu.getByRole("button", {
+      name: en.userMenu.preferences,
+      exact: true,
+    }),
+  ).toHaveCount(0)
+  await page.keyboard.press("Escape")
+  await expect(account).toBeFocused()
   await trigger.click()
   await expect(
     panel.getByRole("button", { name: /Sage Studio/ }),
@@ -149,6 +207,8 @@ test("regular managers switch between stores and personal mode directly in the h
     )
     .toBe(stores[1].id)
   await expect(trigger).toContainText("Coral Closet")
+  await expect(account).toHaveAttribute("aria-label", "Coral Closet")
+  await expect(account.locator('[data-slot="avatar-fallback"]')).toHaveText("C")
   await trigger.click()
   await panel
     .getByRole("button", { name: en.proOnboarding.personalAccount })
@@ -167,6 +227,36 @@ test("regular managers switch between stores and personal mode directly in the h
       ),
     )
     .toBe(false)
+  await expect(account).toHaveAttribute("aria-label", en.userMenu.account)
+  await expect(account.locator('[data-slot="avatar-fallback"]')).toHaveText(
+    "PU",
+  )
+  await account.click()
+  const personalMenu = page.locator(
+    `[id="${await account.getAttribute("aria-controls")}"]`,
+  )
+  await expect(personalMenu).toContainText("Personal User")
+  await expect(
+    personalMenu.getByRole("link", { name: en.header.favorites, exact: true }),
+  ).toBeVisible()
+  await expect(
+    page.locator('header nav a[href="/favorites"]').first(),
+  ).toBeVisible()
+  await expect(
+    personalMenu.getByRole("link", { name: en.userMenu.profile, exact: true }),
+  ).toHaveAttribute("href", "/profile")
+  await expect(
+    personalMenu.getByRole("button", {
+      name: en.userMenu.preferences,
+      exact: true,
+    }),
+  ).toBeVisible()
+  await expect(
+    personalMenu.getByRole("link", {
+      name: en.storeSettings.title,
+      exact: true,
+    }),
+  ).toHaveCount(0)
 })
 
 test("store dropdown supports keyboard dismissal and management links", async ({
@@ -233,6 +323,16 @@ test("mobile store selection expands within the navigation drawer", async ({
     .toBe(stores[0].id)
   await expect(menu).not.toBeVisible()
   await page.locator("#header-mobile-toggle").click()
+  const account = menu.locator('[data-tour="account"]')
+  await expect(account).toHaveAttribute("aria-label", "Sage Studio")
+  await account.click()
+  await expect(
+    menu.getByRole("link", { name: en.storeSettings.viewProfile, exact: true }),
+  ).toHaveAttribute("href", `/stores/${stores[0].slug}`)
+  await expect(
+    menu.getByRole("link", { name: en.storeSettings.title, exact: true }),
+  ).toHaveAttribute("href", `/stores/${stores[0].slug}/settings`)
+  await account.click()
   await menu
     .getByRole("button", { name: en.header.switchStore, exact: true })
     .click()
@@ -315,3 +415,121 @@ test("the footer stays at the bottom while store setup loads", async ({
     page.getByRole("heading", { name: en.proOnboarding.selectTitle }),
   ).toBeVisible()
 })
+
+for (const { locale, dictionary, mobile } of [
+  { locale: "fr", dictionary: fr, mobile: false },
+  { locale: "ar", dictionary: ar, mobile: true },
+]) {
+  test(`${locale} account menu follows the active store and restores personal mode`, async ({
+    page,
+    request,
+  }) => {
+    await page.setViewportSize(
+      mobile ? { width: 390, height: 844 } : { width: 1440, height: 1000 },
+    )
+    const { stores } = await session(page, request)
+    await page.context().addCookies([
+      { name: "vestio_locale", value: locale, domain: "localhost", path: "/" },
+      {
+        name: "vestyy_store_id",
+        value: stores[1].id,
+        domain: "localhost",
+        path: "/",
+        httpOnly: true,
+      },
+    ])
+    await page.goto("/")
+    await expect(page.locator("html")).toHaveAttribute(
+      "dir",
+      locale === "ar" ? "rtl" : "ltr",
+    )
+    if (mobile) await page.locator("#header-mobile-toggle").click()
+    const root = mobile
+      ? page.locator("#header-mobile-menu")
+      : page.locator("header")
+    const account = root.locator('[data-tour="account"]:visible')
+    await expect(account).toHaveAttribute("aria-label", stores[1].shopName)
+    await expect(page.locator('header a[href="/favorites"]')).toHaveCount(0)
+    await account.click()
+    await expect(
+      root.getByRole("link", {
+        name: dictionary.storeSettings.viewProfile,
+        exact: true,
+      }),
+    ).toHaveAttribute("href", `/stores/${stores[1].slug}`)
+    await expect(
+      root.getByRole("link", {
+        name: dictionary.storeSettings.title,
+        exact: true,
+      }),
+    ).toBeVisible()
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= window.innerWidth,
+      ),
+    ).toBe(true)
+    await account.click()
+    await root
+      .getByRole("button", { name: dictionary.header.switchStore, exact: true })
+      .click()
+    await root
+      .getByRole("button", {
+        name: dictionary.proOnboarding.personalAccount,
+        exact: true,
+      })
+      .click()
+    const confirmation = page.getByRole("dialog", {
+      name: dictionary.accountSwitch.title,
+      exact: true,
+    })
+    await expect(confirmation.getByRole("note")).toContainText(
+      dictionary.proOnboarding.personalAccount,
+    )
+    await expect(confirmation.getByRole("note")).toContainText(
+      locale === "ar"
+        ? "إلى أن تبدّل الحساب مجدداً"
+        : "jusqu’au prochain changement de compte",
+    )
+    await page
+      .getByRole("dialog", {
+        name: dictionary.accountSwitch.title,
+        exact: true,
+      })
+      .getByRole("button", {
+        name: dictionary.accountSwitch.confirm,
+        exact: true,
+      })
+      .click()
+    await expect
+      .poll(async () =>
+        (await page.context().cookies()).some(
+          (cookie) => cookie.name === "vestyy_store_id",
+        ),
+      )
+      .toBe(false)
+    if (mobile) {
+      await expect(page.locator("#header-mobile-menu")).not.toBeVisible()
+      await page.locator("#header-mobile-toggle").click()
+    }
+    await expect(account).toHaveAttribute(
+      "aria-label",
+      dictionary.userMenu.account,
+    )
+    await expect(account.locator('[data-slot="avatar-fallback"]')).toHaveText(
+      "PU",
+    )
+    await account.click()
+    await expect(
+      root.getByRole("link", {
+        name: dictionary.userMenu.profile,
+        exact: true,
+      }),
+    ).toHaveAttribute("href", "/profile")
+    await expect(
+      root.getByRole("button", {
+        name: dictionary.userMenu.preferences,
+        exact: true,
+      }),
+    ).toBeVisible()
+  })
+}

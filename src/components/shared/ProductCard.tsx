@@ -17,7 +17,7 @@ import { useTranslations } from "next-intl"
 import Link from "next/link"
 import { useEffect, useRef, useState } from "react"
 
-const fallbackImage = "/listing-image-unavailable.png"
+const fallbackImage = "/listing-image-unavailable.webp"
 const visibleCityLimit = 2
 
 interface ProductCardProps {

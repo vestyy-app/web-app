@@ -104,16 +104,18 @@ async function parseResponse(response: Response): Promise<unknown> {
 export async function request<T>(
   endpoint: string,
   options: RequestInit = {},
-  includeAuth = true,
+  includeAuth: boolean | "optional" = true,
   includeStore = true,
 ): Promise<T> {
   if (!includeAuth) return requestOnce<T>(endpoint, options)
 
+  if (includeAuth === "optional") options = { ...options, cache: "no-store" }
   const cookieStore = await cookies()
   const storeId = cookieStore.get(AUTH_STORE_ID_COOKIE)?.value
   if (
     storeId &&
     includeStore &&
+    includeAuth !== "optional" &&
     !endpoint.startsWith("/api/profile") &&
     !endpoint.startsWith("/api/notifications")
   ) {
@@ -126,19 +128,28 @@ export async function request<T>(
 
   try {
     if (!accessToken && refreshToken) {
-      accessToken = await refreshAccessToken(cookieStore, refreshToken)
+      accessToken = await refreshAccessToken(
+        cookieStore,
+        refreshToken,
+        includeAuth === "optional",
+      )
     } else if (accessToken && refreshToken) {
       try {
         return await requestOnce<T>(endpoint, options, accessToken)
       } catch (error) {
         if (!(error instanceof ApiError) || error.status !== 401) throw error
       }
-      accessToken = await refreshAccessToken(cookieStore, refreshToken)
+      accessToken = await refreshAccessToken(
+        cookieStore,
+        refreshToken,
+        includeAuth === "optional",
+      )
     }
 
     return await requestOnce<T>(endpoint, options, accessToken)
   } catch (error) {
     if (error instanceof ApiError && error.status === 401) {
+      if (includeAuth === "optional") return requestOnce<T>(endpoint, options)
       clearAuthCookies(cookieStore)
     }
     throw error
@@ -170,6 +181,7 @@ export async function refreshPageSession(): Promise<number> {
 async function refreshAccessToken(
   cookieStore: Awaited<ReturnType<typeof cookies>>,
   token: string,
+  allowReadonlyCookies = false,
 ) {
   const data = await requestOnce<unknown>("/api/auth/refresh", {
     method: "POST",
@@ -178,7 +190,21 @@ async function refreshAccessToken(
     signal: AbortSignal.timeout(5_000),
   })
   const tokens = JwtResponseSchema.parse(data)
-  writeTokenCookies(cookieStore, tokens)
+  try {
+    writeTokenCookies(cookieStore, tokens)
+  } catch (error) {
+    // Public Server Components can use a refreshed token; the session route persists it.
+    if (
+      !(
+        allowReadonlyCookies &&
+        error instanceof Error &&
+        error.message.startsWith(
+          "Cookies can only be modified in a Server Action or Route Handler.",
+        )
+      )
+    )
+      throw error
+  }
   return tokens.accessToken
 }
 

@@ -32,7 +32,7 @@ export default function CallToAction({
           }`}
         >
           <Image
-            src="/categories/women.png"
+            src="/categories/women.webp"
             alt={t("home.cta.imageAlt")}
             fill
             sizes="(min-width: 1024px) 50vw, 100vw"

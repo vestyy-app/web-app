@@ -2,9 +2,9 @@
 
 import Image from "next/image"
 import { ArrowIcon } from "@/components/shared/Icons"
-import sellIllustration from "../../../public/sell-your-finds-illustration.png"
-import chatIllustration from "../../../public/chat-illustration.png"
-import completeIllustration from "../../../public/complete-sell-illustration.png"
+import sellIllustration from "../../../public/sell-your-finds-illustration.webp"
+import chatIllustration from "../../../public/chat-illustration.webp"
+import completeIllustration from "../../../public/complete-sell-illustration.webp"
 import { useTranslations } from "next-intl"
 import Link from "next/link"
 

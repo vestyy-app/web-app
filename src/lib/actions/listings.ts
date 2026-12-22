@@ -30,6 +30,7 @@ export async function getListingSuggestionsAction(
       await request<unknown>(
         `/api/listings/${encodeURIComponent(id)}/suggestions?page=${page}&size=6`,
         {},
+        "optional",
         false,
       ),
     ),
@@ -45,6 +46,7 @@ export async function getPublisherListingsAction(
       await request<unknown>(
         `/api/listings/${encodeURIComponent(id)}/publisher-listings?page=${page}&size=4`,
         {},
+        "optional",
         false,
       ),
     ),
@@ -52,6 +54,7 @@ export async function getPublisherListingsAction(
 }
 
 const ListingResponseSchema = z.object({
+  liked: z.boolean().optional(),
   category: z.object({ id: z.string() }).nullish(),
   cities: z
     .array(z.object({ id: z.string(), name: z.string().nullish() }))
@@ -69,6 +72,7 @@ type ListingResponse = z.infer<typeof ListingResponseSchema>
 function normalizeListing(data: ListingResponse): Listing {
   return {
     ...data,
+    liked: data.liked ?? false,
     categoryId: data.category?.id ?? data.categoryId,
     cityIds: data.cities?.map((city) => city.id) ?? data.cityIds ?? [],
     cityNames: data.cityNames?.filter(Boolean) as string[] | undefined,
@@ -86,6 +90,7 @@ export async function getListingsAction(
     const response = await request<unknown>(
       `/api/listings?page=${page}&size=${size}`,
       {},
+      "optional",
       false,
     )
     return paginatedResponseSchema(ListingSummarySchema).parse(response)
@@ -101,6 +106,7 @@ export async function getLatestListingsAction(
       await request<unknown>(
         `/api/listings/latest?page=${page}&size=${size}`,
         {},
+        "optional",
         false,
       ),
     ),
@@ -119,7 +125,12 @@ export async function searchListingsAction(
       size: String(size),
     })
     return paginatedResponseSchema(ListingSummarySchema).parse(
-      await request<unknown>(`/api/listings/search?${params}`, {}, false),
+      await request<unknown>(
+        `/api/listings/search?${params}`,
+        {},
+        "optional",
+        false,
+      ),
     )
   })
 }
@@ -131,12 +142,12 @@ export async function getListingAction(
     const response = await request<ListingResponse>(
       `/api/listings/${encodeURIComponent(id)}`,
       {},
+      "optional",
       false,
     )
     return normalizeListing(response)
   })
 }
-
 export async function getFavoritesAction(
   page = 0,
   size = DEFAULT_PAGE_SIZE,

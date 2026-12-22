@@ -51,13 +51,13 @@ export default function OffersList({
       const visible = new Set(data.items.map((item) => item.offer.id))
       const unread = unreadOffers.filter(
         (item) =>
-          typeof item.payload.offerId === "string" &&
-          visible.has(item.payload.offerId) &&
+          item.offerId !== null &&
+          visible.has(item.offerId) &&
           !readAttempts.current.has(item.id),
       )
       if (!unread.length) return
       for (const item of unread) readAttempts.current.add(item.id)
-      void markOffersRead(unread.map((item) => item.payload.offerId as string))
+      void markOffersRead(unread.map((item) => item.offerId as string))
     }
     readVisible()
     window.addEventListener("focus", readVisible)

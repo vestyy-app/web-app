@@ -22,7 +22,10 @@ import UserDropdown from "./UserDropdown"
 import { headerActionClassName, headerPillClassName } from "./header-styles"
 import type { AccountDisplayName } from "@/lib/api/schemas"
 
+import type { ProStore } from "@/lib/api/store-schemas"
+
 interface HeaderActionsProps {
+  activeStore?: Pick<ProStore, "shopName" | "slug" | "profileImageKey"> | null
   authenticated: boolean
   searchFocused?: boolean
   accountType?: "REGULAR" | "PRO"
@@ -37,6 +40,7 @@ export default function HeaderActions({
   searchFocused = false,
   accountType,
   activeIdentity,
+  activeStore,
   displayName,
   mobileOpen,
   onMenuToggle,
@@ -67,17 +71,21 @@ export default function HeaderActions({
           >
             <div className="flex w-max items-center gap-1.5 lg:gap-2">
               <OffersLink />
-              <MenuTooltip label={t("header.favorites")}>
-                <Link
-                  href="/favorites"
-                  aria-label={t("header.favorites")}
-                  aria-current={pathname === "/favorites" ? "page" : undefined}
-                  className={headerActionClassName}
-                  onClick={mobileOpen ? onMenuToggle : undefined}
-                >
-                  <HeartIcon className="size-5" aria-hidden="true" />
-                </Link>
-              </MenuTooltip>
+              {!activeStore && (
+                <MenuTooltip label={t("header.favorites")}>
+                  <Link
+                    href="/favorites"
+                    aria-label={t("header.favorites")}
+                    aria-current={
+                      pathname === "/favorites" ? "page" : undefined
+                    }
+                    className={headerActionClassName}
+                    onClick={mobileOpen ? onMenuToggle : undefined}
+                  >
+                    <HeartIcon className="size-5" aria-hidden="true" />
+                  </Link>
+                </MenuTooltip>
+              )}
               <MessagesLink />
               <NotificationBell
                 onOpen={mobileOpen ? onMenuToggle : undefined}
@@ -92,7 +100,11 @@ export default function HeaderActions({
       />
       {authenticated ? (
         <div className="hidden lg:block">
-          <UserDropdown displayName={displayName} accountType={accountType} />
+          <UserDropdown
+            displayName={displayName}
+            accountType={accountType}
+            activeStore={activeStore}
+          />
         </div>
       ) : (
         <Link

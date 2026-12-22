@@ -117,6 +117,34 @@ by installing the SDK. The graph reflects observed instrumented service calls;
 it does not automatically describe every business entity or database relationship.
 Sampling also means not every browser session has a recorded trace.
 
+### Incomplete instrumentation on Vercel
+
+Grafana's **Incomplete instrumentation / missing required attributes** warning
+can indicate missing host identity: `k8s.node.name`, `host.id` or the explicit
+fallback `grafana.host.id`. Service name, namespace and environment do not satisfy
+that requirement. The current server configuration does not add a host ID;
+`@vercel/otel` supplies `cloud.provider=vercel` and the platform's region/deployment
+metadata, which are different resource attributes. Confirm the attributes on a
+recent deployed `vestyy-nextjs-server` span before diagnosing the live warning.
+
+This application runs on Vercel Functions. Grafana explicitly lists Vercel
+Serverless and Edge Functions as serverless environments, billed on telemetry
+rather than host hours, and directs users to contact Grafana Support with subject
+**Enable Application Observability in a serverless environment**. Provide the
+stack, service `vestyy-nextjs-server`, namespace `vestyy`, environment `prod`, and
+the resource attributes from a recent span; ask Support to validate the serverless
+configuration and missing-attributes warning. This account-side setup has not
+been verified locally.
+
+Do not fabricate a host identity from the service name, project, deployment URL,
+commit or a random value to silence the warning. Vercel does not expose an
+underlying host ID through the metadata currently used here. If the application
+moves to a VM, container or Kubernetes host, configure the appropriate real host
+identity for that environment instead.
+
+References: [Grafana host identification](https://grafana.com/docs/grafana-cloud/observe-and-act/monitor-applications/application-observability/pricing/#how-application-observability-identifies-hosts)
+and [Grafana serverless environments](https://grafana.com/docs/grafana-cloud/platform/pricing-and-usage/application-observability/#serverless-environments).
+
 ## Verification
 
 Inspect in this order after deployment:

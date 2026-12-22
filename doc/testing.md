@@ -76,7 +76,7 @@ Realtime specs in `tests/e2e/header/notifications.spec.ts` mock `/api/auth/realt
 
 These tests are conditionally skipped unless the required `NEXT_PUBLIC_APPSYNC_EVENTS_HTTP_ENDPOINT` and/or `NEXT_PUBLIC_APPSYNC_EVENTS_WEBSOCKET_ENDPOINT` variables exist in the Playwright process. Values in `.env.local` are loaded by Next.js, but are not automatically loaded into the Playwright runner. Supply matching variables to both processes, and to the production build when testing CI. Namespace defaults are `notifications` and `chat`.
 
-A realtime event should be seeded into REST history before socket emission so reconnect and refetch see the same state. Use valid JWT-shaped claims for the mocked realtime session. Maintain both envelope and payload IDs and timestamps. Tests focused on saved state can intercept `/api/auth/realtime` with a 401 to avoid starting a socket without invalidating the backend session.
+A realtime event should be seeded into REST history before socket emission so the next page load sees the same state. Use valid JWT-shaped claims for the mocked realtime session. Maintain both envelope and payload IDs and timestamps. Tests focused on saved state can intercept `/api/auth/realtime` with a 401 to avoid starting a socket without invalidating the backend session.
 
 ## Assertions and troubleshooting
 
@@ -94,3 +94,13 @@ Some additional tests are currently ignored by the repository-wide `tests/` rule
 ## Maintaining coverage
 
 Keep user flows in `tests/e2e`, shared interactions in `tests/pages`, session helpers in `tests/helpers`, and reusable sample envelopes in `tests/fixtures`. Extend the HTTP mock when the backend contract changes, then cover the actual browser flow and important failure cases. Add translations and RTL/mobile cases when a feature changes localized layout or navigation. Update this guide when process coordination, ports, seeding contracts, or test commands change.
+
+`tests/e2e/listings/gallery.spec.ts` covers zero through seven gallery photos,
+responsive layouts, legacy image fallback, keyboard/swipe navigation and focus
+restoration. Its image-request checks verify that previews and the navigation
+strip use thumbnails and that originals are requested only for selected zoom photos.
+
+The pagination browser suite verifies inline saved status after loading 120
+listings, save/unsave without any separate favorite read and full Favorites-page
+pagination. The mock's authenticated `GET /__test/favorites` exposes per-account
+favorite read calls for these assertions.

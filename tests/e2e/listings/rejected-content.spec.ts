@@ -61,7 +61,7 @@ for (const [locale, badge, tab] of [
         const image = card.getByRole("img", { name: title, exact: true })
         await expect(image).toHaveAttribute(
           "src",
-          "/listing-image-unavailable.png",
+          "/listing-image-unavailable.webp",
         )
         await expect(image).not.toHaveAttribute("srcset")
         await expect(

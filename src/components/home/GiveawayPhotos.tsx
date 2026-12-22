@@ -7,7 +7,7 @@ import { getListingImageUrls } from "@/lib/listing-images"
 import { useApiQuery } from "@/hooks/use-api-query"
 
 const localPhotos = ["img_5", "img_2", "img_7", "img_4", "img_6", "img_9"].map(
-  (name) => `/clothing/${name}.png`,
+  (name) => `/clothing/${name}.webp`,
 )
 
 export function useGiveawayPhotos(open: boolean) {

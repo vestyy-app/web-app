@@ -97,8 +97,7 @@ export default function StoreInvitationsProvider({
 }) {
   const t = useTranslations("storeInvitations")
   const pathname = usePathname()
-  const { notifications, refresh: refreshNotifications } =
-    useRealtimeNotifications()
+  const { notifications } = useRealtimeNotifications()
   const revision = notifications
     .filter((n) => n.type.startsWith("store-invitation-"))
     .map((n) => n.id)
@@ -195,7 +194,6 @@ export default function StoreInvitationsProvider({
         if (result.success) {
           setInvitations((current) => current.filter((i) => i.id !== id))
           window.dispatchEvent(new Event("vestyy:stores-changed"))
-          refreshNotifications()
           await refresh()
         } else {
           setResponseError(true)
@@ -212,7 +210,7 @@ export default function StoreInvitationsProvider({
         }
       }
     },
-    [refresh, refreshNotifications],
+    [refresh],
   )
   const current = invitations.find(
     (i) => !dismissed.includes(`${i.id}:${i.createdAt}`),

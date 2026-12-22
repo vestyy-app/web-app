@@ -27,9 +27,24 @@ for (const count of [0, 1, 2, 3, 4, 5, 7]) {
           path: "/",
         },
       ])
+      const imageRequests: string[] = []
+      page.on("request", (request) => {
+        if (
+          request.resourceType() === "image" &&
+          request.url().includes(`/listings/${id}/`)
+        )
+          imageRequests.push(request.url())
+      })
+      const originals = () =>
+        imageRequests.filter((url) => !url.includes("thumbnail"))
       await page.route("https://**/listings/**", (route) => {
         // The second photo only exists at the legacy URL.
-        if (route.request().url().endsWith(`${keys[1]}.webp`)) {
+        if (
+          keys[1] &&
+          new RegExp(`${keys[1]}(?:_thumbnail(?:_mobile)?)?[.]webp$`).test(
+            route.request().url(),
+          )
+        ) {
           return route.fulfill({ status: 404, body: "Missing flat image" })
         }
         return route.fulfill({
@@ -44,6 +59,14 @@ for (const count of [0, 1, 2, 3, 4, 5, 7]) {
         0,
       )
       if (count === 0) return
+      for (const tile of await tiles.all()) {
+        await expect(tile.locator("img")).not.toHaveJSProperty(
+          "naturalWidth",
+          0,
+        )
+        await expect(tile.locator("img")).toHaveAttribute("src", /thumbnail/)
+      }
+      expect(originals()).toEqual([])
       const checkHeroLayout = async () => {
         const grid = await tiles.first().locator("..").boundingBox()
         const hero = await tiles.first().boundingBox()
@@ -76,6 +99,19 @@ for (const count of [0, 1, 2, 3, 4, 5, 7]) {
       await expect(
         dialog.getByText(`${selected + 1} of ${count}`, { exact: true }),
       ).toBeVisible()
+      await expect(dialog.locator("img").first()).not.toHaveJSProperty(
+        "naturalWidth",
+        0,
+      )
+      expect(originals().length).toBeGreaterThan(0)
+      expect(originals().every((url) => url.includes(keys[selected]))).toBe(
+        true,
+      )
+      const stripImages = dialog
+        .getByRole("button", { name: /^Open photo/ })
+        .locator("img")
+      for (const strip of await stripImages.all())
+        await expect(strip).toHaveAttribute("src", /thumbnail/)
       if (count > 1) {
         // Keyboard navigation must work while the close button has focus.
         await page.keyboard.press("ArrowRight")
@@ -144,3 +180,124 @@ for (const count of [0, 1, 2, 3, 4, 5, 7]) {
     }
   })
 }
+
+for (const viewport of [
+  { width: 390, height: 844 },
+  { width: 1280, height: 800 },
+]) {
+  test(`gallery chooses a small preview at ${viewport.width}px and defers originals`, async ({
+    page,
+    request,
+  }) => {
+    await page.setViewportSize(viewport)
+    const title = `Responsive gallery ${viewport.width}`
+    const response = await request.post("http://localhost:8081/api/listings", {
+      data: { title, price: 90, categoryId: "c1" },
+    })
+    const { id } = await response.json()
+    const key = "20000000-0000-4000-8000-000000000001"
+    const requested: string[] = []
+    try {
+      await request.put(`http://localhost:8081/api/listings/${id}`, {
+        data: { assetKeys: [key] },
+      })
+      await page.context().addCookies([
+        {
+          name: "vestio_locale",
+          value: "en",
+          domain: "localhost",
+          path: "/",
+        },
+      ])
+      await page.route(`https://**/listings/${id}/**`, (route) => {
+        requested.push(route.request().url())
+        return route.fulfill({
+          contentType: "image/svg+xml",
+          body: '<svg xmlns="http://www.w3.org/2000/svg" width="960" height="960"/>',
+        })
+      })
+      await page.goto(`/listings/${id}`)
+      const photo = page.getByRole("button", {
+        name: "Open photo 1 of 1",
+        exact: true,
+      })
+      const image = photo.locator("img")
+      await expect(image).not.toHaveJSProperty("naturalWidth", 0)
+      await expect
+        .poll(() =>
+          image.evaluate((element: HTMLImageElement) => element.currentSrc),
+        )
+        .toMatch(
+          viewport.width === 390
+            ? /_thumbnail_mobile[.]webp$/
+            : /_thumbnail[.]webp$/,
+        )
+      expect(requested.every((url) => url.includes("thumbnail"))).toBe(true)
+      await photo.click()
+      const zoom = page
+        .getByRole("dialog", { name: title })
+        .locator("img")
+        .first()
+      await expect(zoom).toHaveAttribute("src", new RegExp(`${key}[.]webp$`))
+      await expect(zoom).not.toHaveJSProperty("naturalWidth", 0)
+      expect(requested.some((url) => url.endsWith(`${key}.webp`))).toBe(true)
+    } finally {
+      await page.goto("about:blank")
+      await request.delete(`http://localhost:8081/api/listings/${id}`)
+    }
+  })
+}
+
+test("missing gallery thumbnails never trigger an original until zoom opens", async ({
+  page,
+  request,
+}) => {
+  const title = "Missing gallery previews"
+  const response = await request.post("http://localhost:8081/api/listings", {
+    data: { title, price: 90, categoryId: "c1" },
+  })
+  const { id } = await response.json()
+  const key = "30000000-0000-4000-8000-000000000001"
+  const requested: string[] = []
+  try {
+    await request.put(`http://localhost:8081/api/listings/${id}`, {
+      data: { assetKeys: [key] },
+    })
+    await page
+      .context()
+      .addCookies([
+        { name: "vestio_locale", value: "en", domain: "localhost", path: "/" },
+      ])
+    await page.route(`https://**/listings/${id}/**`, (route) => {
+      const url = route.request().url()
+      requested.push(url)
+      if (url.includes("thumbnail"))
+        return route.fulfill({ status: 404, body: "Missing preview" })
+      return route.fulfill({
+        contentType: "image/svg+xml",
+        body: '<svg xmlns="http://www.w3.org/2000/svg" width="960" height="960"/>',
+      })
+    })
+    await page.goto(`/listings/${id}`)
+    const photo = page.getByRole("button", {
+      name: "Open photo 1 of 1",
+      exact: true,
+    })
+    await expect(photo.locator("img")).toHaveAttribute(
+      "src",
+      "/listing-image-unavailable.webp",
+    )
+    expect(requested.length).toBeGreaterThan(0)
+    expect(requested.every((url) => url.includes("thumbnail"))).toBe(true)
+    await photo.click()
+    const zoom = page
+      .getByRole("dialog", { name: title })
+      .locator("img")
+      .first()
+    await expect(zoom).toHaveAttribute("src", new RegExp(`${key}[.]webp$`))
+    await expect(zoom).not.toHaveJSProperty("naturalWidth", 0)
+  } finally {
+    await page.goto("about:blank")
+    await request.delete(`http://localhost:8081/api/listings/${id}`)
+  }
+})

@@ -163,6 +163,7 @@ export const SellerSchema = z.object({
 })
 
 export const ListingSchema = z.object({
+  liked: z.boolean().default(false),
   id: z.string(),
   title: z.string(),
   description: z.string().nullish(),
@@ -199,6 +200,7 @@ export const ListingSchema = z.object({
 
 /** Browse responses contain only the fields used by listing cards. */
 export const ListingSummarySchema = ListingSchema.pick({
+  liked: true,
   categoryCode: true,
   categorySlug: true,
   id: true,

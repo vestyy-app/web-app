@@ -198,10 +198,18 @@ export async function getHeaderIdentityAction() {
         ? "PRO" as const
         : "REGULAR" as const
     if (!storeId)
-      return { accountType, storeName: null, storeId: null, storeRole: null }
+      return {
+        accountType,
+        storeName: null,
+        storeId: null,
+        storeRole: null,
+        activeStore: null,
+      }
     const store = z
       .object({
         shopName: z.string(),
+        slug: z.string(),
+        profileImageKey: z.string().nullish(),
         role: z.enum(["OWNER", "MANAGER"]),
       })
       .parse(await request("/api/account/stores/current"))
@@ -210,6 +218,7 @@ export async function getHeaderIdentityAction() {
       storeName: store.shopName,
       storeId,
       storeRole: store.role,
+      activeStore: store,
     }
   })
 }

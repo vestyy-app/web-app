@@ -26,10 +26,7 @@ export default function SearchResults({
 }) {
   const t = useTranslations("favorites")
   const router = useRouter()
-  const favorites = useFavorites(
-    authenticated,
-    listings.map(({ id }) => id),
-  )
+  const favorites = useFavorites(authenticated, listings)
 
   return (
     <>

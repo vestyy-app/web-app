@@ -1,19 +1,19 @@
 import type { Category } from "@/lib/api/schemas"
 
 const localImages: Record<string, string> = {
-  femme: "/categories/women.png",
-  women: "/categories/women.png",
-  homme: "/categories/men.png",
-  men: "/categories/men.png",
-  enfant: "/categories/kids.png",
-  enfants: "/categories/kids.png",
-  kids: "/categories/kids.png",
-  children: "/categories/kids.png",
-  maison: "/categories/house.png",
-  home: "/categories/house.png",
-  house: "/categories/house.png",
-  accessoires: "/categories/accessories.png",
-  accessories: "/categories/accessories.png",
+  femme: "/categories/women.webp",
+  women: "/categories/women.webp",
+  homme: "/categories/men.webp",
+  men: "/categories/men.webp",
+  enfant: "/categories/kids.webp",
+  enfants: "/categories/kids.webp",
+  kids: "/categories/kids.webp",
+  children: "/categories/kids.webp",
+  maison: "/categories/house.webp",
+  home: "/categories/house.webp",
+  house: "/categories/house.webp",
+  accessoires: "/categories/accessories.webp",
+  accessories: "/categories/accessories.webp",
 }
 
 export function getCategoryImage(

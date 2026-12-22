@@ -126,7 +126,7 @@ export function ListingDetailFavorite({
   authenticated: boolean
 }) {
   const t = useTranslations()
-  const favorites = useFavorites(authenticated, [listing.id])
+  const favorites = useFavorites(authenticated, [listing])
   const saved = favorites.savedIds.includes(listing.id)
   if (favorites.error) {
     return (

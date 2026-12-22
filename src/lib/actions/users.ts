@@ -49,6 +49,7 @@ export async function getPublicUserListingsAction(
       await request<unknown>(
         `/api/users/${encodeURIComponent(value)}/listings?page=${index}&size=${DEFAULT_PAGE_SIZE}`,
         {},
+        "optional",
         false,
       ),
     )

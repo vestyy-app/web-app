@@ -399,7 +399,8 @@ export default function SellForm({ listing }: { listing?: Listing }) {
     (listing
       ? {
           url:
-            getListingImageUrls(listing)[0] ?? "/listing-image-unavailable.png",
+            getListingImageUrls(listing)[0] ??
+            "/listing-image-unavailable.webp",
         }
       : undefined)
   const sizeNames = availableSizes

@@ -270,7 +270,9 @@ test("managers see listing controls for all store listings", async ({
     page.getByText(en.listingDetail.editUnavailable, { exact: true }),
   ).toHaveCount(0)
   await page.goto("/stores")
-  await expect(page.getByRole("button", { name: /Edited store/ })).toBeVisible()
+  await expect(
+    page.getByRole("main").getByRole("button", { name: /Edited store/ }),
+  ).toBeVisible()
   await expect(
     page.getByRole("heading", { name: en.proOnboarding.team }),
   ).toHaveCount(0)
@@ -351,12 +353,15 @@ test("Pro owners can create and switch between multiple stores", async ({
   ).toEqual(["First owned store", "Second owned store"])
   await page.goto("/stores")
   await expect(
-    page.getByRole("button", { name: /^First owned store/ }),
+    page.getByRole("main").getByRole("button", { name: /^First owned store/ }),
   ).toBeVisible()
   await expect(
-    page.getByRole("button", { name: /^Second owned store/ }),
+    page.getByRole("main").getByRole("button", { name: /^Second owned store/ }),
   ).toBeVisible()
-  await page.getByRole("button", { name: /^First owned store/ }).click()
+  await page
+    .getByRole("main")
+    .getByRole("button", { name: /^First owned store/ })
+    .click()
   await page
     .getByRole("dialog")
     .getByRole("button", { name: en.accountSwitch.confirm, exact: true })

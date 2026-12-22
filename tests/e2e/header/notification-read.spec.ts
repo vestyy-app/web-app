@@ -64,7 +64,7 @@ for (const width of [1280, 390]) {
       preview.getByRole("button", { name: "Mark all as read", exact: true }),
     ).toHaveCount(0)
 
-    // A notification arriving after the bell was opened is read when the full inbox opens.
+    // A notification arriving after the bell was opened is read when the bell and full inbox reopen.
     await seed([
       {
         ...items[0],
@@ -73,10 +73,12 @@ for (const width of [1280, 390]) {
         createdAt: new Date().toISOString(),
       },
     ])
-    await page.evaluate(() => window.dispatchEvent(new Event("focus")))
+    await page.reload()
     await expect(bell).toHaveAttribute("aria-label", "Notifications, 1 unread")
+    await bell.click()
+    await expect(bell).toHaveAttribute("aria-label", "Notifications, 0 unread")
     await page
-      .getByRole("button", { name: "View all notifications", exact: true })
+      .getByRole("button", { name: "View notifications", exact: true })
       .click()
     const drawer = page.getByRole("dialog", {
       name: "Notifications",

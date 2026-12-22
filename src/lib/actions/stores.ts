@@ -150,7 +150,7 @@ export async function getPublicStoreListingsAction(slug: string, page = 0) {
       await request(
         `/api/stores/${encodeURIComponent(value)}/listings?page=${index}&size=${DEFAULT_PAGE_SIZE}`,
         {},
-        false,
+        "optional",
         false,
       ),
     )

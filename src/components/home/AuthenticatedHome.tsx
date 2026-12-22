@@ -10,7 +10,7 @@ export default function AuthenticatedHome() {
   const t = useTranslations()
 
   return (
-    <div className="space-y-6 bg-[#f7f3ea] sm:space-y-8">
+    <div className="space-y-6 sm:space-y-8">
       <HomeHero />
       <div className="w-full pb-12">
         <div className="flex flex-col gap-8 lg:flex-row">

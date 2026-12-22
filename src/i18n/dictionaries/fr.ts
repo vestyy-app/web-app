@@ -775,12 +775,12 @@ const fr = {
     selectStore: {
       title: "Sélectionnez ou changez de boutique",
       description:
-        "Ouvrez Boutiques, choisissez le nom d’une boutique, puis confirmez le changement. Choisissez une autre boutique ici pour passer de l’une à l’autre. Si aucune boutique n’apparaît, créez-en une avec Pro ou acceptez une invitation.",
+        "Ouvrez Boutiques, choisissez une boutique et confirmez. Vous agirez alors au nom de cette boutique pour toutes vos actions sur la plateforme : annonces, offres et messages, jusqu’au prochain changement de compte. L’avatar et le menu indiquent la boutique active. Pour commencer, créez une boutique avec Pro ou acceptez une invitation.",
     },
     switchAccount: {
       title: "Revenez à votre compte personnel",
       description:
-        "Dans le menu Boutiques, choisissez Compte personnel, puis confirmez le changement. Vos annonces et conversations personnelles restent séparées de celles des boutiques. Retrouvez vos boutiques dans ce même menu.",
+        "Choisissez Compte personnel dans le menu Boutiques et confirmez. Vous agirez alors en votre nom pour toutes vos actions sur la plateforme : annonces, offres et messages, jusqu’au prochain changement de compte. Votre avatar et votre menu personnels réapparaissent. Votre activité personnelle reste séparée de celle des boutiques.",
     },
     team: {
       title: "Invitez votre équipe",
@@ -791,7 +791,7 @@ const fr = {
   accountSwitch: {
     title: "Changer de compte ?",
     description:
-      "Vous passez de <account>{current}</account> à <account>{target}</account>. Continuer avec <account>{target}</account> ?",
+      "Vous passez de <account>{current}</account> à <account>{target}</account>. <impact>Vous agirez au nom de <account>{target}</account> pour toutes vos actions sur la plateforme, notamment les annonces, les offres et les messages, jusqu’au prochain changement de compte.</impact>",
     confirm: "Changer de compte",
     error: "Impossible de changer de compte. Réessayez.",
   },
@@ -1106,7 +1106,7 @@ const fr = {
     storeInvitationDeclined: "{name} a refusé l’invitation à {store}.",
     viewInvitation: "Consulter l’invitation",
     viewStores: "Voir les boutiques",
-    viewAll: "Voir toutes les notifications",
+    viewAll: "Voir les notifications",
     closePanel: "Fermer les notifications",
     offerAccepted:
       "Votre offre de {amount} pour « {title} » a été acceptée par {owner}.",

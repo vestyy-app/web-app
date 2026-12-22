@@ -20,7 +20,6 @@ import { getListingAction } from "@/lib/actions/listings"
 import { getCategoriesAction } from "@/lib/actions/profile"
 import { ContactTypeSchema } from "@/lib/api/schemas"
 import { categoryHref, findCategoryPath } from "@/lib/category-utils"
-import { getListingImageUrls } from "@/lib/listing-images"
 import { uniqueListingColors } from "@/lib/listing-colors"
 import ListingGallery from "@/components/listings/ListingGallery"
 import ListingRelatedSection from "@/components/listings/ListingRelatedSection"
@@ -76,8 +75,6 @@ export default async function ListingPage({
     permanentRedirect(canonicalHref)
   }
 
-  const photos = getListingImageUrls(listing)
-  const legacyPhotos = getListingImageUrls(listing, "original", "nested")
   const categoryPath = findCategoryPath(
     categories.success ? categories.data : [],
     listing.categoryId,
@@ -159,8 +156,13 @@ export default async function ListingPage({
           <div className="min-w-0 self-start">
             <ListingGallery
               key={listing.id}
-              photos={photos}
-              legacyPhotos={legacyPhotos}
+              listing={{
+                id: listing.id,
+                assetKeys: listing.assetKeys,
+                image: listing.image,
+                imageUrls: listing.imageUrls,
+                status: listing.status,
+              }}
               title={listing.title}
             />
             <ListingRelatedSection

@@ -14,7 +14,7 @@ export default function WelcomeBanner() {
         <div
           className="absolute inset-0 opacity-40 pointer-events-none"
           style={{
-            backgroundImage: 'url("/img.png")',
+            backgroundImage: 'url("/img.webp")',
             backgroundSize: "50% auto",
             backgroundRepeat: "repeat",
           }}

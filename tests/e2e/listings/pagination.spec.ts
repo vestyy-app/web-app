@@ -337,3 +337,104 @@ test("welcome pagination opens the matching latest-listings page", async ({
     await cleanup(request, items)
   }
 })
+
+test("listing responses supply saved status beyond 100 loaded listings without extra reads", async ({
+  page,
+  request,
+}) => {
+  const { prefix, items } = await seed(request, 120)
+  for (const item of items)
+    await request.put(`${backend}/api/listings/${item.id}`, {
+      data: { userId: "pagination-other-seller" },
+    })
+  const token = `notification-test-favorites-${randomUUID()}`
+  const headers = { Authorization: `Bearer ${token}` }
+  const reads = async (): Promise<{
+    path: string
+    listingIds: string[]
+    storeId: string | null
+  }[]> =>
+    (
+      await (
+        await request.get(`${backend}/__test/favorites`, { headers })
+      ).json()
+    ).calls
+  try {
+    for (const item of [items[0], items[119]])
+      expect(
+        (
+          await request.post(`${backend}/api/listings/${item.id}/favorite`, {
+            headers,
+          })
+        ).ok(),
+      ).toBeTruthy()
+    await session(page, token)
+    await page.goto(`/search?query=${prefix}`)
+    const card = (item: { title: string }) => page.locator("article").filter({
+        has: page.getByRole("heading", { name: item.title, exact: true }),
+      })
+    await expect(
+      card(items[0]).getByRole("button", { name: /remove.*favorites/i }),
+    ).toBeEnabled()
+    const more = page.getByRole("button", { name: "Load more", exact: true })
+    await more.click()
+    await expect(page.locator("article h3")).toHaveCount(80)
+    await more.click()
+    await expect(page.locator("article h3")).toHaveCount(120)
+    await expect(
+      card(items[119]).getByRole("button", { name: /remove.*favorites/i }),
+    ).toBeEnabled()
+    expect(await reads()).toEqual([])
+    const beforeToggle = (await reads()).length
+    await card(items[118])
+      .getByRole("button", { name: /(?:add|save).*favorites/i })
+      .click()
+    await expect(
+      card(items[118]).getByRole("button", { name: /remove.*favorites/i }),
+    ).toBeEnabled()
+    await card(items[119])
+      .getByRole("button", { name: /remove.*favorites/i })
+      .click()
+    await expect(
+      card(items[119]).getByRole("button", {
+        name: /(?:add|save).*favorites/i,
+      }),
+    ).toBeEnabled()
+    expect((await reads()).length).toBe(beforeToggle)
+    await page.goto(`/listings/${items[118].id}`)
+    await expect(
+      page.getByRole("button", { name: "Remove from favorites", exact: true }),
+    ).toHaveAttribute("aria-pressed", "true")
+    expect((await reads()).length).toBe(beforeToggle)
+    await page.context().clearCookies()
+    await session(page, `notification-test-other-${randomUUID()}`)
+    await page.goto(`/search?query=${prefix}`)
+    await expect(
+      card(items[0]).getByRole("button", { name: /(?:add|save).*favorites/i }),
+    ).toHaveAttribute("aria-pressed", "false")
+    await page.context().clearCookies()
+    await page
+      .context()
+      .addCookies([
+        { name: "vestio_locale", value: "en", domain: "localhost", path: "/" },
+      ])
+    await page.goto(`/search?query=${prefix}`)
+    await expect(
+      card(items[0]).getByRole("button", { name: /(?:add|save).*favorites/i }),
+    ).toBeVisible()
+    await session(page, token)
+    await page.goto("/favorites")
+    await expect(
+      page.getByRole("heading", { name: items[118].title, exact: true }),
+    ).toBeVisible()
+    await expect(
+      page.getByRole("heading", { name: items[119].title, exact: true }),
+    ).toHaveCount(0)
+    expect(
+      (await reads()).some((call) => call.path === "/api/listings/favorites"),
+    ).toBe(true)
+  } finally {
+    await page.goto("about:blank")
+    await cleanup(request, items)
+  }
+})

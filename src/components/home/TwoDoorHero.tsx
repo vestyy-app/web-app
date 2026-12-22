@@ -1,6 +1,6 @@
 "use client"
 
-// Local photos in /public/clothing (img.png, img_1.png ... img_9.png).
+// Local photos in /public/clothing (img.webp, img_1.webp ... img_9.webp).
 // They go through next/image, which resizes per device, serves AVIF/WebP and caches the result
 // (see `images` and `headers` in next.config).
 
@@ -23,16 +23,16 @@ import Image from "next/image"
 import { useMetadataLabel } from "@/hooks/use-metadata-label"
 import Button from "@/components/shared/Button"
 const productImages = [
-  "/clothing/img.png",
-  "/clothing/img_1.png",
-  "/clothing/img_2.png",
-  "/clothing/img_3.png",
-  "/clothing/img_4.png",
-  "/clothing/img_5.png",
-  "/clothing/img_6.png",
-  "/clothing/img_7.png",
-  "/clothing/img_8.png",
-  "/clothing/img_9.png",
+  "/clothing/img.webp",
+  "/clothing/img_1.webp",
+  "/clothing/img_2.webp",
+  "/clothing/img_3.webp",
+  "/clothing/img_4.webp",
+  "/clothing/img_5.webp",
+  "/clothing/img_6.webp",
+  "/clothing/img_7.webp",
+  "/clothing/img_8.webp",
+  "/clothing/img_9.webp",
 ]
 const crops = ["50% 25%", "50% 60%", "40% 40%", "60% 30%"]
 const products = [
@@ -96,6 +96,7 @@ function ParticulierCard({ className = "" }: { className?: string }) {
           alt="Veste en jean vintage"
           fill
           sizes="190px"
+          priority
           className="object-cover"
         />
         <div className="absolute right-2 top-2 rounded-full bg-accent px-2 py-0.5 text-[11px] font-bold tabular-nums text-white">
@@ -229,6 +230,7 @@ export default function TwoDoorHero() {
                       alt={p.title}
                       fill
                       sizes="172px"
+                      priority={i < 2}
                       style={{ objectPosition: crops[i % crops.length] }}
                       className="object-cover"
                     />

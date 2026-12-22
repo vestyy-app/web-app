@@ -754,12 +754,12 @@ const en: Dictionary = {
     selectStore: {
       title: "Select or switch stores",
       description:
-        "Open Stores and choose a store name, then confirm the switch. Choose another store here whenever you need to change stores. If no stores appear yet, create one with Pro or accept a store invitation.",
+        "Open Stores, choose a store and confirm the switch. You’ll then act as that store for all marketplace actions, including listings, offers and messages, until you switch again. The account avatar and menu show the active store. Create a store with Pro or accept an invitation to get started.",
     },
     switchAccount: {
       title: "Switch back to your personal account",
       description:
-        "Choose Personal account in the Stores menu and confirm the switch. Your personal listings and conversations stay separate from each store. You can return to a store from this same menu.",
+        "Choose Personal account in the Stores menu and confirm. You’ll then act as yourself for all marketplace actions, including listings, offers and messages, until you switch again. Your personal avatar and menu return. Your personal activity stays separate from each store.",
     },
     team: {
       title: "Invite people to your team",
@@ -770,7 +770,7 @@ const en: Dictionary = {
   accountSwitch: {
     title: "Switch account?",
     description:
-      "You’re switching from <account>{current}</account> to <account>{target}</account>. Continue using <account>{target}</account>?",
+      "You’re switching from <account>{current}</account> to <account>{target}</account>. <impact>You’ll act as <account>{target}</account> for all marketplace actions, including listings, offers and messages, until you switch again.</impact>",
     confirm: "Switch account",
     error: "Could not switch accounts. Please try again.",
   },
@@ -1082,7 +1082,7 @@ const en: Dictionary = {
     storeInvitationDeclined: "{name} declined the invitation to {store}.",
     viewInvitation: "Review invitation",
     viewStores: "View stores",
-    viewAll: "View all notifications",
+    viewAll: "View notifications",
     closePanel: "Close notifications",
     offerAccepted:
       "Your offer of {amount} for “{title}” was accepted by {owner}.",

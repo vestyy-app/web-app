@@ -5,7 +5,7 @@ import { setupAuthenticatedSession } from "../../helpers/api-mock"
 const api = "http://localhost:8081"
 const labels = {
   en: {
-    all: "View all notifications",
+    all: "View notifications",
     close: "Close notifications",
     more: "Load more",
     read: "Mark as read",
@@ -14,7 +14,7 @@ const labels = {
     viewOffer: "View offer",
   },
   ar: {
-    all: "عرض جميع الإشعارات",
+    all: "عرض الإشعارات",
     close: "إغلاق الإشعارات",
     more: "عرض المزيد",
     read: "تحديد كمقروء",
@@ -36,9 +36,9 @@ for (const locale of ["en", "ar"] as const) {
     const items = Array.from({ length: 25 }, (_, index) => ({
       id: randomUUID(),
       userId,
-      type: index === 24 ? "offer-sent" : "listing-created",
+      type: index === 0 ? "offer-sent" : "listing-created",
       payload:
-        index === 24
+        index === 0
           ? {
               offerId: randomUUID(),
               senderId: randomUUID(),
@@ -85,9 +85,10 @@ for (const locale of ["en", "ar"] as const) {
     await expect(
       dialog.getByRole("button", { name: text.close, exact: true }),
     ).toBeFocused()
-    await expect(dialog.getByRole("listitem")).toHaveCount(20)
-    await dialog.getByRole("button", { name: text.more, exact: true }).click()
-    await expect(dialog.getByRole("listitem")).toHaveCount(25)
+    await expect(dialog.getByRole("listitem")).toHaveCount(5)
+    await expect(
+      dialog.getByRole("button", { name: text.more, exact: true }),
+    ).toHaveCount(0)
     await expect
       .poll(async () => {
         const response = await request.get(
@@ -115,7 +116,7 @@ for (const locale of ["en", "ar"] as const) {
     await bell.click()
     await preview.getByRole("button", { name: text.all, exact: true }).click()
     await expect(dialog).toHaveCSS("width", "390px")
-    await expect(dialog.getByRole("listitem")).toHaveCount(25)
+    await expect(dialog.getByRole("listitem")).toHaveCount(5)
     await dialog
       .getByRole("button", { name: text.viewOffer, exact: true })
       .click()

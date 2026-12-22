@@ -269,7 +269,10 @@ for (const [locale, messages] of Object.entries({ en, fr, ar })) {
         ),
       )
       .toBe(true)
-    await page.getByRole("button", { name: /^Atelier Nora Studio/ }).click()
+    await page
+      .getByRole("main")
+      .getByRole("button", { name: /^Atelier Nora Studio/ })
+      .click()
     await expect(page).toHaveURL("/")
 
     // A fresh login must select the persisted store, even when there is only one.
@@ -296,7 +299,10 @@ for (const [locale, messages] of Object.entries({ en, fr, ar })) {
     await page.goto("/listings/new")
     await expect(page).toHaveURL("/listings/new")
     await page.goto("/stores")
-    await page.getByRole("button", { name: /^Atelier Nora Studio/ }).click()
+    await page
+      .getByRole("main")
+      .getByRole("button", { name: /^Atelier Nora Studio/ })
+      .click()
     await page
       .getByRole("dialog")
       .getByRole("button", {

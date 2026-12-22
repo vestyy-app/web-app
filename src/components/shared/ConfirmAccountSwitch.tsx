@@ -32,6 +32,14 @@ export default function ConfirmAccountSwitch({
       description={t.rich("description", {
         current: currentName,
         target: target.name,
+        impact: (chunks) => (
+          <span
+            role="note"
+            className="mt-3 block rounded-xl border border-accent/20 bg-accent/10 p-3 text-primary"
+          >
+            {chunks}
+          </span>
+        ),
         account: (chunks) => (
           <strong className="font-bold text-primary">
             <bdi>{chunks}</bdi>

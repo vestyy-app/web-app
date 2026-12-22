@@ -1,6 +1,6 @@
 "use server"
 
-/** Count incoming offers across the whole unread inbox, including older pages. */
+/** Read compact incoming-offer references without scanning notification history. */
 
 import { z } from "zod"
 import { runAction } from "@/lib/api/action-result"
@@ -11,11 +11,10 @@ import {
   NotificationPageSchema,
 } from "@/lib/realtime-events"
 
-export async function getNotificationsAction(page = 0) {
+export async function getNotificationsAction() {
   return runAction(async () => {
-    const number = z.number().int().nonnegative().parse(page)
     const [pageData, countData] = await Promise.all([
-      request(`/api/notifications?page=${number}&size=20`, {
+      request("/api/notifications?page=0&size=5", {
         cache: "no-store",
       }),
       request(`/api/notifications/unread-count`, { cache: "no-store" }),
@@ -40,24 +39,13 @@ export async function markNotificationReadAction(id: string) {
 }
 export async function getUnreadOffersAction() {
   return runAction(async () => {
-    const offers = []
-    for (let page = 0; ; page++) {
-      const data = paginatedResponseSchema(NotificationSchema).parse(
-        await request(
-          `/api/notifications?unreadOnly=true&page=${page}&size=100`,
-          {
-            cache: "no-store",
-          },
-        ),
+    return z
+      .array(z.object({ id: z.uuid(), offerId: z.string().nullable() }))
+      .parse(
+        await request("/api/notifications/unread-offers", {
+          cache: "no-store",
+        }),
       )
-      offers.push(
-        ...data.items.filter(
-          (item) => item.type === "offer-sent" && !item.readAt,
-        ),
-      )
-      if (page + 1 >= data.totalPages) break
-    }
-    return offers
   })
 }
 

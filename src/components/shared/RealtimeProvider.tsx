@@ -13,7 +13,6 @@ import RealtimeListener from "@/components/shared/RealtimeListener"
 import {
   chatNamespace,
   type ChatMessage,
-  notificationsNamespace,
   type Notification,
   type RealtimeEvent,
 } from "@/lib/realtime-events"
@@ -29,20 +28,21 @@ import { useNotifications } from "@/components/shared/NotificationProvider"
 import { useEventToastResolver } from "@/components/events/resolvers/event-toast-resolver"
 import { useChatActivity } from "@/hooks/use-chat-activity"
 
+type UnreadOffer = {
+  id: string
+  offerId: string | null
+}
+
 interface InboxState {
   notifications: Notification[]
-  unreadOffers: Notification[]
+  unreadOffers: UnreadOffer[]
   unreadCount: number
-  page: number
-  totalPages: number
   loading: boolean
-  loadingMore: boolean
   saving: boolean
   error: boolean
 }
 interface RealtimeContextValue extends InboxState {
-  refresh: () => void
-  loadMore: () => void
+  retry: () => void
   markRead: (id: string) => Promise<void>
   markAllRead: () => Promise<void>
   markOffersRead: (offerIds: string[]) => Promise<void>
@@ -51,10 +51,7 @@ const empty: InboxState = {
   notifications: [],
   unreadOffers: [],
   unreadCount: 0,
-  page: 0,
-  totalPages: 0,
   loading: false,
-  loadingMore: false,
   saving: false,
   error: false,
 }
@@ -70,6 +67,22 @@ interface ChatContextValue extends ChatEventsState {
   watchChat: (id: string) => () => void
 }
 const ChatEventsContext = createContext<ChatContextValue | null>(null)
+
+function mergeOffers(current: UnreadOffer[], incoming: UnreadOffer[]) {
+  return [
+    ...new Map(
+      [...current, ...incoming].map((item) => [item.id, item]),
+    ).values(),
+  ]
+}
+
+function offerReference(item: Notification): UnreadOffer {
+  return {
+    id: item.id,
+    offerId:
+      typeof item.payload.offerId === "string" ? item.payload.offerId : null,
+  }
+}
 
 function merge(current: Notification[], incoming: Notification[]) {
   const byId = new Map(current.map((item) => [item.id, item]))
@@ -113,87 +126,90 @@ export default function RealtimeProvider({
   const session = useRef(0)
   const request = useRef(0)
   const mutating = useRef(false)
+  const retryRead = useRef<(() => Promise<void>) | null>(null)
 
-  const fetchPage = useCallback(async (more = false) => {
-    if (!isAuthenticated()) return
-    if (
-      more &&
-      (stateRef.current.loading ||
-        stateRef.current.loadingMore ||
-        stateRef.current.page + 1 >= stateRef.current.totalPages)
-    )
-      return
-    const page = more ? stateRef.current.page + 1 : 0
+  const initialized = useRef<number | null>(null)
+  const initializing = useRef<{
+    session: number
+    promise: Promise<void>
+  } | null>(null)
+  const loadInitial = useCallback(() => {
+    if (!isAuthenticated() || initialized.current === session.current)
+      return Promise.resolve()
+    if (initializing.current?.session === session.current)
+      return initializing.current.promise
     const current = ++request.current
     const currentSession = session.current
-    setState((value) => ({
-      ...value,
-      loading: !more,
-      loadingMore: more,
-      error: false,
-    }))
-    try {
-      const [result, offers] = await Promise.all([
-        getNotificationsAction(page),
-        getUnreadOffersAction(),
-      ])
-      if (
-        !mounted.current ||
-        current !== request.current ||
-        currentSession !== session.current
-      )
-        return
-      if (!isAuthenticated()) {
-        setState(empty)
-        return
+    const flight = { session: currentSession, promise: Promise.resolve() }
+    initializing.current = flight
+    setState((value) => ({ ...value, loading: true, error: false }))
+    flight.promise = (async () => {
+      try {
+        const [result, offers] = await Promise.all([
+          getNotificationsAction(),
+          getUnreadOffersAction(),
+        ])
+        if (
+          !mounted.current ||
+          current !== request.current ||
+          currentSession !== session.current
+        )
+          return
+        if (!isAuthenticated()) {
+          setState(empty)
+          return
+        }
+        if (!result.success || !offers.success) {
+          setState((value) => ({ ...value, error: true }))
+          return
+        }
+        const data = result.data
+        for (const item of data.items) {
+          pendingNotifications.current.delete(item.id)
+          seenEvents.current.add(`notification:${item.id}`)
+        }
+        const pending = [...pendingNotifications.current.values()]
+        initialized.current = currentSession
+        const next: InboxState = {
+          ...stateRef.current,
+          notifications: merge(
+            stateRef.current.notifications,
+            data.items,
+          ).slice(0, 5),
+          unreadOffers: mergeOffers(
+            offers.data,
+            pending
+              .filter((item) => item.type === "offer-sent" && !item.readAt)
+              .map(offerReference),
+          ),
+          unreadCount:
+            data.unreadCount + pending.filter((item) => !item.readAt).length,
+        }
+        stateRef.current = next
+        setState(next)
+        pendingNotifications.current.clear()
+      } catch {
+        if (mounted.current && current === request.current)
+          setState((value) => ({ ...value, error: true }))
+      } finally {
+        if (mounted.current && current === request.current)
+          setState((value) => ({ ...value, loading: false }))
+        if (initializing.current === flight) initializing.current = null
       }
-      if (!result.success) {
-        setState((value) => ({ ...value, error: true }))
-        return
-      }
-      const data = result.data
-      for (const item of data.items)
-        pendingNotifications.current.delete(item.id)
-      const pendingUnread = [...pendingNotifications.current.values()].filter(
-        (item) => !item.readAt,
-      ).length
-      setState((value) => ({
-        ...value,
-        notifications: merge(value.notifications, data.items),
-        unreadOffers: offers.success
-          ? merge(
-              offers.data,
-              [...pendingNotifications.current.values()].filter(
-                (item) => item.type === "offer-sent" && !item.readAt,
-              ),
-            )
-          : value.unreadOffers,
-        unreadCount: data.unreadCount + pendingUnread,
-        page: more
-          ? data.page
-          : Math.min(value.page, Math.max(0, data.totalPages - 1)),
-        totalPages: data.totalPages,
-      }))
-    } catch {
-      if (mounted.current && current === request.current)
-        setState((value) => ({ ...value, error: true }))
-    } finally {
-      if (mounted.current && current === request.current)
-        setState((value) => ({ ...value, loading: false, loadingMore: false }))
-    }
+    })()
+    return flight.promise
   }, [])
-  const refresh = useCallback(() => {
-    void fetchPage()
-    if (isAuthenticated())
-      setChatEvents((value) => ({ ...value, revision: value.revision + 1 }))
-  }, [fetchPage])
-  const loadMore = useCallback(() => {
-    void fetchPage(true)
-  }, [fetchPage])
+  const retry = useCallback(() => {
+    if (initialized.current === session.current) void retryRead.current?.()
+    else void loadInitial()
+  }, [loadInitial])
   const reset = useCallback(() => {
     ++session.current
     ++request.current
+    initialized.current = null
     mutating.current = false
+    retryRead.current = null
+    stateRef.current = empty
     seenEvents.current.clear()
     pendingNotifications.current.clear()
     resetChatActivity()
@@ -203,22 +219,18 @@ export default function RealtimeProvider({
       revision: value.revision + 1,
       session: value.session + 1,
     }))
-    refresh()
-  }, [refresh, resetChatActivity])
+    void loadInitial()
+  }, [loadInitial, resetChatActivity])
 
   useEffect(() => {
     mounted.current = true
-    refresh()
-    window.addEventListener("focus", refresh)
-    window.addEventListener("online", refresh)
+    void loadInitial()
     return () => {
       mounted.current = false
       ++session.current
       ++request.current
-      window.removeEventListener("focus", refresh)
-      window.removeEventListener("online", refresh)
     }
-  }, [refresh])
+  }, [loadInitial])
 
   const receive = useCallback(
     (event: RealtimeEvent) => {
@@ -254,7 +266,8 @@ export default function RealtimeProvider({
       const known = stateRef.current.notifications.find(
         (notification) => notification.id === item.id,
       )
-      if (!known) pendingNotifications.current.set(item.id, item)
+      if (!known && initialized.current !== session.current)
+        pendingNotifications.current.set(item.id, item)
       if (!item.readAt && !known?.readAt) {
         const toast = toastResolver.current(resolved)
         notify.event({
@@ -274,28 +287,26 @@ export default function RealtimeProvider({
           ? value
           : {
               ...value,
-              notifications: merge(value.notifications, [item]),
+              notifications: merge(value.notifications, [item]).slice(0, 5),
               unreadOffers:
                 item.type === "offer-sent" && !item.readAt
-                  ? merge(value.unreadOffers, [item])
+                  ? mergeOffers(value.unreadOffers, [offerReference(item)])
                   : value.unreadOffers,
               unreadCount: value.unreadCount + (item.readAt ? 0 : 1),
             },
       )
-      refresh()
     },
-    [refresh, connect, incoming, notify],
+    [connect, incoming, notify],
   )
 
   const subscribed = useCallback(
     (channel: string) => {
-      if (channel.startsWith(`/${notificationsNamespace}/`)) refresh()
       if (channel.startsWith(`/${chatNamespace}/`)) {
         connect(channel.split("/").pop()!)
         setChatEvents((value) => ({ ...value, revision: value.revision + 1 }))
       }
     },
-    [refresh, connect],
+    [connect],
   )
 
   const updateRead = useCallback(
@@ -303,18 +314,26 @@ export default function RealtimeProvider({
       if (!isAuthenticated() || mutating.current) return
       mutating.current = true
       const currentSession = session.current
+      await loadInitial()
+      if (!mounted.current || currentSession !== session.current) return
+      const knownUnreadIds = new Set([
+        ...stateRef.current.notifications
+          .filter((item) => !item.readAt)
+          .map((item) => item.id),
+        ...stateRef.current.unreadOffers.map((item) => item.id),
+      ])
+      const unreadAtStart = stateRef.current.unreadCount
+      retryRead.current = () => updateRead(ids)
       const knownIds = new Set(
         [
           ...stateRef.current.notifications,
           ...stateRef.current.unreadOffers,
         ].map((item) => item.id),
       )
-      ++request.current
       setState((value) => ({
         ...value,
         saving: true,
         loading: false,
-        loadingMore: false,
         error: false,
       }))
       try {
@@ -331,7 +350,14 @@ export default function RealtimeProvider({
           setState((value) => ({
             ...value,
             error: readFailed,
-            notifications: merge(value.notifications, read),
+            notifications: value.notifications.map(
+              (item) => read.find((updated) => updated.id === item.id) ?? item,
+            ),
+            unreadCount: Math.max(
+              0,
+              value.unreadCount -
+                [...readIds].filter((id) => knownUnreadIds.has(id)).length,
+            ),
             unreadOffers: value.unreadOffers.filter(
               (item) => !readIds.has(item.id),
             ),
@@ -354,11 +380,10 @@ export default function RealtimeProvider({
             unreadOffers: value.unreadOffers.filter(
               (item) => !knownIds.has(item.id),
             ),
+            unreadCount: Math.max(0, value.unreadCount - unreadAtStart),
           }))
         }
-        await fetchPage()
-        if (readFailed && mounted.current && currentSession === session.current)
-          setState((value) => ({ ...value, error: true }))
+        if (!readFailed) retryRead.current = null
       } catch {
         if (mounted.current && currentSession === session.current)
           setState((value) => ({ ...value, error: true }))
@@ -369,7 +394,7 @@ export default function RealtimeProvider({
         }
       }
     },
-    [fetchPage],
+    [loadInitial],
   )
   const markRead = useCallback((id: string) => updateRead([id]), [updateRead])
   const markAllRead = useCallback(() => updateRead(), [updateRead])
@@ -377,11 +402,7 @@ export default function RealtimeProvider({
     (offerIds: string[]) => {
       const visible = new Set(offerIds)
       const ids = stateRef.current.unreadOffers
-        .filter(
-          (item) =>
-            typeof item.payload.offerId === "string" &&
-            visible.has(item.payload.offerId),
-        )
+        .filter((item) => item.offerId !== null && visible.has(item.offerId))
         .map((item) => item.id)
       return ids.length ? updateRead(ids) : Promise.resolve()
     },
@@ -393,8 +414,7 @@ export default function RealtimeProvider({
     <RealtimeContext.Provider
       value={{
         ...state,
-        refresh,
-        loadMore,
+        retry,
         markRead,
         markAllRead,
         markOffersRead,

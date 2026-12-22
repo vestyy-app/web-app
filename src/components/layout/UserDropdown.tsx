@@ -18,6 +18,9 @@ import {
   ChevronIcon,
 } from "@/components/shared/Icons"
 import { getProfileImageUrl } from "@/lib/profile-images"
+import { getStoreImageUrl } from "@/lib/store-images"
+import { storeProfileHref } from "@/lib/store-profile"
+import type { ProStore } from "@/lib/api/store-schemas"
 import ProfileAvatar from "@/components/shared/ProfileAvatar"
 import PreferencesModal from "@/components/profile/PreferencesModal"
 import { authApi } from "@/lib/api"
@@ -30,8 +33,10 @@ import { headerActionClassName } from "./header-styles"
 export default function UserDropdown({
   displayName,
   accountType,
+  activeStore,
   inline = false,
 }: {
+  activeStore?: Pick<ProStore, "shopName" | "slug" | "profileImageKey"> | null
   accountType?: "REGULAR" | "PRO"
   displayName?: AccountDisplayName
   inline?: boolean
@@ -86,8 +91,13 @@ export default function UserDropdown({
     router.push("/auth")
   }
 
+  const accountLabel = activeStore?.shopName ?? t("userMenu.account")
   const menuItems = [
-    { label: t("userMenu.profile"), href: "/profile", icon: UserIcon },
+    {
+      label: t(activeStore ? "storeSettings.viewProfile" : "userMenu.profile"),
+      href: activeStore ? storeProfileHref(activeStore.slug) : "/profile",
+      icon: UserIcon,
+    },
     {
       label: t("welcomeTour.replay"),
       icon: BookOpen,
@@ -96,24 +106,32 @@ export default function UserDropdown({
         window.dispatchEvent(new Event("vestyy:open-welcome-tour"))
       },
     },
-    { label: t("header.favorites"), href: "/favorites", icon: HeartIcon },
+    ...(!activeStore
+      ? [{ label: t("header.favorites"), href: "/favorites", icon: HeartIcon }]
+      : []),
     {
       label: t("pendingListings.title"),
       href: "/listings/pending",
       icon: ClockIcon,
     },
-    {
-      label: t("userMenu.preferences"),
-      onClick: () => setIsPreferencesOpen(true),
-      icon: SettingsIcon,
-    },
+    activeStore
+      ? {
+          label: t("storeSettings.title"),
+          href: `${storeProfileHref(activeStore.slug)}/settings`,
+          icon: SettingsIcon,
+        }
+      : {
+          label: t("userMenu.preferences"),
+          onClick: () => setIsPreferencesOpen(true),
+          icon: SettingsIcon,
+        },
     { label: t("userMenu.help"), href: "/faq", icon: HelpIcon },
     { label: t("userMenu.contact"), href: "/contact", icon: ContactIcon },
   ]
 
   return (
     <div className={`relative ${inline ? "w-full" : ""}`} ref={dropdownRef}>
-      <MenuTooltip label={t("userMenu.account")} disabled={inline || isOpen}>
+      <MenuTooltip label={accountLabel} disabled={inline || isOpen}>
         <button
           ref={triggerRef}
           data-tour="account"
@@ -124,21 +142,32 @@ export default function UserDropdown({
               ? "flex w-full items-center gap-3 p-3 text-start transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-accent"
               : `${headerActionClassName} gap-1.5 pt-0 lg:w-auto lg:px-1.5`
           }
-          aria-label={t("userMenu.account")}
+          aria-label={accountLabel}
           aria-expanded={isOpen}
           aria-haspopup="true"
           aria-controls={menuId}
         >
           <ProfileAvatar
-            src={getProfileImageUrl(displayName?.profileImageKey)}
-            firstName={displayName?.firstName ?? undefined}
-            lastName={displayName?.lastName ?? undefined}
+            src={
+              activeStore
+                ? getStoreImageUrl(activeStore.profileImageKey)
+                : getProfileImageUrl(displayName?.profileImageKey)
+            }
+            alt={
+              activeStore
+                ? t("storeProfile.profilePicture")
+                : t("settings.profileImage")
+            }
+            firstName={
+              activeStore?.shopName ?? displayName?.firstName ?? undefined
+            }
+            lastName={
+              activeStore ? undefined : (displayName?.lastName ?? undefined)
+            }
             size="sm"
           />
           {inline && (
-            <span className="flex-1 text-sm font-semibold">
-              {t("userMenu.account")}
-            </span>
+            <span className="flex-1 text-sm font-semibold">{accountLabel}</span>
           )}
           <ChevronIcon
             className={`h-4 w-4 text-black/40 transition ${
@@ -159,17 +188,20 @@ export default function UserDropdown({
         >
           <div className="border-b border-primary/5 p-4 bg-background/50">
             <p className="text-xs font-bold uppercase tracking-wider text-black/40">
-              {t("userMenu.account")}
+              {t(activeStore ? "header.stores" : "userMenu.account")}
             </p>
-            {(displayName?.firstName || displayName?.lastName) && (
+            {(activeStore ||
+              displayName?.firstName ||
+              displayName?.lastName) && (
               <p className="mt-1 text-sm font-bold truncate">
-                {displayName.firstName} {displayName.lastName}
+                {activeStore?.shopName ??
+                  `${displayName?.firstName ?? ""} ${displayName?.lastName ?? ""}`}
               </p>
             )}
           </div>
 
           <div className="py-2">
-            {accountType === "REGULAR" && (
+            {!activeStore && accountType === "REGULAR" && (
               <Link
                 href={getProUpgradeHref(pathname)}
                 onClick={() => setIsOpen(false)}
