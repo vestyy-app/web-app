@@ -10,6 +10,7 @@ import { useEffect, useState } from "react"
 import { ArrowRight02Icon } from "@hugeicons/core-free-icons"
 import { useApiQuery } from "@/hooks/use-api-query"
 import { useMetadataLabel } from "@/hooks/use-metadata-label"
+import type { Category } from "@/lib/api/schemas"
 import type categories from "@/i18n/categories.json"
 import { profileApi } from "@/lib/api"
 import { categoryHref } from "@/lib/category-utils"
@@ -27,10 +28,19 @@ const ranking = [
   "beauty_perfumes",
 ] satisfies Array<keyof typeof categories>
 
-export default function PopularCategories() {
+export default function PopularCategories({
+  initialCategories,
+}: {
+  initialCategories?: Category[]
+}) {
   const t = useTranslations()
   const label = useMetadataLabel()
-  const { data } = useApiQuery(profileApi.getCategories, { loading: false })
+  const { data } = useApiQuery(profileApi.getCategories, {
+    loading: false,
+    enabled: initialCategories === undefined,
+    initialData: initialCategories,
+    initialLoading: initialCategories === undefined,
+  })
   const locale = useLocale()
   const [viewport, carousel] = useEmblaCarousel({
     align: "start",

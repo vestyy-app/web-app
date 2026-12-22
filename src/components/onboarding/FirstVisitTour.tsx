@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl"
 import { ArrowLeft, ArrowRight, Check, X } from "lucide-react"
 import GuidedTourStep from "./GuidedTourStep"
 import Button from "@/components/shared/Button"
+import { useSessionState } from "@/components/shared/SessionBootstrap"
 import { isAuthenticated } from "@/lib/auth"
 import { getTourStatusAction, completeTourAction } from "@/lib/actions/tour"
 import type { TourStatus, TourType } from "@/lib/api/tour-schemas"
@@ -64,6 +65,7 @@ function hasLocalCompletion(key: string) {
 }
 
 export default function FirstVisitTour() {
+  const { ready } = useSessionState()
   const t = useTranslations("welcomeTour")
   const common = useTranslations("common")
   const pathname = usePathname()
@@ -82,7 +84,7 @@ export default function FirstVisitTour() {
       setStatus(null)
       setReplay(false)
       setIndex(0)
-      if (!isAuthenticated()) return
+      if (!ready || !isAuthenticated()) return
       const result = await getTourStatusAction()
       if (
         current !== generation.current ||
@@ -105,7 +107,7 @@ export default function FirstVisitTour() {
       ++generation.current
       window.removeEventListener("vestio:auth-changed", load)
     }
-  }, [pathname])
+  }, [pathname, ready])
 
   useEffect(() => {
     const open = () => {

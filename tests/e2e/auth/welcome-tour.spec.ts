@@ -110,7 +110,7 @@ test("regular guide supports Next, Back, durable completion and menu replay", as
   await expect(page.locator("header:visible")).toBeVisible()
   await expect(dialog).toHaveCount(0)
   await page
-    .locator("header")
+    .locator("header:visible")
     .getByRole("button", { name: en.userMenu.account, exact: true })
     .click()
   await page
@@ -127,9 +127,9 @@ test("regular guide supports Next, Back, durable completion and menu replay", as
   await context.addCookies(await page.context().cookies())
   const other = await context.newPage()
   await other.goto("http://localhost:3100/")
-  await expect(other.locator("header")).toBeVisible()
+  await expect(other.locator("header:visible")).toBeVisible()
   await other
-    .locator("header")
+    .locator("header:visible")
     .getByRole("button", { name: en.userMenu.account, exact: true })
     .click()
   await expect(

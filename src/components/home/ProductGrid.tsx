@@ -7,6 +7,8 @@ import { listingsApi } from "@/lib/api"
 import { getLatestListingsAction } from "@/lib/actions/listings"
 import { useApiQuery } from "@/hooks/use-api-query"
 import { useState } from "react"
+import type { ApiResult } from "@/lib/api/result"
+import type { ListingSummary, PaginatedResponse } from "@/lib/api/schemas"
 import Pagination from "@/components/shared/Pagination"
 import GalleryResults from "@/components/listings/GalleryResults"
 import {
@@ -16,6 +18,7 @@ import {
 import { useTranslations } from "next-intl"
 import Link from "next/link"
 interface ProductGridProps {
+  initialResult?: ApiResult<PaginatedResponse<ListingSummary>>
   title?: string
   subtitle?: string
   limit?: number
@@ -33,22 +36,30 @@ export default function ProductGrid({
   authenticated = false,
   source = "home",
   layout = "card",
+  initialResult,
 }: ProductGridProps) {
   const t = useTranslations()
   const [page, setPage] = useState(1)
-  const { data, loading, error } = useApiQuery(
+  const query = useApiQuery(
     () =>
       source === "latest"
         ? getLatestListingsAction(page - 1, limit)
         : listingsApi.list(page - 1, limit),
     {
       deps: [page, limit, source],
+      enabled: initialResult === undefined || page > 1,
+      initialData: initialResult?.success ? initialResult.data : null,
+      initialLoading: initialResult === undefined,
       loading: false,
       onSuccess(result) {
         if (page > result.totalPages) setPage(Math.max(1, result.totalPages))
       },
     },
   )
+  const data =
+    page === 1 && initialResult?.success ? initialResult.data : query.data
+  const loading = (page !== 1 || initialResult === undefined) && query.loading
+  const error = query.error
   return (
     <section
       id={authenticated || source === "latest" ? "shop" : undefined}

@@ -85,6 +85,7 @@ function normalizeListing(data: ListingResponse): Listing {
 export async function getListingsAction(
   page = 0,
   size = DEFAULT_PAGE_SIZE,
+  deferSessionRefresh = false,
 ): Promise<ApiResult<PaginatedResponse<ListingSummary>>> {
   return runAction(async () => {
     const response = await request<unknown>(
@@ -92,6 +93,7 @@ export async function getListingsAction(
       {},
       "optional",
       false,
+      deferSessionRefresh,
     )
     return paginatedResponseSchema(ListingSummarySchema).parse(response)
   })
@@ -100,6 +102,7 @@ export async function getListingsAction(
 export async function getLatestListingsAction(
   page = 0,
   size = DEFAULT_PAGE_SIZE,
+  deferSessionRefresh = false,
 ): Promise<ApiResult<PaginatedResponse<ListingSummary>>> {
   return runAction(async () =>
     paginatedResponseSchema(ListingSummarySchema).parse(
@@ -108,6 +111,7 @@ export async function getLatestListingsAction(
         {},
         "optional",
         false,
+        deferSessionRefresh,
       ),
     ),
   )
@@ -117,6 +121,7 @@ export async function searchListingsAction(
   filters: Record<string, string>,
   page: number,
   size: number,
+  deferSessionRefresh = false,
 ): Promise<ApiResult<PaginatedResponse<ListingSummary>>> {
   return runAction(async () => {
     const params = new URLSearchParams({
@@ -130,6 +135,7 @@ export async function searchListingsAction(
         {},
         "optional",
         false,
+        deferSessionRefresh,
       ),
     )
   })
@@ -137,6 +143,7 @@ export async function searchListingsAction(
 
 export async function getListingAction(
   id: string,
+  deferSessionRefresh = false,
 ): Promise<ApiResult<Listing>> {
   return runAction(async () => {
     const response = await request<ListingResponse>(
@@ -144,6 +151,7 @@ export async function getListingAction(
       {},
       "optional",
       false,
+      deferSessionRefresh,
     )
     return normalizeListing(response)
   })

@@ -12,6 +12,22 @@ A visitor can discover and search listings and view a public listing detail. Aut
 
 Welcome, signed-in home, latest, search and category pages show up to 40 listings per page. `/welcome` presents discovery content with one masonry gallery sourced from the latest-listings endpoint, with a separate Popular categories section above it using sample rankings and live catalog links. It has no Load more button; its numbered pagination and next-page controls navigate to the matching `/latest` page; `/` adapts to authentication. `/search` and `/categories/[...slugs]` provide filtered browsing. Filters include query, city, category, price range, size, condition, color, contact mode, and gender where supported.
 
+Initial welcome and signed-in home listings are fetched on the server and streamed
+as real listing markup, including titles and detail links, before browser queries
+run. Welcome's popular-category links are server-rendered too. Interactive galleries
+reuse the initial data without refetching page one on mount; pagination keeps its
+existing behavior. Home chooses its authenticated view from server cookies rather
+than hiding all content until a browser authentication check completes.
+
+Session refresh runs alongside page content. Header account controls have their
+own skeleton and retry state; categories have a separate skeleton. Logo, search,
+public links and server-rendered results stay available while either is pending.
+Authenticated browser queries, notifications, invitations and tours wait for session
+bootstrap; favorite mutations are disabled during that wait. Initial public
+listing reads with no access token can render guest results while bootstrap
+refreshes the cookies, then a route refresh reconciles viewer-specific saved state.
+Browser-initiated reads keep their existing token-refresh behavior.
+
 Category URLs use readable paths. Legacy category identifiers and repeated filter parameters are normalized while preserving selections. Parent categories can include descendants. Size options follow the selected category's applicable size groups; changing category preserves compatible sizes and clears incompatible selections.
 
 Multiple values within a filter represent alternatives. The current header city control selects one city and replaces that part of the search; the horizontal filter bar supports multiple cities. Other active filters should survive a header search. The price slider supports an unrestricted maximum and preserves saved high or fractional values. Pagination retains filters and provides a way back from an empty shared page. Filters sit above the listing grid on search, category, and authenticated home pages. The desktop layout has a left column with a giveaway invitation and selling tips for everyone, plus login and registration links for guests. On mobile this sidebar follows the results. Each pill opens its controls, with one dropdown open at a time; Escape or an outside click dismisses it. The color dropdown shows all colors immediately in three columns. Changed filters expose an apply button inside their dropdown, and submission preserves selections from closed dropdowns. The bar wraps on smaller screens.

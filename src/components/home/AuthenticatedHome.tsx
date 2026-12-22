@@ -1,13 +1,13 @@
-"use client"
-
 import HomeHero from "./HomeHero"
 import FilterPanel from "./FilterPanel"
 import BrowseSidebar from "./BrowseSidebar"
-import ProductGrid from "./ProductGrid"
-import { useTranslations } from "next-intl"
+import InitialProductGrid from "./InitialProductGrid"
+import { Suspense } from "react"
+import { ListingGridSkeleton } from "@/components/shared/ListingSkeletons"
+import { getTranslations } from "next-intl/server"
 
-export default function AuthenticatedHome() {
-  const t = useTranslations()
+export default async function AuthenticatedHome() {
+  const t = await getTranslations()
 
   return (
     <div className="space-y-6 sm:space-y-8">
@@ -18,12 +18,14 @@ export default function AuthenticatedHome() {
           <div className="flex min-w-0 flex-1 flex-col gap-6">
             <FilterPanel />
             <div className="flex-1">
-              <ProductGrid
-                title={t("home.authenticated.title")}
-                subtitle={t("home.authenticated.subtitle")}
-                compact
-                authenticated
-              />
+              <Suspense fallback={<ListingGridSkeleton />}>
+                <InitialProductGrid
+                  title={t("home.authenticated.title")}
+                  subtitle={t("home.authenticated.subtitle")}
+                  compact
+                  authenticated
+                />
+              </Suspense>
             </div>
           </div>
         </div>

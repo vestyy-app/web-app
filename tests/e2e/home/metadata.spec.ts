@@ -174,9 +174,9 @@ test("renders warm catalog queries without mounting header category skeletons", 
   ).toBeVisible()
   await page.waitForLoadState("networkidle")
 
-  // The root page mounts its actual header after hydration. Record even
-  // short-lived skeleton nodes, rather than checking only the settled UI.
-  await page.addInitScript(() => {
+  // Record even short-lived category placeholders on client navigation.
+  // Account loading has its own skeleton and is independent of this cache.
+  await page.evaluate(() => {
     const flashes: string[] = []
     Object.assign(window, { catalogSkeletonFlashes: flashes })
     new MutationObserver((records) => {
@@ -190,20 +190,20 @@ test("renders warm catalog queries without mounting header category skeletons", 
               : null)
           if (
             scope &&
-            (node.matches(".skeleton-block") ||
-              node.querySelector(".skeleton-block"))
+            (node.matches("[data-header-categories-loading]") ||
+              node.querySelector("[data-header-categories-loading]"))
           ) {
             flashes.push(scope.tagName)
           }
           for (const section of node.querySelectorAll("header")) {
-            if (section.querySelector(".skeleton-block"))
+            if (section.querySelector("[data-header-categories-loading]"))
               flashes.push(section.tagName)
           }
         }
       }
     }).observe(document, { childList: true, subtree: true })
   })
-  await page.reload()
+  await page.locator('header nav a[href^="/categories/"]').first().click()
   await expect(
     page.locator('header nav a[href^="/categories/"]').first(),
   ).toBeVisible()
@@ -244,4 +244,27 @@ test("category navigation and filters render while cities and sizes are pending"
     release()
   }
   await page.waitForLoadState("networkidle")
+})
+
+test("accepts null nested subCategories from older backends", async ({
+  page,
+}) => {
+  await page.route("**/api/catalog/categories", async (route) => {
+    const response = await route.fetch()
+    const result = await response.json()
+    for (const root of result.data ?? []) {
+      for (const child of root.subCategories ?? []) {
+        child.subCategories = null
+      }
+    }
+    await route.fulfill({ response, json: result })
+  })
+  await page.goto("/")
+  await expect(
+    page.locator('header nav a[href="/categories/women"]').first(),
+  ).toBeVisible()
+  await page.locator('header nav a[href="/categories/women"]').first().click()
+  await expect(
+    page.locator('main nav a[href="/categories/women/dresses"]'),
+  ).toBeVisible()
 })

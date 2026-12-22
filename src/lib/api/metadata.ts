@@ -43,7 +43,11 @@ function metadataReader<T>(
   )
   return Object.assign(
     () => (typeof window === "undefined" ? action() : read()),
-    { getSnapshot: read.getSnapshot, subscribe: read.subscribe },
+    {
+      getSnapshot: read.getSnapshot,
+      subscribe: read.subscribe,
+      sessionIndependent: true,
+    },
   )
 }
 

@@ -11,6 +11,7 @@ import {
 } from "react"
 import { usePathname } from "next/navigation"
 import { useTranslations } from "next-intl"
+import { useSessionState } from "@/components/shared/SessionBootstrap"
 import { isAuthenticated } from "@/lib/auth"
 import {
   getPendingStoreInvitationsAction,
@@ -108,13 +109,16 @@ export default function StoreInvitationsProvider({
   const [pending, setPending] = useState<string | null>(null)
   const [responseError, setResponseError] = useState(false)
   const [dismissed, setDismissed] = useState<string[]>([])
+  const { ready } = useSessionState()
+  const sessionReady = useRef(ready)
+  sessionReady.current = ready
   const generation = useRef(0)
   const session = useRef(0)
   const responding = useRef(false)
   const mounted = useRef(true)
   const refresh = useCallback(async () => {
     const request = ++generation.current
-    if (!isAuthenticated()) {
+    if (!sessionReady.current || !isAuthenticated()) {
       setInvitations([])
       setLoading(false)
       return
@@ -149,7 +153,7 @@ export default function StoreInvitationsProvider({
   }, [])
   useEffect(() => {
     void refresh()
-  }, [pathname, revision, refresh])
+  }, [pathname, revision, refresh, ready])
   useEffect(() => {
     const update = () => void refresh()
     const auth = () => {

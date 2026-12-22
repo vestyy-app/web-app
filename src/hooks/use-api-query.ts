@@ -44,12 +44,14 @@ import {
   type UseApiActionResult,
 } from "@/hooks/use-api-action"
 import type { ApiResult } from "@/lib/api/result"
+import { useSessionState } from "@/components/shared/SessionBootstrap"
 import type { CachedMetadata } from "@/lib/api/metadata-cache"
 
 const emptySnapshot = () => null
 const emptySubscribe = () => () => {}
 
 interface QueryAction<T> extends Partial<CachedMetadata<T>> {
+  sessionIndependent?: boolean
   (): Promise<ApiResult<T>>
 }
 
@@ -66,6 +68,8 @@ export function useApiQuery<T>(
   options: UseApiQueryOptions<T> = {},
 ): UseApiQueryResult<T> {
   const { deps = [], enabled = true, ...actionOptions } = options
+  const { ready } = useSessionState()
+  const sessionReady = ready || action.sessionIndependent === true
   const cachedData = useSyncExternalStore(
     action.subscribe ?? emptySubscribe,
     enabled ? (action.getSnapshot ?? emptySnapshot) : emptySnapshot,
@@ -83,10 +87,10 @@ export function useApiQuery<T>(
   enabledRef.current = enabled
 
   useEffect(() => {
-    if (enabledRef.current) {
+    if (enabledRef.current && sessionReady) {
       void execute()
     }
-  }, deps)
+  }, [...deps, sessionReady])
 
   return {
     ...state,

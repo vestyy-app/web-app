@@ -72,3 +72,22 @@ provides data immediately on client mounts and suppresses catalog skeletons whil
 its async read settles. The server/hydration snapshot remains empty because
 localStorage is browser-only; initial server HTML can still contain skeletons.
 Scheduled refreshes notify mounted consumers so updated catalog data appears.
+
+## Account identity and session bootstrap
+
+`AccountIdentityProvider` shares one `/api/account/identity` GET between the header
+and Faro. The endpoint reads the authenticated personal profile and, when selected,
+the authorized current store in parallel. It returns only the header display fields
+and normalized telemetry IDs. Backend calls retain request IDs; personal profile
+reads omit store context. The response is `private, no-store`, and the browser
+keeps it only in the mounted provider. Auth/store changes immediately invalidate
+it; old asynchronous results cannot restore a previous identity. In-flight reads
+are shared across effect replays. Failed reads expose a header retry.
+
+Server `readAccountIdentity` uses React's request-scoped cache, never a shared
+cross-user cache. Existing header/telemetry actions delegate to that same reader.
+`useApiQuery` waits for session readiness except for explicitly session-independent
+public catalog queries. Session bootstrap always renders page content and refreshes
+viewer data after successful cookie renewal. Initial server listing actions may
+explicitly defer missing-token refresh for their public reads; subsequent browser
+reads retain normal refresh behavior. Authenticated listing reads remain uncached.

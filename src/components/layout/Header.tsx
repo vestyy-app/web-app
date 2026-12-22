@@ -22,14 +22,11 @@ import HeaderActions from "@/components/layout/HeaderActions"
 import UserDropdown from "@/components/layout/UserDropdown"
 import LanguageSwitcher from "@/components/layout/LanguageSwitcher"
 import StoreSwitcher from "./StoreSwitcher"
-import { getHeaderIdentityAction } from "@/lib/actions/auth"
+import { useAccountIdentity } from "@/components/shared/AccountIdentityProvider"
+import { useSessionState } from "@/components/shared/SessionBootstrap"
+import { readAccountDisplayName } from "@/lib/auth"
 import { profileApi } from "@/lib/api"
 import { useApiQuery } from "@/hooks/use-api-query"
-import {
-  isAuthenticated as hasAuthSession,
-  readAccountDisplayName,
-} from "@/lib/auth"
-import type { AccountDisplayName } from "@/lib/api/schemas"
 import { useTranslations } from "next-intl"
 import Link from "next/link"
 import Image from "next/image"
@@ -37,7 +34,10 @@ import { HugeiconsIcon } from "@hugeicons/react"
 import { getCategoryIcon } from "@/lib/category-icons"
 import { categoryHref } from "@/lib/category-utils"
 import HeaderSearch from "@/components/layout/HeaderSearch"
-import { HeaderNavSkeleton } from "@/components/layout/HeaderSkeletons"
+import {
+  HeaderNavSkeleton,
+  HeaderUserSkeleton,
+} from "@/components/layout/HeaderSkeletons"
 
 interface HeaderProps {
   searchQuery?: string
@@ -64,16 +64,12 @@ export default function Header({
   )
   const [citySelectorOpen, setCitySelectorOpen] = useState(false)
   const citySelectorRef = useRef<HTMLDivElement>(null)
-  const [isAuthenticated, setIsAuthenticated] = useState(false)
-  const [displayName, setDisplayName] = useState<AccountDisplayName>()
+  const { authenticated: isAuthenticated } = useSessionState()
+  const account = useAccountIdentity()
+  const identity = account.data?.header
+  const displayName = readAccountDisplayName() ?? identity?.displayName
   const mobileMenuRef = useRef<HTMLDialogElement>(null)
   const { openNotifications } = useNotificationsPanel()
-
-  const identity = useApiQuery(getHeaderIdentityAction, {
-    enabled: isAuthenticated,
-    deps: [isAuthenticated],
-    loading: false,
-  })
 
   const citiesQuery = useApiQuery(profileApi.getCities, {
     critical: true,
@@ -84,29 +80,10 @@ export default function Header({
     loading: false,
   })
 
-  useEffect(() => {
-    const refreshStores = () => {
-      void identity.refetch()
-    }
-    window.addEventListener("vestyy:stores-changed", refreshStores)
-    return () =>
-      window.removeEventListener("vestyy:stores-changed", refreshStores)
-  }, [identity.refetch])
   const cities = citiesQuery.data ?? []
   const selectedCity = cities.find((city) => city.id === selectedCityId)
   const categories = categoriesQuery.data ?? []
   const loading = categoriesQuery.loading
-
-  useEffect(() => {
-    const updateAuthentication = () => {
-      setIsAuthenticated(hasAuthSession())
-      setDisplayName(readAccountDisplayName())
-    }
-    updateAuthentication()
-    window.addEventListener("vestio:auth-changed", updateAuthentication)
-    return () =>
-      window.removeEventListener("vestio:auth-changed", updateAuthentication)
-  }, [])
 
   useEffect(() => {
     let previous: boolean | undefined
@@ -272,9 +249,12 @@ export default function Header({
 
         <HeaderActions
           authenticated={isAuthenticated}
-          accountType={identity.data?.accountType}
-          activeStore={isAuthenticated ? identity.data?.activeStore : null}
-          activeIdentity={identity.data?.storeName ?? undefined}
+          accountLoading={account.loading}
+          accountError={account.error}
+          onAccountRetry={account.refetch}
+          accountType={identity?.accountType}
+          activeStore={isAuthenticated ? identity?.activeStore : null}
+          activeIdentity={identity?.storeName ?? undefined}
           searchFocused={searchFocused}
           displayName={displayName}
           mobileOpen={mobileOpen}
@@ -414,11 +394,17 @@ export default function Header({
           </div>
           <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pt-5 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
             <div className="mb-5 flex items-center gap-3 border-b border-primary/8 pb-4">
-              {isAuthenticated ? (
+              {account.loading ? (
+                <HeaderUserSkeleton />
+              ) : account.error ? (
+                <button type="button" onClick={account.refetch}>
+                  {t("favorites.retry")}
+                </button>
+              ) : isAuthenticated ? (
                 <UserDropdown
                   displayName={displayName}
-                  accountType={identity.data?.accountType}
-                  activeStore={identity.data?.activeStore}
+                  accountType={identity?.accountType}
+                  activeStore={identity?.activeStore}
                   inline
                 />
               ) : (
@@ -431,9 +417,9 @@ export default function Header({
                 </Link>
               )}
             </div>
-            {isAuthenticated && (
+            {isAuthenticated && !account.loading && (
               <StoreSwitcher
-                activeIdentity={identity.data?.storeName ?? undefined}
+                activeIdentity={identity?.storeName ?? undefined}
                 inline
               />
             )}
@@ -499,7 +485,9 @@ export default function Header({
               />
             </div>
             <div className="grid grid-cols-2 gap-2 text-sm font-semibold">
-              {isAuthenticated ? (
+              {account.loading ? (
+                <HeaderUserSkeleton />
+              ) : isAuthenticated && !account.error ? (
                 <>
                   <OffersLink menu onNavigate={() => setMobileOpen(false)} />
                   <MessagesLink menu onNavigate={() => setMobileOpen(false)} />

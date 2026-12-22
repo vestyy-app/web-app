@@ -104,3 +104,11 @@ The pagination browser suite verifies inline saved status after loading 120
 listings, save/unsave without any separate favorite read and full Favorites-page
 pagination. The mock's authenticated `GET /__test/favorites` exposes per-account
 favorite read calls for these assertions.
+
+`tests/e2e/home/initial-render.spec.ts` checks actual server-rendered listing HTML
+and category links, absence of an extra welcome listing Server Action, public
+content during delayed/rejected session refresh, independent header account and
+category skeletons on mobile/desktop, one shared identity GET and local retry.
+Pagination, account switching and Regular/Pro tour suites cover the related flows.
+When inspecting streamed pages, scope locators to visible header/page trees;
+Next.js can retain hidden trees during transitions.

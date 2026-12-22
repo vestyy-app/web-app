@@ -277,8 +277,8 @@ async function SearchPageResults({
         }
   const [result, t] = await Promise.all([
     source === "latest"
-      ? getLatestListingsAction(page, pageSize)
-      : searchListingsAction(source, page, pageSize),
+      ? getLatestListingsAction(page, pageSize, true)
+      : searchListingsAction(source, page, pageSize, true),
     getTranslations(),
   ])
 

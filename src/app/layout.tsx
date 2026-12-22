@@ -7,6 +7,7 @@ import { getLocale, getTranslations } from "next-intl/server"
 import NotificationProvider from "@/components/shared/NotificationProvider"
 import GlobalLoadingProvider from "@/components/shared/GlobalLoadingProvider"
 import SessionBootstrap from "@/components/shared/SessionBootstrap"
+import AccountIdentityProvider from "@/components/shared/AccountIdentityProvider"
 import TelemetryIdentity from "@/components/shared/TelemetryIdentity"
 import RealtimeProvider from "@/components/shared/RealtimeProvider"
 import ChatPanelProvider from "@/components/chats/ChatPanelProvider"
@@ -59,9 +60,9 @@ export default async function RootLayout({
 }) {
   const locale = (await getLocale()) as Locale
   const cookieStore = await cookies()
+  const authenticated = cookieStore.get(AUTH_INDICATOR_COOKIE)?.value === "1"
   const needsRefresh =
-    cookieStore.get(AUTH_INDICATOR_COOKIE)?.value === "1" &&
-    !cookieStore.get(AUTH_TOKEN_COOKIE)?.value
+    authenticated && !cookieStore.get(AUTH_TOKEN_COOKIE)?.value
 
   return (
     <html lang={locale} dir={localeDirection(locale)}>
@@ -76,17 +77,22 @@ export default async function RootLayout({
                   <OffersPanelProvider>
                     <NotificationsPanelProvider>
                       <NotificationProvider>
-                        <SessionBootstrap needsRefresh={needsRefresh}>
-                          <TelemetryIdentity />
-                          <RealtimeProvider>
-                            <StoreInvitationsProvider>
-                              <FirstVisitTour />
-                              {children}
-                              <ChatDrawer />
-                              <OffersDrawer />
-                              <NotificationsDrawer />
-                            </StoreInvitationsProvider>
-                          </RealtimeProvider>
+                        <SessionBootstrap
+                          needsRefresh={needsRefresh}
+                          initialAuthenticated={authenticated}
+                        >
+                          <AccountIdentityProvider>
+                            <TelemetryIdentity />
+                            <RealtimeProvider>
+                              <StoreInvitationsProvider>
+                                <FirstVisitTour />
+                                {children}
+                                <ChatDrawer />
+                                <OffersDrawer />
+                                <NotificationsDrawer />
+                              </StoreInvitationsProvider>
+                            </RealtimeProvider>
+                          </AccountIdentityProvider>
                         </SessionBootstrap>
                       </NotificationProvider>
                     </NotificationsPanelProvider>

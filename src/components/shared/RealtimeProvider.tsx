@@ -22,6 +22,7 @@ import {
   markNotificationReadAction,
   markAllNotificationsReadAction,
 } from "@/lib/actions/notifications"
+import { useSessionState } from "./SessionBootstrap"
 import { isAuthenticated } from "@/lib/auth"
 import { resolveRealtimeEvent } from "@/lib/events/realtime-event-resolver"
 import { useNotifications } from "@/components/shared/NotificationProvider"
@@ -99,6 +100,9 @@ export default function RealtimeProvider({
 }: {
   children: ReactNode
 }) {
+  const { ready } = useSessionState()
+  const sessionReady = useRef(ready)
+  sessionReady.current = ready
   const { notify } = useNotifications()
   const resolveToast = useEventToastResolver()
   const toastResolver = useRef(resolveToast)
@@ -134,7 +138,11 @@ export default function RealtimeProvider({
     promise: Promise<void>
   } | null>(null)
   const loadInitial = useCallback(() => {
-    if (!isAuthenticated() || initialized.current === session.current)
+    if (
+      !sessionReady.current ||
+      !isAuthenticated() ||
+      initialized.current === session.current
+    )
       return Promise.resolve()
     if (initializing.current?.session === session.current)
       return initializing.current.promise
@@ -230,7 +238,7 @@ export default function RealtimeProvider({
       ++session.current
       ++request.current
     }
-  }, [loadInitial])
+  }, [loadInitial, ready])
 
   const receive = useCallback(
     (event: RealtimeEvent) => {
@@ -420,11 +428,13 @@ export default function RealtimeProvider({
         markOffersRead,
       }}
     >
-      <RealtimeListener
-        onEvent={receive}
-        onSessionChanged={reset}
-        onSubscribed={subscribed}
-      />
+      {ready && (
+        <RealtimeListener
+          onEvent={receive}
+          onSessionChanged={reset}
+          onSubscribed={subscribed}
+        />
+      )}
       <ChatEventsContext.Provider
         value={{
           ...chatEvents,

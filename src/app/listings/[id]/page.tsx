@@ -43,7 +43,7 @@ export default async function ListingPage({
   if (!id) notFound()
 
   const [result, t, format, cookieStore, categories] = await Promise.all([
-    getListingAction(id),
+    getListingAction(id, true),
     getTranslations(),
     getFormatter(),
     cookies(),

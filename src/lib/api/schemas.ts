@@ -130,7 +130,7 @@ export interface Category {
   parentId?: string | null
   sizeGroupId?: string | null
   sizeGroup?: SizeGroup | null
-  subCategories?: Category[]
+  subCategories?: Category[] | null
 }
 
 export const CategorySchema: z.ZodType<Category> = z.lazy(() =>
@@ -142,7 +142,7 @@ export const CategorySchema: z.ZodType<Category> = z.lazy(() =>
     parentId: z.string().nullish(),
     sizeGroupId: z.string().nullish(),
     sizeGroup: SizeGroupSchema.nullish(),
-    subCategories: z.array(CategorySchema).optional(),
+    subCategories: z.array(CategorySchema).nullish(),
   }),
 )
 

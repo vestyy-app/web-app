@@ -32,6 +32,7 @@ import {
   SignupInputSchema,
   UserProfileSchema,
 } from "@/lib/api/schemas"
+import { readAccountIdentity } from "@/lib/api/account-identity"
 import { parseInput } from "@/lib/api/validation"
 
 export async function loginAction(
@@ -189,36 +190,5 @@ export async function getHeaderAccountTypeAction() {
 }
 
 export async function getHeaderIdentityAction() {
-  return runAction(async () => {
-    const cookieStore = await cookies()
-    if (cookieStore.get(AUTH_INDICATOR_COOKIE)?.value !== "1") return null
-    const storeId = cookieStore.get(AUTH_STORE_ID_COOKIE)?.value
-    const accountType =
-      cookieStore.get(AUTH_ACCOUNT_TYPE_COOKIE)?.value === "PRO"
-        ? "PRO" as const
-        : "REGULAR" as const
-    if (!storeId)
-      return {
-        accountType,
-        storeName: null,
-        storeId: null,
-        storeRole: null,
-        activeStore: null,
-      }
-    const store = z
-      .object({
-        shopName: z.string(),
-        slug: z.string(),
-        profileImageKey: z.string().nullish(),
-        role: z.enum(["OWNER", "MANAGER"]),
-      })
-      .parse(await request("/api/account/stores/current"))
-    return {
-      accountType,
-      storeName: store.shopName,
-      storeId,
-      storeRole: store.role,
-      activeStore: store,
-    }
-  })
+  return runAction(async () => (await readAccountIdentity()).header)
 }

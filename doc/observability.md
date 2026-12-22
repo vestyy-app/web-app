@@ -60,8 +60,10 @@ the token or authorize store access. Backend MDC remains authoritative. Malforme
 or missing token subjects produce no identity attributes, including store identity.
 Only IDs are extracted; tokens, email addresses and names are not telemetry fields.
 
-After session bootstrap, the browser reads an authenticated profile and validates
-the selected store through a Server Action. Faro user metadata contains `id` and
+After session bootstrap, the header and Faro share one private, uncached
+`/api/account/identity` GET. It reads an authenticated profile and validates
+the selected store through backend-authorized reads in parallel. Faro user metadata
+contains `id` and
 `attributes.userId`/`attributes.storeId`, applying to subsequent browser logs,
 errors, events and measurements. Browser spans also carry `userId`/`storeId`
 captured when the span starts. Early events can remain anonymous while identity

@@ -1,5 +1,6 @@
 "use client"
 
+import { useSessionState } from "@/components/shared/SessionBootstrap"
 import { DEFAULT_PAGE_SIZE } from "@/lib/pagination"
 import { useRef, useState } from "react"
 import { useTranslations } from "next-intl"
@@ -14,6 +15,7 @@ export function useFavorites(
   enabled = true,
   visibleListings?: readonly (Listing | ListingSummary)[],
 ) {
+  const { ready } = useSessionState()
   const t = useTranslations("favorites")
   const { notify } = useNotifications()
   const [listings, setListings] = useState<ListingSummary[]>([])
@@ -66,6 +68,7 @@ export function useFavorites(
 
   async function toggle(listing: Listing | ListingSummary) {
     if (
+      !ready ||
       !enabled ||
       (!inline && (!query.data || query.loading || query.error)) ||
       saving.current
@@ -102,7 +105,7 @@ export function useFavorites(
     loading: query.loading,
     error: query.error,
     refetch: query.refetch,
-    saving: mutation.loading,
+    saving: mutation.loading || !ready,
     toggle,
   }
 }

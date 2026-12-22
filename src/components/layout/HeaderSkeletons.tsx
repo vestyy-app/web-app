@@ -2,12 +2,25 @@ import Skeleton, { SkeletonGroup } from "@/components/shared/Skeleton"
 
 export function HeaderNavSkeleton() {
   return (
-    <div className="flex h-12 min-w-0 flex-1 items-center gap-8 overflow-x-hidden">
-      <Skeleton className="h-4 w-32" />
-      {[...Array(6)].map((_, i) => (
-        <Skeleton key={i} className="h-4 w-20" />
-      ))}
-    </div>
+    <SkeletonGroup className="flex h-12 min-w-0 flex-1 items-center gap-8 overflow-x-hidden">
+      <span data-header-categories-loading className="flex gap-8">
+        <Skeleton className="h-4 w-32" />
+        {[...Array(6)].map((_, i) => (
+          <Skeleton key={i} className="h-4 w-20" />
+        ))}
+      </span>
+    </SkeletonGroup>
+  )
+}
+
+export function HeaderUserSkeleton() {
+  return (
+    <SkeletonGroup className="flex h-11 items-center gap-2">
+      <span data-header-user-loading className="flex items-center gap-2">
+        <Skeleton className="size-10 rounded-full" />
+        <Skeleton className="hidden h-9 w-24 rounded-full lg:block" />
+      </span>
+    </SkeletonGroup>
   )
 }
 

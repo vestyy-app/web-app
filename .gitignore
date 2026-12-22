@@ -124,3 +124,6 @@ tests/helpers/*
 
 # Generated walkthrough renders and raw reference screenshots.
 /output/
+
+# Server-rendered discovery and independent header loading regressions.
+!tests/e2e/home/initial-render.spec.ts

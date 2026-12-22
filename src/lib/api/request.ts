@@ -106,6 +106,7 @@ export async function request<T>(
   options: RequestInit = {},
   includeAuth: boolean | "optional" = true,
   includeStore = true,
+  deferSessionRefresh = false,
 ): Promise<T> {
   if (!includeAuth) return requestOnce<T>(endpoint, options)
 
@@ -127,6 +128,9 @@ export async function request<T>(
   let accessToken = cookieStore.get(AUTH_TOKEN_COOKIE)?.value
 
   try {
+    if (!accessToken && includeAuth === "optional" && deferSessionRefresh) {
+      return requestOnce<T>(endpoint, options)
+    }
     if (!accessToken && refreshToken) {
       accessToken = await refreshAccessToken(
         cookieStore,

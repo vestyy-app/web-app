@@ -32,7 +32,7 @@ Use `src/components/shared/Spinner.tsx` for loading indicators and the shared `B
   Dedicated logger/telemetry test suites are omitted at the user's request.
 - Keep store schemas, mock API behavior and shared-core invitation fixtures aligned. Update this context and the relevant guides when contracts change.
 
-- Categories use API `code`/`slug`; keep `src/i18n/categories.json` aligned with backend Liquibase catalog data. Render localized labels from codes and build links from explicit slugs. Preserve legacy French category redirects and filter queries.
+- Categories use API `code`/`slug`; keep `src/i18n/categories.json` aligned with backend Liquibase catalog data. Render localized labels from codes and build links from explicit slugs. Preserve legacy French category redirects and filter queries. `CategorySchema` accepts `null` as well as omitted/empty `subCategories` so older backends cannot break catalog parsing.
 - Giveaway counts use the optional personal profile field `monthlyGiveawayEntries`. Keep campaign details in `src/constants/giveaway.ts` and never infer entries from listings.
 
 - Public catalog results are cached before per-request headers are generated;
@@ -46,3 +46,17 @@ Use `src/components/shared/Spinner.tsx` for loading indicators and the shared `B
   warm client mounts bypass skeletons and scheduled refreshes update mounted UI.
   Keep the server snapshot empty for hydration consistency.
   See `doc/api/API_LAYER.md`; never persist account/store data in this cache.
+
+- Welcome and signed-in home initial listings are streamed from Server Components;
+  welcome popular-category links also exist in server HTML. ProductGrid consumes
+  initial results without a page-one mount refetch. Keep public SEO markup and
+  existing pagination/liked contracts intact.
+- SessionBootstrap renders page content while renewing cookies. Header user
+  controls and categories have independent skeletons. Private browser queries,
+  realtime, invitations and tours wait for session readiness; catalogs do not.
+  Initial public server listing reads may defer missing-token refresh and reconcile
+  viewer state through a route refresh after bootstrap. Browser reads retain refresh.
+- AccountIdentityProvider shares one private no-store identity GET for header/Faro;
+  profile/current-store reads run in parallel and remain backend-authorized.
+  Keep identity only in the mounted provider, clear it on auth/store changes and
+  ignore stale replies. Server memoization is request-scoped, never cross-user.

@@ -41,7 +41,9 @@
     "next-env.d.ts",
     ".next/dev/types/**/*.ts",
     ".next/e2e/types/**/*.ts",
-    ".next/e2e/dev/types/**/*.ts"
+    ".next/e2e/dev/types/**/*.ts",
+    ".next/performance-check/types/**/*.ts",
+    ".next/performance-check/dev/types/**/*.ts"
   ],
   "exclude": [
     "node_modules"
