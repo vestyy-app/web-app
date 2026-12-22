@@ -26,7 +26,7 @@ if (process.env.NODE_ENV === "production" && !faro.config) {
         name: BROWSER_APP_NAME,
         namespace: TELEMETRY_NAMESPACE,
         version: WEB_VERSION,
-        environment: "production",
+        environment: "prod",
       },
       sessionTracking: {
         samplingRate: 0.8,
