@@ -3,23 +3,15 @@
 import { useMetadataLabel } from "@/hooks/use-metadata-label"
 import { useState, useEffect, useRef } from "react"
 import {
-  MessageIcon,
   ArrowIcon,
   ChevronIcon,
   PinIcon,
   CloseIcon,
-  BellIcon,
-  ListIcon,
 } from "@/components/shared/Icons"
-import {
-  BellIcon as AnimatedBellIcon,
-  MessagesIcon as AnimatedMessagesIcon,
-} from "iconimotion"
+import { MessagesIcon as AnimatedMessagesIcon } from "iconimotion"
 import { useNotificationsPanel } from "@/components/notifications/NotificationsPanelProvider"
-import MessagesLink from "@/components/layout/MessagesLink"
-import OffersLink from "@/components/layout/OffersLink"
 import HeaderActions from "@/components/layout/HeaderActions"
-import UserDropdown from "@/components/layout/UserDropdown"
+import MobileAccountMenu from "@/components/layout/MobileAccountMenu"
 import LanguageSwitcher from "@/components/layout/LanguageSwitcher"
 import StoreSwitcher from "./StoreSwitcher"
 import { useAccountIdentity } from "@/components/shared/AccountIdentityProvider"
@@ -277,9 +269,9 @@ export default function Header({
             >
               <Link
                 href="/latest"
-                className="flex h-full items-center gap-2 border-e border-primary/10 pe-3 text-deep-accent sm:pe-4"
+                className="hidden h-full items-center gap-2 border-e border-primary/10 pe-3 text-deep-accent sm:pe-4 lg:flex"
               >
-                <ListIcon className="h-4 w-4" /> {t("header.allCategories")}
+                {t("header.allCategories")}
               </Link>
               {categories.map((parent, index) => (
                 <div
@@ -348,7 +340,7 @@ export default function Header({
               ))}
             </nav>
           )}
-          <LanguageSwitcher className="shrink-0 border-s border-primary/10 ps-3 sm:ps-5" />
+          <LanguageSwitcher className="hidden shrink-0 border-s border-primary/10 ps-3 sm:ps-5 lg:block" />
         </div>
       </div>
 
@@ -380,7 +372,7 @@ export default function Header({
                 className="h-auto w-28"
               />
             </Link>
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-1.5">
               <LanguageSwitcher />
               <button
                 type="button"
@@ -393,7 +385,14 @@ export default function Header({
             </div>
           </div>
           <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pt-5 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
-            <div className="mb-5 flex items-center gap-3 border-b border-primary/8 pb-4">
+            {isAuthenticated && !account.loading && (
+              <StoreSwitcher
+                activeIdentity={identity?.storeName ?? undefined}
+                displayName={displayName}
+                inline
+              />
+            )}
+            <div className="mb-5">
               {account.loading ? (
                 <HeaderUserSkeleton />
               ) : account.error ? (
@@ -401,178 +400,42 @@ export default function Header({
                   {t("favorites.retry")}
                 </button>
               ) : isAuthenticated ? (
-                <UserDropdown
+                <MobileAccountMenu
                   displayName={displayName}
                   accountType={identity?.accountType}
                   activeStore={identity?.activeStore}
-                  inline
+                  onNavigate={() => setMobileOpen(false)}
+                  onOpenNotifications={openNotifications}
                 />
               ) : (
-                <Link
-                  href="/auth"
-                  onClick={() => setMobileOpen(false)}
-                  className="w-full px-4 py-3 text-center text-sm font-bold transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-accent"
-                >
-                  {t("header.login")}
-                </Link>
-              )}
-            </div>
-            {isAuthenticated && !account.loading && (
-              <StoreSwitcher
-                activeIdentity={identity?.storeName ?? undefined}
-                inline
-              />
-            )}
-            <Link
-              data-tour="sell"
-              href={isAuthenticated ? "/listings/new" : "/auth?mode=register"}
-              className="mb-5 block rounded-full bg-accent px-5 py-3.5 text-center text-sm font-bold text-white transition hover:brightness-95 focus-visible:outline-2 focus-visible:outline-accent"
-            >
-              {t(isAuthenticated ? "header.sell" : "header.createAccount")}
-            </Link>
-            <div className="mb-5 flex flex-col gap-3">
-              <div className="relative" ref={citySelectorRef}>
-                <button
-                  onClick={() => setCitySelectorOpen(!citySelectorOpen)}
-                  className="flex h-12 w-full items-center justify-between rounded-xl border border-black/15 bg-white px-4 text-sm font-bold"
-                >
-                  <span className="flex items-center gap-2">
-                    <PinIcon className="h-4 w-4 text-accent" />
-                    {selectedCity
-                      ? label(selectedCity.name)
-                      : t("header.allCities")}
-                  </span>
-                  <ChevronIcon
-                    className={`h-4 w-4 transition ${
-                      citySelectorOpen ? "rotate-180" : ""
-                    }`}
-                  />
-                </button>
-
-                {citySelectorOpen && (
-                  <div className="mt-2 max-h-60 overflow-y-auto rounded-xl border border-black/10 bg-white py-2 shadow-lg">
-                    <button
-                      onClick={() => {
-                        setSelectedCityId("")
-                        setCitySelectorOpen(false)
-                      }}
-                      className="flex w-full items-center px-4 py-2.5 text-sm hover:bg-deep-accent/5"
-                    >
-                      {t("header.allCities")}
-                    </button>
-                    {cities.map((city) => (
-                      <button
-                        key={city.id}
-                        onClick={() => {
-                          setSelectedCityId(city.id)
-                          setCitySelectorOpen(false)
-                        }}
-                        className="flex w-full items-center px-4 py-2.5 text-sm hover:bg-deep-accent/5"
-                      >
-                        {label(city.name)}
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
-
-              <HeaderSearch
-                initialQuery={searchQuery}
-                filters={activeSearchFilters}
-                categoryId={searchCategoryId}
-                action={searchAction}
-                mobile
-              />
-            </div>
-            <div className="grid grid-cols-2 gap-2 text-sm font-semibold">
-              {account.loading ? (
-                <HeaderUserSkeleton />
-              ) : isAuthenticated && !account.error ? (
-                <>
-                  <OffersLink menu onNavigate={() => setMobileOpen(false)} />
-                  <MessagesLink menu onNavigate={() => setMobileOpen(false)} />
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setMobileOpen(false)
-                      openNotifications()
-                    }}
-                    className="col-span-2 flex items-center gap-3 rounded-2xl border border-primary/8 bg-white px-4 py-4 text-start"
+                <div className="flex flex-col gap-3 border-b border-primary/8 pb-4">
+                  <Link
+                    href="/auth"
+                    onClick={() => setMobileOpen(false)}
+                    className="w-full rounded-xl border border-primary/10 px-4 py-3 text-center text-sm font-bold transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-accent"
                   >
-                    <AnimatedBellIcon size={20} />
-                    {t("notifications.title")}
-                  </button>
-                </>
-              ) : (
-                <Link
-                  href="/search"
-                  onClick={() => setMobileOpen(false)}
-                  className="col-span-2 flex items-center gap-3 rounded-2xl border border-primary/8 bg-background/50 px-4 py-4"
-                >
-                  <AnimatedMessagesIcon size={20} className="text-primary/60" />
-                  {t("header.buy")}
-                </Link>
+                    {t("header.login")}
+                  </Link>
+                  <Link
+                    href="/auth?mode=register"
+                    onClick={() => setMobileOpen(false)}
+                    className="w-full rounded-xl bg-accent px-4 py-3 text-center text-sm font-bold text-white transition-colors hover:brightness-95 focus-visible:outline-2 focus-visible:outline-accent"
+                  >
+                    {t("header.createAccount")}
+                  </Link>
+                </div>
               )}
             </div>
-            <nav
-              data-tour="browse"
-              aria-label={t("header.categoriesAria")}
-              className="mt-6 border-t border-primary/8 pt-5"
-            >
+            {(!isAuthenticated || account.loading || account.error) && (
               <Link
-                href="/latest"
-                className="mb-1 flex flex-row rtl:flex-row-reverse items-center justify-between text-sm font-black text-deep-accent"
+                href="/search"
+                onClick={() => setMobileOpen(false)}
+                className="flex items-center gap-3 rounded-2xl border border-primary/8 bg-background/50 px-4 py-4 text-sm font-semibold"
               >
-                <span className="flex items-center gap-2.5">
-                  <ListIcon className="h-4 w-4" />
-                  {t("header.allCategories")}
-                </span>
-                <ArrowIcon className="h-4 w-4" />
+                <AnimatedMessagesIcon size={20} className="text-primary/60" />
+                {t("header.buy")}
               </Link>
-              {loading ? (
-                <HeaderNavSkeleton />
-              ) : (
-                categories.map((parent) => (
-                  <details
-                    key={parent.id}
-                    className="border-b border-primary/8"
-                  >
-                    <summary className="cursor-pointer py-4 text-sm font-bold">
-                      {label(parent.code)}
-                    </summary>
-                    <div className="flex flex-col gap-1 pb-4 ps-4 text-[13px]">
-                      <Link
-                        href={categoryHref(parent)}
-                        className="rounded-lg px-3 py-2.5 font-bold text-deep-accent"
-                      >
-                        {label(parent.code)}
-                      </Link>
-                      {parent.subCategories?.map((child) => (
-                        <Link
-                          key={child.id}
-                          href={categoryHref(parent, child)}
-                          className="group/item flex flex-row rtl:flex-row-reverse items-center justify-between rounded-lg px-3 py-2.5 hover:bg-white"
-                        >
-                          <SubcategoryLabel
-                            code={child.code}
-                            name={label(child.code)}
-                          />
-                          <ArrowIcon className="h-3 w-3 text-black/20 transition-colors group-hover/item:text-black" />
-                        </Link>
-                      ))}
-                      <Link
-                        key={`show-all-${parent.id}`}
-                        href={categoryHref(parent)}
-                        className="group/item flex flex-row rtl:flex-row-reverse items-center justify-between rounded-lg px-3 py-2.5 font-bold text-deep-accent hover:bg-white"
-                      >
-                        {t("header.showAll")}
-                        <ArrowIcon className="h-3 w-3 transition-colors group-hover/item:text-black" />
-                      </Link>
-                    </div>
-                  </details>
-                ))
-              )}
-            </nav>
+            )}
           </div>
         </dialog>
       )}

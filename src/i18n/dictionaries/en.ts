@@ -68,8 +68,8 @@ const en: Dictionary = {
     seeMore: "See more",
   },
   header: {
-    stores: "Stores",
-    switchStore: "Switch store",
+    stores: "Account",
+    switchStore: "Change account",
     createAccount: "Create account",
     banner: "Shop locally • Chat directly • No delivery fees",
     homeAria: "Vestyy home",
@@ -768,10 +768,10 @@ const en: Dictionary = {
     },
   },
   accountSwitch: {
-    title: "Switch account?",
+    title: "Change account?",
     description:
       "You’re switching from <account>{current}</account> to <account>{target}</account>. <impact>You’ll act as <account>{target}</account> for all marketplace actions, including listings, offers and messages, until you switch again.</impact>",
-    confirm: "Switch account",
+    confirm: "Change account",
     error: "Could not switch accounts. Please try again.",
   },
   proOnboarding: {

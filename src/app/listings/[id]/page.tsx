@@ -153,28 +153,32 @@ export default async function ListingPage({
         </Breadcrumb>
 
         <article className="grid items-stretch md:grid-cols-[1.2fr_1fr] md:gap-6 lg:gap-8">
-          <div className="min-w-0 self-start">
-            <ListingGallery
-              key={listing.id}
-              listing={{
-                id: listing.id,
-                assetKeys: listing.assetKeys,
-                image: listing.image,
-                imageUrls: listing.imageUrls,
-                status: listing.status,
-              }}
-              title={listing.title}
-            />
-            <ListingRelatedSection
-              key={`suggestions-${listing.id}`}
-              listingId={listing.id}
-              kind="suggestions"
-              authenticated={authenticated}
-            />
+          <div className="min-w-0 self-start max-md:contents">
+            <div className="max-md:-mx-5">
+              <ListingGallery
+                key={listing.id}
+                listing={{
+                  id: listing.id,
+                  assetKeys: listing.assetKeys,
+                  image: listing.image,
+                  imageUrls: listing.imageUrls,
+                  status: listing.status,
+                }}
+                title={listing.title}
+              />
+            </div>
+            <div className="max-md:order-3">
+              <ListingRelatedSection
+                key={`suggestions-${listing.id}`}
+                listingId={listing.id}
+                kind="suggestions"
+                authenticated={authenticated}
+              />
+            </div>
           </div>
 
-          <div className="min-w-0 self-start">
-            <div className="min-w-0 self-start rounded-3xl border border-black/10 bg-white px-5 pt-4 pb-5 max-md:mt-8 sm:px-6 sm:pb-6 lg:px-8 lg:pt-6 lg:pb-8">
+          <div className="min-w-0 self-start max-md:order-2">
+            <div className="min-w-0 self-start rounded-3xl border border-black/10 bg-white px-5 pt-4 pb-5 max-md:-mx-5 max-md:mt-6 max-md:rounded-none max-md:border-x-0 sm:px-6 sm:pb-6 lg:px-8 lg:pt-6 lg:pb-8">
               <div className="mb-2 flex flex-wrap items-center gap-2 empty:hidden">
                 {listing.status === "SOLD" && (
                   <span className="rounded-full bg-primary px-3 py-1 text-sm font-bold text-white">

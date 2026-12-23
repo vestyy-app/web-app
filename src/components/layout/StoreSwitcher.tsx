@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState } from "react"
 import Link from "next/link"
 import { useTranslations } from "next-intl"
 import {
+  ArrowLeftRight,
   Check,
   Eye,
   ChevronDown,
@@ -27,12 +28,15 @@ import {
 import { callApi } from "@/lib/api/call"
 import { getProUpgradeHref } from "@/lib/pro-upgrade"
 import { storeProfileHref } from "@/lib/store-profile"
+import type { AccountDisplayName } from "@/lib/api/schemas"
 
 export default function StoreSwitcher({
   activeIdentity,
+  displayName,
   inline = false,
 }: {
   activeIdentity?: string
+  displayName?: AccountDisplayName
   inline?: boolean
 }) {
   const t = useTranslations()
@@ -78,6 +82,11 @@ export default function StoreSwitcher({
   }, [])
   const data = setup.data
   const busy = pending !== undefined
+  const personalName =
+    [displayName?.firstName, displayName?.lastName]
+      .filter(Boolean)
+      .join(" ")
+      .trim() || t("proOnboarding.personalAccount")
 
   useEffect(() => {
     if (!open) {
@@ -182,8 +191,8 @@ export default function StoreSwitcher({
             inline ? "w-full justify-center" : ""
           }`}
         >
-          <Store className="size-5 shrink-0" aria-hidden="true" />
-          <span>{t("header.stores")}</span>
+          <ArrowLeftRight className="size-5 shrink-0" aria-hidden="true" />
+          <span>{t("header.switchStore")}</span>
           {activeIdentity && (
             <span className="hidden max-w-36 truncate text-primary/60 xl:inline">
               · {activeIdentity}
@@ -239,7 +248,7 @@ export default function StoreSwitcher({
                   onClick={() =>
                     requestSwitch({
                       id: null,
-                      name: t("proOnboarding.personalAccount"),
+                      name: personalName,
                     })
                   }
                 >
@@ -247,9 +256,7 @@ export default function StoreSwitcher({
                     className="size-5 shrink-0 text-primary/60"
                     aria-hidden="true"
                   />
-                  <span className="flex-1 font-semibold">
-                    {t("proOnboarding.personalAccount")}
-                  </span>
+                  <span className="flex-1 font-semibold">{personalName}</span>
                   {pending === null ? (
                     <Spinner />
                   ) : (
@@ -381,7 +388,7 @@ export default function StoreSwitcher({
         <ConfirmAccountSwitch
           currentName={
             data?.stores.find((store) => store.id === data.activeStoreId)
-              ?.shopName ?? t("proOnboarding.personalAccount")
+              ?.shopName ?? personalName
           }
           target={switchTarget}
           busy={busy}
