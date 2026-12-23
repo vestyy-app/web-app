@@ -1,6 +1,7 @@
 import HomeHero from "./HomeHero"
 import FilterPanel from "./FilterPanel"
 import BrowseSidebar from "./BrowseSidebar"
+import GiveawayBlock from "./GiveawayBlock"
 import InitialProductGrid from "./InitialProductGrid"
 import { Suspense } from "react"
 import { ListingGridSkeleton } from "@/components/shared/ListingSkeletons"
@@ -11,7 +12,12 @@ export default async function AuthenticatedHome() {
 
   return (
     <div className="space-y-6 sm:space-y-8">
-      <HomeHero />
+      <div className="hidden lg:block">
+        <HomeHero />
+      </div>
+      <div className="lg:hidden">
+        <GiveawayBlock authenticated />
+      </div>
       <div className="w-full pb-12">
         <div className="flex flex-col gap-8 lg:flex-row">
           <BrowseSidebar authenticated />

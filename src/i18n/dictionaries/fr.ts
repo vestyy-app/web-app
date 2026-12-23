@@ -67,8 +67,8 @@ const fr = {
     seeMore: "Voir plus",
   },
   header: {
-    stores: "Boutiques",
-    switchStore: "Changer de boutique",
+    stores: "Compte",
+    switchStore: "Changer de compte",
     createAccount: "Créer un compte",
     banner:
       "Achetez près de chez vous • Discutez directement • Aucun frais de livraison",

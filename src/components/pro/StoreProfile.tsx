@@ -117,34 +117,44 @@ export default function StoreProfile({
       </div>
       <div className="grid items-start gap-8 lg:grid-cols-[17rem_minmax(0,1fr)] xl:grid-cols-[18rem_minmax(0,1fr)] xl:gap-10">
         <aside className="relative min-w-0 space-y-5 lg:sticky lg:top-6">
-          <div className="relative -mt-24 ms-5 w-fit lg:ms-0">
-            <ProfileAvatar
-              src={getStoreImageUrl(store.profileImageKey)}
-              alt={store.shopName}
-              firstName={words[0]}
-              lastName={words.slice(1).join(" ")}
-              size="xl"
-              className="h-36 w-36 border-4 border-background bg-white text-5xl sm:h-44 sm:w-44 lg:h-52 lg:w-52 lg:text-6xl [&_[data-slot=avatar-fallback]]:bg-white"
-            />
-            {edit(
-              "profile",
-              t("profilePicture"),
-              "absolute bottom-1 end-1 shadow-sm",
-            )}
-          </div>
-          <div className="space-y-2">
-            <div className="flex items-start gap-2">
-              <h1 className="min-w-0 flex-1 break-words text-3xl font-black tracking-tight">
-                {store.shopName}
-              </h1>
-              {edit("shopName", fields("fields.shopName"))}
+          <div className="max-lg:flex max-lg:items-start max-lg:gap-4">
+            <div className="relative -mt-24 ms-5 w-fit shrink-0 lg:ms-0">
+              <ProfileAvatar
+                src={getStoreImageUrl(store.profileImageKey)}
+                alt={store.shopName}
+                firstName={words[0]}
+                lastName={words.slice(1).join(" ")}
+                size="xl"
+                className="h-28 w-28 border-4 border-background bg-white text-4xl sm:h-36 sm:w-36 sm:text-5xl lg:h-52 lg:w-52 lg:text-6xl [&_[data-slot=avatar-fallback]]:bg-white"
+              />
+              {edit(
+                "profile",
+                t("profilePicture"),
+                "absolute bottom-1 end-1 shadow-sm",
+              )}
             </div>
-            <p className="break-all text-sm text-primary/50">@{store.slug}</p>
-            {role && (
-              <span className="inline-flex rounded-full border border-primary/15 px-2.5 py-1 text-xs font-semibold text-primary/65">
-                {fields(role === "OWNER" ? "owner" : "manager")}
-              </span>
-            )}
+            <div className="min-w-0 flex-1 space-y-1 pt-1 lg:pt-0 lg:space-y-2">
+              <div className="flex items-start gap-2">
+                <h1 className="min-w-0 flex-1 break-words text-2xl font-black tracking-tight sm:text-3xl">
+                  {store.shopName}
+                </h1>
+                {edit("shopName", fields("fields.shopName"))}
+              </div>
+              <p className="break-all text-sm text-primary/50">@{store.slug}</p>
+              {role && (
+                <span className="inline-flex rounded-full border border-primary/15 px-2.5 py-1 text-xs font-semibold text-primary/65">
+                  {fields(role === "OWNER" ? "owner" : "manager")}
+                </span>
+              )}
+              <div className="mt-2 lg:mt-0">
+                <div className="flex items-start gap-2 lg:hidden">
+                  <p className="min-w-0 flex-1 whitespace-pre-line break-words text-sm leading-relaxed text-primary/70">
+                    {store.description || t("noDescription")}
+                  </p>
+                  {edit("description", fields("fields.description"))}
+                </div>
+              </div>
+            </div>
           </div>
           {canEdit && (
             <Link
@@ -217,7 +227,7 @@ export default function StoreProfile({
           </div>
         </aside>
         <div className="min-w-0 space-y-6">
-          <section className="space-y-4 rounded-2xl border border-primary/10 bg-white/60 p-5 sm:p-6">
+          <section className="hidden space-y-4 rounded-2xl border border-primary/10 bg-white/60 p-5 sm:p-6 lg:block">
             <div className="flex items-center justify-between gap-3">
               <h2 className="text-lg font-bold">{t("about")}</h2>
               {edit("description", fields("fields.description"))}

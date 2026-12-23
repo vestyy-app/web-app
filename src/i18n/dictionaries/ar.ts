@@ -67,8 +67,8 @@ const ar: Dictionary = {
     seeMore: "عرض المزيد",
   },
   header: {
-    stores: "المتاجر",
-    switchStore: "تبديل المتجر",
+    stores: "الحساب",
+    switchStore: "تغيير الحساب",
     createAccount: "إنشاء حساب",
     banner: "شري من حداك • هضر مباشرة • بلا عمولة",
     homeAria: "الصفحة الرئيسية Vestyy",
@@ -758,10 +758,10 @@ const ar: Dictionary = {
     },
   },
   accountSwitch: {
-    title: "تبديل الحساب؟",
+    title: "تغيير الحساب؟",
     description:
       "أنت تنتقل من <account>{current}</account> إلى <account>{target}</account>. <impact>ستتصرف باسم <account>{target}</account> في جميع أنشطتك على المنصة، بما فيها الإعلانات والعروض والرسائل، إلى أن تبدّل الحساب مجدداً.</impact>",
-    confirm: "تبديل الحساب",
+    confirm: "تغيير الحساب",
     error: "تعذر تبديل الحساب. حاول مرة أخرى.",
   },
   proOnboarding: {

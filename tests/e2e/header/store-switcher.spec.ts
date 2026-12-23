@@ -93,7 +93,7 @@ test("regular managers switch between stores and personal mode directly in the h
   await trigger.click()
   await expect(page).toHaveURL("/")
   await expect(
-    panel.getByRole("button", { name: en.proOnboarding.personalAccount }),
+    panel.getByRole("button", { name: "Personal User" }),
   ).toHaveAttribute("aria-pressed", "true")
   await expect(
     panel.getByRole("button", { name: /Sage Studio/ }),
@@ -107,7 +107,7 @@ test("regular managers switch between stores and personal mode directly in the h
     name: en.accountSwitch.title,
     exact: true,
   })
-  await expect(confirmation).toContainText(en.proOnboarding.personalAccount)
+  await expect(confirmation).toContainText("Personal User")
   await expect(confirmation).toContainText("Sage Studio")
   await expect(confirmation.getByRole("note")).toContainText(
     "You’ll act as Sage Studio for all marketplace actions",
@@ -210,9 +210,7 @@ test("regular managers switch between stores and personal mode directly in the h
   await expect(account).toHaveAttribute("aria-label", "Coral Closet")
   await expect(account.locator('[data-slot="avatar-fallback"]')).toHaveText("C")
   await trigger.click()
-  await panel
-    .getByRole("button", { name: en.proOnboarding.personalAccount })
-    .click()
+  await panel.getByRole("button", { name: "Personal User" }).click()
   await expect(
     page.getByRole("dialog", { name: en.accountSwitch.title, exact: true }),
   ).toContainText("Coral Closet")
@@ -276,7 +274,7 @@ test("store dropdown supports keyboard dismissal and management links", async ({
     exact: true,
   })
   await expect(
-    panel.getByRole("button", { name: en.proOnboarding.personalAccount }),
+    panel.getByRole("button", { name: "Personal User" }),
   ).toBeFocused()
   await page.keyboard.press("Escape")
   await expect(panel).toHaveCount(0)
@@ -474,7 +472,7 @@ for (const { locale, dictionary, mobile } of [
       .click()
     await root
       .getByRole("button", {
-        name: dictionary.proOnboarding.personalAccount,
+        name: "Personal User",
         exact: true,
       })
       .click()
@@ -482,9 +480,7 @@ for (const { locale, dictionary, mobile } of [
       name: dictionary.accountSwitch.title,
       exact: true,
     })
-    await expect(confirmation.getByRole("note")).toContainText(
-      dictionary.proOnboarding.personalAccount,
-    )
+    await expect(confirmation.getByRole("note")).toContainText("Personal User")
     await expect(confirmation.getByRole("note")).toContainText(
       locale === "ar"
         ? "إلى أن تبدّل الحساب مجدداً"

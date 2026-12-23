@@ -10,16 +10,21 @@ import { useTranslations } from "next-intl"
 import {
   UserIcon,
   UploadIcon,
-  MenuIcon,
-  CloseIcon,
   HeartIcon,
+  SearchIcon,
 } from "@/components/shared/Icons"
-import NotificationBell from "./NotificationBell"
 import MessagesLink from "./MessagesLink"
 import OffersLink from "./OffersLink"
+import NotificationBell from "./NotificationBell"
 import CountBadge from "@/components/shared/CountBadge"
-import { useRealtimeChat } from "@/components/shared/RealtimeProvider"
+import {
+  useRealtimeChat,
+  useRealtimeNotifications,
+} from "@/components/shared/RealtimeProvider"
 import UserDropdown from "./UserDropdown"
+import ProfileAvatar from "@/components/shared/ProfileAvatar"
+import { getProfileImageUrl } from "@/lib/profile-images"
+import { getStoreImageUrl } from "@/lib/store-images"
 import { headerActionClassName, headerPillClassName } from "./header-styles"
 import type { AccountDisplayName } from "@/lib/api/schemas"
 
@@ -54,7 +59,9 @@ export default function HeaderActions({
 }: HeaderActionsProps) {
   const t = useTranslations()
   const pathname = usePathname()
-  const { unreadCount } = useRealtimeChat()
+  const { unreadCount: chatUnread } = useRealtimeChat()
+  const { unreadCount: notificationUnread } = useRealtimeNotifications()
+  const unreadCount = chatUnread + notificationUnread
   return (
     <nav
       aria-label={t("header.mainActionsAria")}
@@ -71,7 +78,12 @@ export default function HeaderActions({
           >
             {t("favorites.retry")}
           </button>
-          {authenticated && <StoreSwitcher activeIdentity={activeIdentity} />}
+          {authenticated && (
+            <StoreSwitcher
+              activeIdentity={activeIdentity}
+              displayName={displayName}
+            />
+          )}
         </>
       ) : (
         <>
@@ -101,7 +113,7 @@ export default function HeaderActions({
                         aria-current={
                           pathname === "/favorites" ? "page" : undefined
                         }
-                        className={headerActionClassName}
+                        className={`${headerActionClassName} hidden lg:flex`}
                         onClick={mobileOpen ? onMenuToggle : undefined}
                       >
                         <HeartIcon className="size-5" aria-hidden="true" />
@@ -109,9 +121,9 @@ export default function HeaderActions({
                     </MenuTooltip>
                   )}
                   <MessagesLink />
-                  <NotificationBell
-                    onOpen={mobileOpen ? onMenuToggle : undefined}
-                  />
+                  <span className="hidden lg:contents">
+                    <NotificationBell />
+                  </span>
                 </div>
               </div>
             </div>
@@ -140,7 +152,12 @@ export default function HeaderActions({
               <span className="max-[380px]:sr-only">{t("header.login")}</span>
             </Link>
           )}
-          {authenticated && <StoreSwitcher activeIdentity={activeIdentity} />}
+          {authenticated && (
+            <StoreSwitcher
+              activeIdentity={activeIdentity}
+              displayName={displayName}
+            />
+          )}
           {!authenticated && (
             <Link
               href="/auth?mode=register"
@@ -151,6 +168,15 @@ export default function HeaderActions({
           )}
         </>
       )}
+      <MenuTooltip label={t("header.searchAria")}>
+        <Link
+          href="/search"
+          aria-label={t("header.searchAria")}
+          className={`${headerActionClassName} lg:hidden`}
+        >
+          <SearchIcon className="size-5" aria-hidden="true" />
+        </Link>
+      </MenuTooltip>
       <MenuTooltip label={t("header.sell")}>
         <Link
           data-tour="sell"
@@ -166,27 +192,42 @@ export default function HeaderActions({
           </span>
         </Link>
       </MenuTooltip>
-      <MenuTooltip
-        label={mobileOpen ? t("header.closeMenu") : t("header.openMenu")}
-        disabled={mobileOpen}
+      <button
+        id="header-mobile-toggle"
+        type="button"
+        aria-label={mobileOpen ? t("header.closeMenu") : t("header.openMenu")}
+        aria-expanded={mobileOpen}
+        aria-controls="header-mobile-menu"
+        onClick={onMenuToggle}
+        className="relative ms-1 grid size-10 shrink-0 place-items-center rounded-full ring-1 ring-primary/10 lg:hidden focus-visible:outline-2 focus-visible:outline-accent"
       >
-        <button
-          id="header-mobile-toggle"
-          type="button"
-          aria-label={mobileOpen ? t("header.closeMenu") : t("header.openMenu")}
-          aria-expanded={mobileOpen}
-          aria-controls="header-mobile-menu"
-          onClick={onMenuToggle}
-          className={`${headerActionClassName} lg:hidden`}
-        >
-          {authenticated && <CountBadge count={unreadCount} />}
-          {mobileOpen ? (
-            <CloseIcon className="size-5" />
-          ) : (
-            <MenuIcon className="size-5" />
-          )}
-        </button>
-      </MenuTooltip>
+        {authenticated && <CountBadge count={unreadCount} />}
+        {accountLoading ? (
+          <span className="size-9 rounded-full bg-primary/10" />
+        ) : authenticated ? (
+          <ProfileAvatar
+            src={
+              activeStore
+                ? getStoreImageUrl(activeStore.profileImageKey)
+                : getProfileImageUrl(displayName?.profileImageKey)
+            }
+            alt={
+              activeStore
+                ? t("storeProfile.profilePicture")
+                : t("settings.profileImage")
+            }
+            firstName={
+              activeStore?.shopName ?? displayName?.firstName ?? undefined
+            }
+            lastName={
+              activeStore ? undefined : (displayName?.lastName ?? undefined)
+            }
+            size="sm"
+          />
+        ) : (
+          <UserIcon className="size-5 text-primary/70" aria-hidden="true" />
+        )}
+      </button>
     </nav>
   )
 }

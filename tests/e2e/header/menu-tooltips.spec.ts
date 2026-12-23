@@ -88,7 +88,7 @@ for (const [locale, messages] of Object.entries({ en, ar })) {
       exact: true,
     })
     await expect(
-      stores.getByText(messages.header.stores, { exact: true }),
+      stores.getByText(messages.header.switchStore, { exact: true }),
     ).toBeVisible()
     const input = header.getByRole("searchbox", {
       name: messages.header.searchAria,
