@@ -55,7 +55,7 @@ for (const [locale, messages] of Object.entries({ en, fr, ar })) {
       await page
         .locator("[data-auth-card]")
         .screenshot({ path: `/tmp/vestyy-signup-gender-${locale}.png` })
-    await page.getByLabel(t.password, { exact: true }).fill("NoSymbol12345")
+    await page.getByLabel(t.password, { exact: true }).fill("bad pass")
     await page.getByRole("button", { name: t.submit, exact: true }).click()
 
     await expect(page.locator("#signup-error")).toHaveText(t.passwordPolicy)
@@ -66,11 +66,11 @@ for (const [locale, messages] of Object.entries({ en, fr, ar })) {
     ).toHaveCount(0)
     await expect(page.getByLabel(t.email, { exact: true })).toHaveValue(email)
     await expect(page.getByLabel(t.password, { exact: true })).toHaveValue(
-      "NoSymbol12345",
+      "bad pass",
     )
 
     await expect(page.locator('input[name="cityId"]')).toHaveValue(cityId)
-    await page.getByLabel(t.password, { exact: true }).fill("NoSymbol12345!")
+    await page.getByLabel(t.password, { exact: true }).fill("simple12")
     await expect(page.locator("#signup-error")).toHaveCount(0)
     await page.getByRole("button", { name: t.submit, exact: true }).click()
     await expect(page).toHaveURL(/\/confirm-email\?email=/)

@@ -336,7 +336,7 @@ export default function AuthPage({ initialMode }: { initialMode: AuthMode }) {
                     registering ? "new-password" : "current-password"
                   }
                   required
-                  minLength={registering ? 12 : undefined}
+                  minLength={registering ? 8 : undefined}
                   maxLength={registering ? 256 : undefined}
                   value={registering ? signupPassword : loginPassword}
                   onChange={(event) =>

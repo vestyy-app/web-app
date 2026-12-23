@@ -564,8 +564,7 @@ const fr = {
       pin: "Code de réinitialisation",
       newPassword: "Nouveau mot de passe",
       confirmPassword: "Confirmer le nouveau mot de passe",
-      requirements:
-        "Utilisez 12 à 256 caractères avec une majuscule, une minuscule, un chiffre et un symbole, sans espaces.",
+      requirements: "Utilisez 8 à 256 caractères.",
       mismatch: "Les mots de passe doivent être identiques.",
       invalid:
         "Code de réinitialisation invalide ou expiré. Utilisez le dernier e-mail ou demandez un autre code.",
@@ -626,9 +625,8 @@ const fr = {
       email: "Email",
       emailPlaceholder: "votre@email.com",
       password: "Mot de passe",
-      passwordPlaceholder: "12 caractères minimum",
-      passwordPolicy:
-        "Utilisez au moins 12 caractères, dont une majuscule, une minuscule, un chiffre et un symbole (par exemple, ! ou @).",
+      passwordPlaceholder: "8 caractères minimum",
+      passwordPolicy: "Utilisez au moins 8 caractères.",
       submit: "Créer mon compte",
       success:
         "Compte créé. Consultez votre e-mail pour obtenir le code de confirmation.",
