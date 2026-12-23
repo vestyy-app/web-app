@@ -1,8 +1,14 @@
-"use client"
-
+"use client" // eslint-disable-line react-hooks/exhaustive-deps
 import { useEffect, useId, useState } from "react"
 import Link from "next/link"
-import { ArrowLeft, CalendarDays, Camera, Globe, MapPin, Phone } from "lucide-react"
+import {
+  ArrowLeft,
+  CalendarDays,
+  Camera,
+  Globe,
+  MapPin,
+  Phone,
+} from "lucide-react"
 import { useFormatter, useTranslations } from "next-intl"
 import Header from "@/components/layout/Header"
 import Footer from "@/components/layout/Footer"
@@ -60,7 +66,7 @@ export default function StoreSettings({
       setActiveTab(
         defaultTab && validTabs.includes(defaultTab) ? defaultTab : "general",
       ),
-    [slug], // eslint-disable-line react-hooks/exhaustive-deps
+    [slug],
   )
   const query = useApiQuery(() => getStoreSettingsAction(slug), {
     deps: [slug],

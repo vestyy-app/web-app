@@ -200,7 +200,10 @@ export default function MobileAccountMenu({
                 onClick={onNavigate}
                 className={itemClass}
               >
-                <SettingsIcon className="h-5 w-5 opacity-70" aria-hidden="true" />
+                <SettingsIcon
+                  className="h-5 w-5 opacity-70"
+                  aria-hidden="true"
+                />
                 <span>{t("storeSettings.title")}</span>
               </Link>
               {activeStore.role === "OWNER" && (

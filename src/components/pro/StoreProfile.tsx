@@ -3,7 +3,14 @@
 import { useEffect, useState, type ReactNode } from "react"
 import Link from "next/link"
 import { useFormatter, useTranslations } from "next-intl"
-import { CalendarDays, Camera, ChevronDown, MapPin, Phone, Users } from "lucide-react"
+import {
+  CalendarDays,
+  Camera,
+  ChevronDown,
+  MapPin,
+  Phone,
+  Users,
+} from "lucide-react"
 import SocialIcon from "@/components/shared/SocialIcon"
 import ProfileAvatar from "@/components/shared/ProfileAvatar"
 import SearchResults from "@/components/listings/SearchResults"
@@ -161,10 +168,7 @@ export default function StoreProfile({
                 : t("noLocation"),
             )}
             {store.phone &&
-              row(
-                <Phone className="size-4" />,
-                <bdi>{store.phone}</bdi>,
-              )}
+              row(<Phone className="size-4" />, <bdi>{store.phone}</bdi>)}
             {store.createdAt &&
               row(
                 <CalendarDays className="size-4" />,
@@ -220,30 +224,34 @@ export default function StoreProfile({
             <details className="group" data-collapsible>
               <summary className="flex cursor-pointer list-none items-center justify-between gap-3 lg:cursor-default">
                 <h2 className="text-lg font-bold">{t("hours")}</h2>
-                <ChevronDown data-chevron-collapse className="size-4 shrink-0 text-primary/50 transition-transform group-open:rotate-180" aria-hidden="true" />
+                <ChevronDown
+                  data-chevron-collapse
+                  className="size-4 shrink-0 text-primary/50 transition-transform group-open:rotate-180"
+                  aria-hidden="true"
+                />
               </summary>
               <div className="mt-4">
-            {store.includeOpeningHours ? (
-              <dl className="space-y-2 text-sm">
-                {storeWeekdays.map((day) => (
-                  <div
-                    key={day}
-                    className="flex flex-wrap justify-between gap-x-4 gap-y-1"
-                  >
-                    <dt className="text-primary/65">
-                      {fields(`hours.days.${day}`)}
-                    </dt>
-                    <dd className="font-semibold" dir="auto">
-                      {store.openingHours[day]?.enabled
-                        ? `${store.openingHours[day].opensAt?.slice(0, 5)} – ${store.openingHours[day].closesAt?.slice(0, 5)}`
-                        : t("closed")}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-            ) : (
-              <p className="text-sm text-primary/60">{t("noHours")}</p>
-            )}
+                {store.includeOpeningHours ? (
+                  <dl className="space-y-2 text-sm">
+                    {storeWeekdays.map((day) => (
+                      <div
+                        key={day}
+                        className="flex flex-wrap justify-between gap-x-4 gap-y-1"
+                      >
+                        <dt className="text-primary/65">
+                          {fields(`hours.days.${day}`)}
+                        </dt>
+                        <dd className="font-semibold" dir="auto">
+                          {store.openingHours[day]?.enabled
+                            ? `${store.openingHours[day].opensAt?.slice(0, 5)} – ${store.openingHours[day].closesAt?.slice(0, 5)}`
+                            : t("closed")}
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                ) : (
+                  <p className="text-sm text-primary/60">{t("noHours")}</p>
+                )}
               </div>
             </details>
           </section>
