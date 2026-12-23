@@ -4,7 +4,7 @@ import { useState } from "react"
 import Link from "next/link"
 import { useRouter, usePathname } from "next/navigation"
 import { useTranslations } from "next-intl"
-import { BookOpen, Sparkles } from "lucide-react"
+import { BookOpen, Sparkles, Users } from "lucide-react"
 import {
   ClockIcon,
   HeartIcon,
@@ -19,8 +19,12 @@ import { BellIcon as AnimatedBellIcon } from "iconimotion"
 import OffersLink from "./OffersLink"
 import MessagesLink from "./MessagesLink"
 import PreferencesModal from "@/components/profile/PreferencesModal"
+import ProfileAvatar from "@/components/shared/ProfileAvatar"
+import StoreSwitcher from "./StoreSwitcher"
 import { authApi } from "@/lib/api"
+import { getProfileImageUrl } from "@/lib/profile-images"
 import { getProUpgradeHref } from "@/lib/pro-upgrade"
+import { getStoreImageUrl } from "@/lib/store-images"
 import { storeProfileHref } from "@/lib/store-profile"
 import { useApiAction } from "@/hooks/use-api-action"
 import { clearAuthTracking, notifyAuthChanged } from "@/lib/auth"
@@ -30,7 +34,8 @@ import type { AccountDisplayName } from "@/lib/api/schemas"
 interface MobileAccountMenuProps {
   displayName?: AccountDisplayName
   accountType?: "REGULAR" | "PRO"
-  activeStore?: Pick<ProStore, "shopName" | "slug" | "profileImageKey"> | null
+  activeStore?: Pick<ProStore, "shopName" | "slug" | "profileImageKey" | "role"> | null
+  activeIdentity?: string
   onNavigate?: () => void
   onOpenNotifications?: () => void
 }
@@ -39,6 +44,7 @@ export default function MobileAccountMenu({
   displayName,
   accountType,
   activeStore,
+  activeIdentity,
   onNavigate,
   onOpenNotifications,
 }: MobileAccountMenuProps) {
@@ -73,10 +79,41 @@ export default function MobileAccountMenu({
   return (
     <div className="w-full">
       {name && (
-        <p className="mb-3 truncate text-start text-sm font-bold">{name}</p>
+        <div className="mb-4 flex items-center gap-3">
+          <ProfileAvatar
+            src={
+              activeStore
+                ? getStoreImageUrl(activeStore.profileImageKey)
+                : getProfileImageUrl(displayName?.profileImageKey)
+            }
+            alt={
+              activeStore
+                ? t("storeProfile.profilePicture")
+                : t("settings.profileImage")
+            }
+            firstName={
+              activeStore?.shopName ?? displayName?.firstName ?? undefined
+            }
+            lastName={
+              activeStore ? undefined : (displayName?.lastName ?? undefined)
+            }
+            size="md"
+          />
+          <div className="min-w-0">
+            <p className="text-xs text-primary/60">{t("userMenu.welcome")}</p>
+            <p className="truncate text-sm font-bold text-primary">{name}</p>
+          </div>
+        </div>
       )}
       <div className="w-full overflow-hidden rounded-2xl border border-primary/10 bg-white">
         <div className="py-2">
+          <div className="px-4 py-2">
+            <StoreSwitcher
+              activeIdentity={activeIdentity ?? activeStore?.shopName}
+              displayName={displayName}
+              inline
+            />
+          </div>
           <Link
             href="/listings/new"
             onClick={onNavigate}
@@ -157,14 +194,26 @@ export default function MobileAccountMenu({
             <span>{t("pendingListings.title")}</span>
           </Link>
           {activeStore ? (
-            <Link
-              href={`${storeProfileHref(activeStore.slug)}/settings`}
-              onClick={onNavigate}
-              className={itemClass}
-            >
-              <SettingsIcon className="h-5 w-5 opacity-70" aria-hidden="true" />
-              <span>{t("storeSettings.title")}</span>
-            </Link>
+            <>
+              <Link
+                href={`${storeProfileHref(activeStore.slug)}/settings`}
+                onClick={onNavigate}
+                className={itemClass}
+              >
+                <SettingsIcon className="h-5 w-5 opacity-70" aria-hidden="true" />
+                <span>{t("storeSettings.title")}</span>
+              </Link>
+              {activeStore.role === "OWNER" && (
+                <Link
+                  href={`${storeProfileHref(activeStore.slug)}/settings?tab=team`}
+                  onClick={onNavigate}
+                  className={itemClass}
+                >
+                  <Users className="h-5 w-5 opacity-70" aria-hidden="true" />
+                  <span>{t("proOnboarding.team")}</span>
+                </Link>
+              )}
+            </>
           ) : (
             <button
               type="button"

@@ -1,6 +1,6 @@
 "use client"
 
-import { Sparkles, BookOpen } from "lucide-react"
+import { Sparkles, BookOpen, Users } from "lucide-react"
 import MenuTooltip from "./MenuTooltip"
 
 import { useState, useRef, useEffect, useId } from "react"
@@ -36,7 +36,7 @@ export default function UserDropdown({
   activeStore,
   inline = false,
 }: {
-  activeStore?: Pick<ProStore, "shopName" | "slug" | "profileImageKey"> | null
+  activeStore?: Pick<ProStore, "shopName" | "slug" | "profileImageKey" | "role"> | null
   accountType?: "REGULAR" | "PRO"
   displayName?: AccountDisplayName
   inline?: boolean
@@ -125,6 +125,15 @@ export default function UserDropdown({
           onClick: () => setIsPreferencesOpen(true),
           icon: SettingsIcon,
         },
+    ...(activeStore?.role === "OWNER"
+      ? [
+          {
+            label: t("proOnboarding.team"),
+            href: `${storeProfileHref(activeStore.slug)}/settings?tab=team`,
+            icon: Users,
+          },
+        ]
+      : []),
     { label: t("userMenu.help"), href: "/faq", icon: HelpIcon },
     { label: t("userMenu.contact"), href: "/contact", icon: ContactIcon },
   ]

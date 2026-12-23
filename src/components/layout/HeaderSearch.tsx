@@ -120,6 +120,7 @@ export default function HeaderSearch({
         onFocus={() => setOpen(true)}
         onClick={() => setOpen(true)}
         autoComplete="off"
+        autoFocus={mobile}
         aria-label={t("header.searchAria")}
         aria-controls={showPreview ? previewId : undefined}
         placeholder={t(

@@ -58,7 +58,7 @@ export async function loginAction(
         await request("/api/profile", {}, true, false),
       )
       writeAccountType(cookieStore, profile.accountType)
-      return { nextPath: "/" }
+      return { nextPath: "/welcome" }
     } catch (error) {
       clearAuthCookies(cookieStore)
       throw error

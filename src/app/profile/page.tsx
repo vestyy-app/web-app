@@ -233,27 +233,32 @@ function ProfileContent() {
         <aside className="order-1 w-full lg:w-80 xl:w-96 shrink-0 lg:order-2 lg:sticky lg:top-24">
           <div className="bg-white rounded-[2rem] p-6 sm:p-8 shadow-sm border border-black/5">
             <div className="flex flex-col sm:flex-row lg:flex-col items-center sm:items-start lg:items-center text-center sm:text-left lg:text-center gap-5 sm:gap-6">
-              <button
-                type="button"
-                onClick={() => setImageModalOpen(true)}
-                aria-label={t("settings.changeImage")}
-                className="relative group rounded-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-deep-accent shrink-0"
-              >
-                <div className="h-28 w-28 sm:h-32 sm:w-32 rounded-full overflow-hidden border-[#f7f3ea]">
-                  <ProfileAvatar
-                    src={getProfileImageUrl(imageKey)}
-                    firstName={profile.firstName}
-                    lastName={profile.lastName}
-                    size="xl"
-                    alt={t("profile.avatarAlt", {
-                      name: `${profile.firstName} ${profile.lastName}`,
-                    })}
-                  />
-                </div>
-                <span className="absolute bottom-0 right-0 bg-white p-2 rounded-full shadow-md border border-black/5 group-hover:bg-[#f7f3ea] transition">
-                  <CameraIcon className="h-5 w-5" />
-                </span>
-              </button>
+              <div className="flex flex-col items-center sm:items-start lg:items-center gap-3 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setImageModalOpen(true)}
+                  aria-label={t("settings.changeImage")}
+                  className="relative group rounded-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-deep-accent"
+                >
+                  <div className="h-28 w-28 sm:h-32 sm:w-32 rounded-full overflow-hidden border-[#f7f3ea]">
+                    <ProfileAvatar
+                      src={getProfileImageUrl(imageKey)}
+                      firstName={profile.firstName}
+                      lastName={profile.lastName}
+                      size="xl"
+                      alt={t("profile.avatarAlt", {
+                        name: `${profile.firstName} ${profile.lastName}`,
+                      })}
+                    />
+                  </div>
+                  <span className="absolute bottom-0 right-0 bg-white p-2 rounded-full shadow-md border border-black/5 group-hover:bg-[#f7f3ea] transition">
+                    <CameraIcon className="h-5 w-5" />
+                  </span>
+                </button>
+                <p className="w-[90%] text-black/60 font-medium text-sm sm:text-base break-words">
+                  {profile.bio || t("profile.noBio")}
+                </p>
+              </div>
 
               <div className="flex-1 min-w-0 w-full">
                 <h1 className="text-2xl sm:text-3xl font-black tracking-tight mb-2 break-words">
@@ -261,11 +266,8 @@ function ProfileContent() {
                 </h1>
                 <ProfileCity
                   city={profile.cityName}
-                  className="mb-2 justify-center text-sm font-medium sm:justify-start lg:justify-center"
+                  className="mb-4 justify-center text-sm font-medium sm:justify-start lg:justify-center"
                 />
-                <p className="text-black/60 font-medium mb-4 text-sm sm:text-base break-words">
-                  {profile.bio || t("profile.noBio")}
-                </p>
                 <div className="flex flex-wrap items-center justify-center sm:justify-start lg:justify-center gap-3 mb-4">
                   <Link
                     href="/settings"

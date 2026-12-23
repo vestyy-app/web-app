@@ -163,6 +163,16 @@
     cursor: pointer;
   }
 
+  /* Prevent iOS Safari from auto-zooming on input focus.
+     Safari zooms when a focused field's font-size is below 16px.
+     Setting 16px here overrides it; Tailwind utility classes on the
+     element still control visual appearance (padding, height, etc.). */
+  input,
+  textarea,
+  select {
+    font-size: 16px;
+  }
+
   ::selection {
     background-color: var(--color-accent);
     color: white;
@@ -218,7 +228,20 @@
   }
 }
 
-/* Arabic typography and right-to-left adjustments */
+/* Collapsible sections: collapsed on mobile, always open on lg+.
+   The content div is always rendered; CSS overrides the UA hiding. */
+@media (min-width: 1024px) {
+  details[data-collapsible] > :not(summary) {
+    display: block !important;
+  }
+  details[data-collapsible] > summary {
+    pointer-events: none;
+  }
+  details[data-collapsible] [data-chevron-collapse] {
+    display: none;
+  }
+}
+
 html[lang='ar'] body {
   font-family: 'Noto Sans Arabic', var(--font-sans);
 }

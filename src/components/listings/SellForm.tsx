@@ -187,13 +187,8 @@ export default function SellForm({ listing }: { listing?: Listing }) {
     setError(null)
     setStep(nextStep)
     requestAnimationFrame(() => {
+      window.scrollTo({ top: 0, behavior: "smooth" })
       heading.current?.focus({ preventScroll: true })
-      const top = heading.current?.getBoundingClientRect().top
-      if (typeof top === "number") {
-        window.scrollTo({ top: window.scrollY + top - 96, behavior: "smooth" })
-      } else {
-        heading.current?.scrollIntoView({ block: "start" })
-      }
     })
   }
 
