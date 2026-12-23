@@ -10,8 +10,6 @@ import {
   ChevronDown,
   Plus,
   Settings,
-  Store,
-  UserRound,
 } from "lucide-react"
 import MenuTooltip from "./MenuTooltip"
 import { headerPillClassName } from "./header-styles"
@@ -26,7 +24,10 @@ import {
   selectStoreAction,
 } from "@/lib/actions/auth"
 import { callApi } from "@/lib/api/call"
+import ProfileAvatar from "@/components/shared/ProfileAvatar"
+import { getProfileImageUrl } from "@/lib/profile-images"
 import { getProUpgradeHref } from "@/lib/pro-upgrade"
+import { getStoreImageUrl } from "@/lib/store-images"
 import { storeProfileHref } from "@/lib/store-profile"
 import type { AccountDisplayName } from "@/lib/api/schemas"
 
@@ -252,10 +253,16 @@ export default function StoreSwitcher({
                     })
                   }
                 >
-                  <UserRound
-                    className="size-5 shrink-0 text-primary/60"
-                    aria-hidden="true"
-                  />
+                  <span aria-hidden="true" className="shrink-0">
+                    <ProfileAvatar
+                      src={getProfileImageUrl(data.profile.profileImageKey)}
+                      firstName={data.profile.firstName}
+                      lastName={data.profile.lastName}
+                      alt={t("settings.profileImage")}
+                      size="sm"
+                      className="size-9 text-xs"
+                    />
+                  </span>
                   <span className="flex-1 font-semibold">{personalName}</span>
                   {pending === null ? (
                     <Spinner />
@@ -281,10 +288,15 @@ export default function StoreSwitcher({
                         requestSwitch({ id: store.id, name: store.shopName })
                       }
                     >
-                      <Store
-                        className="size-5 shrink-0 text-primary/60"
-                        aria-hidden="true"
-                      />
+                      <span aria-hidden="true" className="shrink-0">
+                        <ProfileAvatar
+                          src={getStoreImageUrl(store.profileImageKey)}
+                          firstName={store.shopName}
+                          alt={t("storeProfile.profilePicture")}
+                          size="sm"
+                          className="size-9 text-xs"
+                        />
+                      </span>
                       <span className="min-w-0 flex-1">
                         <span className="block truncate font-semibold">
                           {store.shopName}

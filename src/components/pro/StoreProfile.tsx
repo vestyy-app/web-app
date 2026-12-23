@@ -3,7 +3,7 @@
 import { useEffect, useState, type ReactNode } from "react"
 import Link from "next/link"
 import { useFormatter, useTranslations } from "next-intl"
-import { CalendarDays, MapPin, Pencil, Phone } from "lucide-react"
+import { CalendarDays, Camera, ChevronDown, MapPin, Phone, Users } from "lucide-react"
 import SocialIcon from "@/components/shared/SocialIcon"
 import ProfileAvatar from "@/components/shared/ProfileAvatar"
 import SearchResults from "@/components/listings/SearchResults"
@@ -15,9 +15,6 @@ import { isAuthenticated } from "@/lib/auth"
 import type { StoreDetails } from "@/lib/api/store-schemas"
 import type { ListingSummary } from "@/lib/api/schemas"
 import { storeWeekdays } from "@/lib/store-profile"
-import StoreProfileEditDialog, {
-  type StoreProfileEditTarget,
-} from "./StoreProfileEditDialog"
 
 export default function StoreProfile({
   initialStore,
@@ -42,13 +39,9 @@ export default function StoreProfile({
   const [store, setStore] = useState(initialStore)
   const [authenticated, setAuthenticated] = useState(initialAuth)
   const [failedCover, setFailedCover] = useState<string | null>(null)
-  const [editing, setEditing] = useState<StoreProfileEditTarget | null>(null)
   useEffect(() => setStore(initialStore), [initialStore])
   useEffect(() => {
-    const update = () => {
-      setAuthenticated(isAuthenticated())
-      setEditing(null)
-    }
+    const update = () => setAuthenticated(isAuthenticated())
     update()
     window.addEventListener("vestio:auth-changed", update)
     return () => window.removeEventListener("vestio:auth-changed", update)
@@ -70,28 +63,10 @@ export default function StoreProfile({
     }
   }, [access.refetch])
   const role = authenticated ? access.data?.role : null
-  const canEdit = role === "OWNER"
-  useEffect(() => {
-    if (!canEdit) setEditing(null)
-  }, [canEdit])
+  const canManage = role === "OWNER" || role === "MANAGER"
   const words = store.shopName.trim().split(/\s+/)
   const cover = getStoreImageUrl(store.coverImageKey)
-  const edit = (
-    target: StoreProfileEditTarget,
-    label: string,
-    className = "",
-  ) =>
-    canEdit ? (
-      <button
-        type="button"
-        onClick={() => setEditing(target)}
-        aria-label={t("editField", { field: label })}
-        className={`inline-flex size-9 shrink-0 items-center justify-center rounded-full border border-primary/10 bg-white text-primary/65 transition hover:bg-background hover:text-accent focus-visible:outline-2 focus-visible:outline-accent ${className}`}
-      >
-        <Pencil className="size-4" aria-hidden="true" />
-      </button>
-    ) : null
-  const row = (icon: ReactNode, value: ReactNode, pencil: ReactNode) => (
+  const row = (icon: ReactNode, value: ReactNode) => (
     <div className="flex items-start gap-3">
       <span aria-hidden="true" className="mt-2.5 shrink-0 text-primary/50">
         {icon}
@@ -99,7 +74,6 @@ export default function StoreProfile({
       <div className="min-w-0 flex-1 pt-2 text-sm leading-relaxed text-primary/70">
         {value}
       </div>
-      {pencil}
     </div>
   )
   return (
@@ -113,7 +87,15 @@ export default function StoreProfile({
             className="size-full object-cover"
           />
         )}
-        {edit("cover", t("coverPicture"), "absolute end-4 top-4 shadow-sm")}
+        {role === "OWNER" && (
+          <Link
+            href={`/stores/${encodeURIComponent(store.slug)}/settings?tab=pictures`}
+            aria-label={t("coverPicture")}
+            className="absolute end-4 top-4 inline-flex size-9 items-center justify-center rounded-full border border-primary/10 bg-white/90 text-primary/65 shadow-sm backdrop-blur-sm transition hover:bg-white hover:text-primary focus-visible:outline-2 focus-visible:outline-accent"
+          >
+            <Camera className="size-4" aria-hidden="true" />
+          </Link>
+        )}
       </div>
       <div className="grid items-start gap-8 lg:grid-cols-[17rem_minmax(0,1fr)] xl:grid-cols-[18rem_minmax(0,1fr)] xl:gap-10">
         <aside className="relative min-w-0 space-y-5 lg:sticky lg:top-6">
@@ -127,41 +109,46 @@ export default function StoreProfile({
                 size="xl"
                 className="h-28 w-28 border-4 border-background bg-white text-4xl sm:h-36 sm:w-36 sm:text-5xl lg:h-52 lg:w-52 lg:text-6xl [&_[data-slot=avatar-fallback]]:bg-white"
               />
-              {edit(
-                "profile",
-                t("profilePicture"),
-                "absolute bottom-1 end-1 shadow-sm",
+              {role === "OWNER" && (
+                <Link
+                  href={`/stores/${encodeURIComponent(store.slug)}/settings?tab=pictures`}
+                  aria-label={t("profilePicture")}
+                  className="absolute bottom-1 end-1 inline-flex size-9 items-center justify-center rounded-full border border-primary/10 bg-white shadow-md text-primary/65 transition hover:bg-background hover:text-primary focus-visible:outline-2 focus-visible:outline-accent"
+                >
+                  <Camera className="size-4" aria-hidden="true" />
+                </Link>
               )}
             </div>
             <div className="min-w-0 flex-1 space-y-1 pt-1 lg:pt-0 lg:space-y-2">
-              <div className="flex items-start gap-2">
-                <h1 className="min-w-0 flex-1 break-words text-2xl font-black tracking-tight sm:text-3xl">
-                  {store.shopName}
-                </h1>
-                {edit("shopName", fields("fields.shopName"))}
-              </div>
+              <h1 className="min-w-0 break-words text-2xl font-black tracking-tight sm:text-3xl">
+                {store.shopName}
+              </h1>
               <p className="break-all text-sm text-primary/50">@{store.slug}</p>
               {role && (
                 <span className="inline-flex rounded-full border border-primary/15 px-2.5 py-1 text-xs font-semibold text-primary/65">
                   {fields(role === "OWNER" ? "owner" : "manager")}
                 </span>
               )}
-              <div className="mt-2 lg:mt-0">
-                <div className="flex items-start gap-2 lg:hidden">
-                  <p className="min-w-0 flex-1 whitespace-pre-line break-words text-sm leading-relaxed text-primary/70">
-                    {store.description || t("noDescription")}
-                  </p>
-                  {edit("description", fields("fields.description"))}
-                </div>
-              </div>
             </div>
           </div>
-          {canEdit && (
+          <p className="w-[90%] whitespace-pre-line break-words text-sm leading-relaxed text-primary/70">
+            {store.description || t("noDescription")}
+          </p>
+          {canManage && (
             <Link
               href={`/stores/${encodeURIComponent(store.slug)}/settings`}
               className="flex min-h-10 items-center justify-center rounded-xl border border-primary/15 bg-white px-4 py-2 text-sm font-semibold hover:bg-primary/5"
             >
               {t("manageStore")}
+            </Link>
+          )}
+          {role === "OWNER" && (
+            <Link
+              href={`/stores/${encodeURIComponent(store.slug)}/settings?tab=team`}
+              className="flex min-h-10 items-center justify-center gap-2 rounded-xl border border-primary/15 bg-white px-4 py-2 text-sm font-semibold hover:bg-primary/5"
+            >
+              <Users className="size-4 shrink-0" aria-hidden="true" />
+              {fields("team")}
             </Link>
           )}
           <div className="space-y-3 border-t border-primary/10 pt-4">
@@ -172,13 +159,11 @@ export default function StoreProfile({
                     .filter(Boolean)
                     .join(", ")
                 : t("noLocation"),
-              edit("location", t("location")),
             )}
-            {(store.phone || canEdit) &&
+            {store.phone &&
               row(
                 <Phone className="size-4" />,
-                store.phone ? <bdi>{store.phone}</bdi> : t("notAdded"),
-                edit("phone", fields("fields.phone")),
+                <bdi>{store.phone}</bdi>,
               )}
             {store.createdAt &&
               row(
@@ -189,58 +174,55 @@ export default function StoreProfile({
                     timeZone: "UTC",
                   }),
                 }),
-                null,
               )}
           </div>
-          <div className="space-y-3 border-t border-primary/10 pt-4">
-            {(["website", "instagram", "facebook", "tiktok"] as const).map(
-              (key) =>
-                (store[key] || canEdit) && (
-                  <div key={key} className="flex items-start gap-3">
-                    <SocialIcon
-                      platform={key}
-                      className="mt-2.5 size-4 shrink-0 text-primary/50"
-                    />
-                    <div className="min-w-0 flex-1 pt-1.5 text-sm">
-                      <span className="block text-xs font-semibold text-primary/50">
-                        {fields(`fields.${key}`)}
-                      </span>
-                      {store[key] && /^https?:\/\//i.test(store[key]) ? (
-                        <a
-                          href={store[key]}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="break-all text-primary/75 hover:text-accent hover:underline"
-                        >
-                          {store[key]
-                            .replace(/^https?:\/\//i, "")
-                            .replace(/\/$/, "")}
-                        </a>
-                      ) : (
-                        <span className="text-primary/50">{t("notAdded")}</span>
-                      )}
+          {(["website", "instagram", "facebook", "tiktok"] as const).some(
+            (key) => store[key],
+          ) && (
+            <div className="space-y-3 border-t border-primary/10 pt-4">
+              {(["website", "instagram", "facebook", "tiktok"] as const).map(
+                (key) =>
+                  store[key] && (
+                    <div key={key} className="flex items-start gap-3">
+                      <SocialIcon
+                        platform={key}
+                        className="mt-2.5 size-4 shrink-0 text-primary/50"
+                      />
+                      <div className="min-w-0 flex-1 pt-1.5 text-sm">
+                        <span className="block text-xs font-semibold text-primary/50">
+                          {fields(`fields.${key}`)}
+                        </span>
+                        {/^https?:\/\//i.test(store[key]) ? (
+                          <a
+                            href={store[key]}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="break-all text-primary/75 hover:text-accent hover:underline"
+                          >
+                            {store[key]
+                              .replace(/^https?:\/\//i, "")
+                              .replace(/\/$/, "")}
+                          </a>
+                        ) : (
+                          <span className="break-all text-primary/75">
+                            {store[key]}
+                          </span>
+                        )}
+                      </div>
                     </div>
-                    {edit(key, fields(`fields.${key}`))}
-                  </div>
-                ),
-            )}
-          </div>
+                  ),
+              )}
+            </div>
+          )}
         </aside>
         <div className="min-w-0 space-y-6">
-          <section className="hidden space-y-4 rounded-2xl border border-primary/10 bg-white/60 p-5 sm:p-6 lg:block">
-            <div className="flex items-center justify-between gap-3">
-              <h2 className="text-lg font-bold">{t("about")}</h2>
-              {edit("description", fields("fields.description"))}
-            </div>
-            <p className="whitespace-pre-line break-words text-sm leading-relaxed text-primary/70">
-              {store.description || t("noDescription")}
-            </p>
-          </section>
-          <section className="space-y-4 rounded-2xl border border-primary/10 bg-white/60 p-5 sm:p-6">
-            <div className="flex items-center justify-between gap-3">
-              <h2 className="text-lg font-bold">{t("hours")}</h2>
-              {edit("hours", t("hours"))}
-            </div>
+          <section className="rounded-2xl border border-primary/10 bg-white/60 p-5 sm:p-6">
+            <details className="group" data-collapsible>
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-3 lg:cursor-default">
+                <h2 className="text-lg font-bold">{t("hours")}</h2>
+                <ChevronDown data-chevron-collapse className="size-4 shrink-0 text-primary/50 transition-transform group-open:rotate-180" aria-hidden="true" />
+              </summary>
+              <div className="mt-4">
             {store.includeOpeningHours ? (
               <dl className="space-y-2 text-sm">
                 {storeWeekdays.map((day) => (
@@ -262,6 +244,8 @@ export default function StoreProfile({
             ) : (
               <p className="text-sm text-primary/60">{t("noHours")}</p>
             )}
+              </div>
+            </details>
           </section>
           <section className="space-y-5">
             <h2 className="text-xl font-bold">
@@ -289,18 +273,6 @@ export default function StoreProfile({
           </section>
         </div>
       </div>
-      {editing && canEdit && (
-        <StoreProfileEditDialog
-          key={editing}
-          store={store}
-          target={editing}
-          onClose={() => setEditing(null)}
-          onSaved={(updated) => {
-            setStore((current) => ({ ...current, ...updated }))
-            window.dispatchEvent(new Event("vestyy:stores-changed"))
-          }}
-        />
-      )}
     </div>
   )
 }

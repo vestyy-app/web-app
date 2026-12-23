@@ -331,7 +331,7 @@ export default function ProductCard({
       <div className="flex flex-1 flex-col pt-4">
         <h3
           className={`w-full shrink-0 truncate font-bold ${
-            compactText ? "text-sm leading-5" : "leading-6"
+            compactText ? "text-sm leading-5" : "text-lg leading-7"
           }`}
           title={product.title}
         >
@@ -352,7 +352,7 @@ export default function ProductCard({
             {displaySize && (
               <Badge
                 variant="outline"
-                className="min-w-0 max-w-full shrink rounded-[4px] border-primary/10 bg-paper-2"
+                className="min-w-0 max-w-full shrink rounded-[4px] border-black/5 bg-paper-2/60 px-1.5 py-0 text-[10px] font-normal text-black/45"
                 title={displaySize}
               >
                 <span className="truncate">{displaySize}</span>
@@ -361,7 +361,7 @@ export default function ProductCard({
             {extraSizes.length > 0 && (
               <Badge
                 variant="outline"
-                className="shrink-0 rounded-[4px] border-primary/10 bg-paper-2 tabular-nums"
+                className="shrink-0 rounded-[4px] border-black/5 bg-paper-2/60 px-1.5 py-0 text-[10px] font-normal text-black/45 tabular-nums"
                 title={extraSizes.join(", ")}
                 aria-label={t("productCard.moreSizes", {
                   count: extraSizes.length,

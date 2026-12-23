@@ -785,6 +785,7 @@ const en: Dictionary = {
     owner: "Owner",
     noStores: "You do not have access to any stores yet.",
     active: "Active",
+    selected: "Selected",
     personalAccount: "Personal account",
     selectMyAccount: "Select my account",
     profilePicture: "Profile picture (optional)",
@@ -807,7 +808,7 @@ const en: Dictionary = {
     noPendingInvitations: "No pending invitations.",
     loadingInvitations: "Loading invitations",
     invitationPending: "Pending",
-    selectTitle: "Select your store",
+    selectTitle: "Select your account",
     selectDescription:
       "Use your personal account or choose a store you own or manage.",
     selectStore: "Select store",
@@ -1068,6 +1069,7 @@ const en: Dictionary = {
     success: "Your preferences have been saved successfully.",
   },
   userMenu: {
+    welcome: "Welcome",
     upgradeToPro: "Upgrade to Pro",
     account: "My account",
     profile: "My profile",

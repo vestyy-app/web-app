@@ -34,7 +34,7 @@ interface HeaderActionsProps {
   accountLoading: boolean
   accountError: boolean
   onAccountRetry: () => void
-  activeStore?: Pick<ProStore, "shopName" | "slug" | "profileImageKey"> | null
+  activeStore?: Pick<ProStore, "shopName" | "slug" | "profileImageKey" | "role"> | null
   authenticated: boolean
   searchFocused?: boolean
   accountType?: "REGULAR" | "PRO"
@@ -42,6 +42,7 @@ interface HeaderActionsProps {
   displayName?: AccountDisplayName
   mobileOpen: boolean
   onMenuToggle: () => void
+  onSearchClick: () => void
 }
 
 export default function HeaderActions({
@@ -56,6 +57,7 @@ export default function HeaderActions({
   displayName,
   mobileOpen,
   onMenuToggle,
+  onSearchClick,
 }: HeaderActionsProps) {
   const t = useTranslations()
   const pathname = usePathname()
@@ -169,13 +171,14 @@ export default function HeaderActions({
         </>
       )}
       <MenuTooltip label={t("header.searchAria")}>
-        <Link
-          href="/search"
+        <button
+          type="button"
           aria-label={t("header.searchAria")}
           className={`${headerActionClassName} lg:hidden`}
+          onClick={onSearchClick}
         >
           <SearchIcon className="size-5" aria-hidden="true" />
-        </Link>
+        </button>
       </MenuTooltip>
       <MenuTooltip label={t("header.sell")}>
         <Link

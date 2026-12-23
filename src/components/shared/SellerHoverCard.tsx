@@ -126,7 +126,7 @@ export default function SellerHoverCard({
           {...avatarProps}
           size="sm"
           className={
-            variant === "detail" ? "h-8 w-8 text-xs" : "h-7 w-7 text-[10px]"
+            variant === "detail" ? "h-10 w-10 text-sm" : "h-9 w-9 text-xs"
           }
         />
         <span className="min-w-0">
@@ -143,7 +143,9 @@ export default function SellerHoverCard({
     variant === "gallery"
       ? "relative z-10 flex max-w-full text-start text-xs text-white/90 hover:underline focus-visible:outline-white"
       : `relative z-10 flex min-w-0 items-center rounded text-start transition hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-deep-accent ${
-          variant === "detail" ? "gap-2 text-sm font-semibold" : "gap-1.5"
+          variant === "detail"
+            ? "gap-3 text-sm font-semibold"
+            : "gap-2 text-[13px]"
         }`
 
   return (

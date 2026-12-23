@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useState } from "react"
 import Link from "next/link"
-import { ArrowLeft, CalendarDays, Globe, MapPin, Phone } from "lucide-react"
+import { ArrowLeft, CalendarDays, Camera, Globe, MapPin, Phone } from "lucide-react"
 import { useFormatter, useTranslations } from "next-intl"
 import Header from "@/components/layout/Header"
 import Footer from "@/components/layout/Footer"
@@ -34,19 +34,34 @@ const weekdays = [
   "sunday",
 ] as const
 
-export default function StoreSettings({ slug }: { slug: string }) {
+export default function StoreSettings({
+  slug,
+  defaultTab,
+}: {
+  slug: string
+  defaultTab?: string
+}) {
   const t = useTranslations("storeSettings")
   const common = useTranslations("common")
   const onboarding = useTranslations("proOnboarding")
   const format = useFormatter()
-  const [activeTab, setActiveTab] = useState("general")
+  const validTabs = ["general", "pictures", "team"]
+  const [activeTab, setActiveTab] = useState(
+    defaultTab && validTabs.includes(defaultTab) ? defaultTab : "general",
+  )
   const tabsId = useId()
   const tabs = [
     { id: "general", label: t("general") },
     { id: "pictures", label: onboarding("picturesTitle") },
     { id: "team", label: onboarding("team") },
   ]
-  useEffect(() => setActiveTab("general"), [slug])
+  useEffect(
+    () =>
+      setActiveTab(
+        defaultTab && validTabs.includes(defaultTab) ? defaultTab : "general",
+      ),
+    [slug], // eslint-disable-line react-hooks/exhaustive-deps
+  )
   const query = useApiQuery(() => getStoreSettingsAction(slug), {
     deps: [slug],
     loading: false,
@@ -101,13 +116,25 @@ export default function StoreSettings({ slug }: { slug: string }) {
             <div className="grid items-start gap-8 lg:grid-cols-[16rem_minmax(0,1fr)] xl:grid-cols-[18rem_minmax(0,1fr)] xl:gap-10">
               <aside className="min-w-0 space-y-5 lg:sticky lg:top-6">
                 <div className="flex items-center gap-5 lg:flex-col lg:items-start">
-                  <ProfileAvatar
-                    src={getStoreImageUrl(data.store.profileImageKey)}
-                    alt={data.store.shopName}
-                    firstName={nameParts[0]}
-                    lastName={nameParts.slice(1).join(" ")}
-                    className="h-24 w-24 shrink-0 bg-white text-3xl sm:h-32 sm:w-32 sm:text-4xl lg:h-64 lg:w-64 lg:text-7xl xl:h-72 xl:w-72 [&_[data-slot=avatar-fallback]]:bg-white"
-                  />
+                  <div className="relative shrink-0">
+                    <ProfileAvatar
+                      src={getStoreImageUrl(data.store.profileImageKey)}
+                      alt={data.store.shopName}
+                      firstName={nameParts[0]}
+                      lastName={nameParts.slice(1).join(" ")}
+                      className="h-24 w-24 bg-white text-3xl sm:h-32 sm:w-32 sm:text-4xl lg:h-64 lg:w-64 lg:text-7xl xl:h-72 xl:w-72 [&_[data-slot=avatar-fallback]]:bg-white"
+                    />
+                    {data.role === "OWNER" && (
+                      <button
+                        type="button"
+                        onClick={() => setActiveTab("pictures")}
+                        aria-label={onboarding("profilePicture")}
+                        className="absolute bottom-1 end-1 inline-flex size-9 items-center justify-center rounded-full border border-primary/10 bg-white shadow-md text-primary/65 transition hover:bg-background hover:text-primary focus-visible:outline-2 focus-visible:outline-accent"
+                      >
+                        <Camera className="size-4" aria-hidden="true" />
+                      </button>
+                    )}
+                  </div>
                   <div className="min-w-0 space-y-2">
                     <h2 className="break-words text-2xl font-extrabold tracking-tight">
                       {data.store.shopName}

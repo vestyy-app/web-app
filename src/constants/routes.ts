@@ -1,4 +1,5 @@
 export const PUBLIC_PATHS = [
+  "/",
   "/welcome",
   "/search",
   "/latest",

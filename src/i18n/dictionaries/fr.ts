@@ -806,6 +806,7 @@ const fr = {
     owner: "Propriétaire",
     noStores: "Vous n’avez accès à aucune boutique pour le moment.",
     active: "Actif",
+    selected: "Sélectionné",
     personalAccount: "Compte personnel",
     selectMyAccount: "Sélectionner mon compte",
     profilePicture: "Photo de profil (facultatif)",
@@ -828,7 +829,7 @@ const fr = {
     noPendingInvitations: "Aucune invitation en attente.",
     loadingInvitations: "Chargement des invitations",
     invitationPending: "En attente",
-    selectTitle: "Sélectionnez votre boutique",
+    selectTitle: "Sélectionnez votre compte",
     selectDescription:
       "Utilisez votre compte personnel ou choisissez une boutique que vous possédez ou gérez.",
     selectStore: "Sélectionner",
@@ -1092,6 +1093,7 @@ const fr = {
     success: "Vos préférences ont été enregistrées avec succès.",
   },
   userMenu: {
+    welcome: "Bienvenue",
     upgradeToPro: "Passer à Pro",
     account: "Mon compte",
     profile: "Mon Profil",

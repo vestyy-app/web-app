@@ -12,9 +12,10 @@ import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import { useFormatter, useTranslations } from "next-intl"
 import Link from "next/link"
-import { ArrowRight, Settings, Store, Trash2, UserRound } from "lucide-react"
+import { Check, Settings, Trash2 } from "lucide-react"
 import Header from "@/components/layout/Header"
 import Footer from "@/components/layout/Footer"
+import ProfileAvatar from "@/components/shared/ProfileAvatar"
 import ProOnboarding from "@/components/pro/ProOnboarding"
 import { useApiQuery } from "@/hooks/use-api-query"
 import { deleteStoreAction, getStoreSetupAction } from "@/lib/actions/stores"
@@ -22,6 +23,8 @@ import {
   selectStoreAction,
   clearStoreSelectionAction,
 } from "@/lib/actions/auth"
+import { getProfileImageUrl } from "@/lib/profile-images"
+import { getStoreImageUrl } from "@/lib/store-images"
 import { getProUpgradeHref } from "@/lib/pro-upgrade"
 import { callApi } from "@/lib/api/call"
 
@@ -108,9 +111,13 @@ export default function ProStoreSetup({
   }
   const showStores = Boolean(data) && !onboarding
   const cardActionClass =
-    "inline-flex min-h-8 items-center gap-2 rounded-lg px-3 py-1.5"
+    "inline-flex min-h-8 w-fit items-center gap-2 rounded-lg px-3 py-1.5"
   const cardClass =
-    "relative flex aspect-square w-full min-w-0 flex-col items-start gap-2 rounded-2xl border border-primary/15 bg-white/50 p-5 text-start transition hover:border-accent/40 hover:bg-white focus-visible:outline-2 focus-visible:outline-accent disabled:opacity-50 aria-pressed:border-accent aria-pressed:bg-accent/5"
+    "flex w-full min-w-0 flex-col gap-3 rounded-2xl border p-4 text-start transition hover:border-accent/40 focus-within:outline-2 focus-within:outline-accent disabled:opacity-50"
+  const selectedCardClass = "border-accent bg-accent/5 ring-1 ring-accent"
+  const defaultCardClass = "border-primary/10 bg-white"
+  const selectButtonClass =
+    "inline-flex min-h-9 w-fit items-center justify-center gap-2 rounded-full border border-primary/15 px-4 py-1.5 text-sm font-bold text-primary/70 transition-colors hover:border-accent hover:text-accent focus-visible:outline-2 focus-visible:outline-accent disabled:opacity-50"
   return (
     <div className="flex min-h-screen flex-col bg-background text-primary">
       <Header />
@@ -167,120 +174,190 @@ export default function ProStoreSetup({
                 {t("selectError")}
               </p>
             )}
-            <ul className="grid grid-cols-2 gap-4 lg:grid-cols-3 xl:grid-cols-4">
+            <ul className="space-y-3">
               <li>
-                <button
-                  disabled={selecting !== null}
-                  className={cardClass}
-                  aria-label={t("personalAccount")}
-                  aria-pressed={!data?.activeStoreId}
-                  onClick={() =>
-                    requestSwitch({ id: null, name: t("personalAccount") })
-                  }
+                <div
+                  className={`${cardClass} ${
+                    !data?.activeStoreId ? selectedCardClass : defaultCardClass
+                  }`}
                 >
-                  <UserRound
-                    className="size-9 text-primary/60"
-                    aria-hidden="true"
-                  />
-                  <strong className="text-lg">{t("personalAccount")}</strong>
-                  {!data?.activeStoreId && (
-                    <span className="text-sm text-accent">{t("active")}</span>
-                  )}
-                  <span
-                    className={`${cardActionClass} mt-auto text-sm font-bold`}
-                  >
-                    {selecting === "personal" ? (
-                      <Spinner label={common("common.loading")} />
-                    ) : (
-                      t("selectMyAccount")
-                    )}
-                  </span>
-                </button>
-              </li>
-              {data?.stores.map((store) => (
-                <li key={store.id} className="relative">
                   <button
+                    type="button"
                     disabled={selecting !== null}
-                    className={cardClass}
-                    aria-pressed={data?.activeStoreId === store.id}
+                    aria-label={t("personalAccount")}
+                    aria-pressed={!data?.activeStoreId}
                     onClick={() =>
-                      requestSwitch({ id: store.id, name: store.shopName })
+                      requestSwitch({ id: null, name: t("personalAccount") })
                     }
+                    className="flex w-full min-w-0 items-center gap-4 text-start focus-visible:outline-2 focus-visible:outline-accent"
                   >
-                    <Store
-                      className="size-9 shrink-0 text-primary/60"
-                      aria-hidden="true"
-                    />
-                    <strong className="line-clamp-2 break-words text-lg">
-                      {store.shopName}
-                    </strong>
-                    <span className="text-sm text-primary/65">
-                      {t(store.role === "OWNER" ? "owner" : "manager")}
+                    <span aria-hidden="true" className="shrink-0">
+                      <ProfileAvatar
+                        src={getProfileImageUrl(data?.profile.profileImageKey)}
+                        firstName={data?.profile.firstName}
+                        lastName={data?.profile.lastName}
+                        alt={common("settings.profileImage")}
+                        size="md"
+                        className="size-14 text-lg"
+                      />
                     </span>
-                    <span className="text-sm text-primary/65">
-                      {store.createdAt
-                        ? t("createdOn", {
-                            date: format.dateTime(new Date(store.createdAt), {
-                              dateStyle: "medium",
-                              timeZone: "UTC",
-                            }),
-                          })
-                        : t("creationDateUnavailable")}
-                    </span>
-                    {data?.activeStoreId === store.id && (
-                      <span className="absolute end-5 top-5 max-w-[60%] truncate text-sm font-semibold text-accent">
-                        {t("active")}
-                      </span>
-                    )}
-                    <span
-                      data-store-select-action
-                      className={`${cardActionClass} mt-auto text-sm font-bold ${
-                        store.role === "OWNER"
-                          ? "mb-18"
-                          : store.role === "MANAGER"
-                            ? "mb-9"
-                            : ""
-                      }`}
-                    >
-                      <ArrowRight className="size-4" aria-hidden="true" />
-                      {selecting === store.id ? (
-                        <Spinner label={common("common.loading")} />
-                      ) : (
-                        t("selectStore")
+                    <span className="min-w-0 flex-1">
+                      <strong className="block truncate text-lg">
+                        {t("personalAccount")}
+                      </strong>
+                      {!data?.activeStoreId && (
+                        <span className="mt-0.5 block text-sm font-semibold text-accent">
+                          {t("active")}
+                        </span>
                       )}
                     </span>
                   </button>
-                  {(store.role === "OWNER" || store.role === "MANAGER") && (
-                    <div className="absolute bottom-5 start-5 ms-px flex flex-col items-start gap-1">
-                      <Link
-                        href={`/stores/${encodeURIComponent(store.slug)}/settings`}
-                        aria-label={common("storeSettings.openFor", {
-                          name: store.shopName,
-                        })}
-                        className={`${cardActionClass} text-sm font-semibold text-primary/70 hover:bg-primary/5 focus-visible:outline-2 focus-visible:outline-accent`}
+                  <div className="flex flex-col items-start gap-1.5 ps-[4.5rem]">
+                    <button
+                      type="button"
+                      data-store-select-action
+                      disabled={selecting !== null}
+                      onClick={() =>
+                        requestSwitch({ id: null, name: t("personalAccount") })
+                      }
+                      className={
+                        !data?.activeStoreId
+                          ? "inline-flex min-h-9 w-fit items-center gap-1 rounded-full bg-accent/10 px-4 py-1.5 text-sm font-bold text-accent"
+                          : selectButtonClass
+                      }
+                    >
+                      {selecting === "personal" ? (
+                        <Spinner label={common("common.loading")} />
+                      ) : !data?.activeStoreId ? (
+                        <>
+                          <Check className="size-4" aria-hidden="true" />
+                          {t("selected")}
+                        </>
+                      ) : (
+                        t("selectMyAccount")
+                      )}
+                    </button>
+                  </div>
+                </div>
+              </li>
+              {data?.stores.map((store) => {
+                const active = data.activeStoreId === store.id
+                return (
+                  <li key={store.id}>
+                    <div
+                      className={`${cardClass} ${
+                        active ? selectedCardClass : defaultCardClass
+                      }`}
+                    >
+                      <button
+                        type="button"
+                        disabled={selecting !== null}
+                        aria-pressed={active}
+                        onClick={() =>
+                          requestSwitch({ id: store.id, name: store.shopName })
+                        }
+                        className="flex w-full min-w-0 items-center gap-4 text-start focus-visible:outline-2 focus-visible:outline-accent"
                       >
-                        <Settings className="size-4" aria-hidden="true" />
-                        {common("storeSettings.title")}
-                      </Link>
-                      {store.role === "OWNER" && (
+                        <span aria-hidden="true" className="shrink-0">
+                          <ProfileAvatar
+                            src={getStoreImageUrl(store.profileImageKey)}
+                            firstName={store.shopName}
+                            alt={common("storeProfile.profilePicture")}
+                            size="md"
+                            className="size-14 text-lg"
+                          />
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <strong className="block truncate text-lg">
+                            {store.shopName}
+                          </strong>
+                          <span className="mt-0.5 block text-sm text-primary/65">
+                            {t(store.role === "OWNER" ? "owner" : "manager")}
+                            {" · "}
+                            {store.createdAt
+                              ? t("createdOn", {
+                                  date: format.dateTime(
+                                    new Date(store.createdAt),
+                                    {
+                                      dateStyle: "medium",
+                                      timeZone: "UTC",
+                                    },
+                                  ),
+                                })
+                              : t("creationDateUnavailable")}
+                          </span>
+                          {active && (
+                            <span className="mt-0.5 block text-sm font-semibold text-accent">
+                              {t("active")}
+                            </span>
+                          )}
+                        </span>
+                      </button>
+                      <div className="flex flex-col items-start gap-1.5 ps-[4.5rem]">
                         <button
                           type="button"
+                          data-store-select-action
                           disabled={selecting !== null}
-                          onClick={() => {
-                            deletion.reset()
-                            setDeletingStore(store)
-                          }}
-                          aria-label={t("deleteFor", { name: store.shopName })}
-                          className={`${cardActionClass} text-sm font-semibold text-red-700 hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-red-700 disabled:opacity-50`}
+                          onClick={() =>
+                            requestSwitch({
+                              id: store.id,
+                              name: store.shopName,
+                            })
+                          }
+                          className={
+                            active
+                              ? "inline-flex min-h-9 w-fit items-center gap-1 rounded-full bg-accent/10 px-4 py-1.5 text-sm font-bold text-accent"
+                              : selectButtonClass
+                          }
                         >
-                          <Trash2 className="size-4" aria-hidden="true" />
-                          {t("deleteStore")}
+                          {selecting === store.id ? (
+                            <Spinner label={common("common.loading")} />
+                          ) : active ? (
+                            <>
+                              <Check className="size-4" aria-hidden="true" />
+                              {t("selected")}
+                            </>
+                          ) : (
+                            t("selectStore")
+                          )}
                         </button>
-                      )}
+                        {(store.role === "OWNER" ||
+                          store.role === "MANAGER") && (
+                          <div className="flex flex-col items-start gap-1">
+                            <Link
+                              href={`/stores/${encodeURIComponent(store.slug)}/settings`}
+                              aria-label={common("storeSettings.openFor", {
+                                name: store.shopName,
+                              })}
+                              className={`${cardActionClass} text-sm font-semibold text-primary/70 hover:bg-primary/5 focus-visible:outline-2 focus-visible:outline-accent`}
+                            >
+                              <Settings className="size-4" aria-hidden="true" />
+                              {common("storeSettings.title")}
+                            </Link>
+                            {store.role === "OWNER" && (
+                              <button
+                                type="button"
+                                disabled={selecting !== null}
+                                onClick={() => {
+                                  deletion.reset()
+                                  setDeletingStore(store)
+                                }}
+                                aria-label={t("deleteFor", {
+                                  name: store.shopName,
+                                })}
+                                className={`${cardActionClass} text-sm font-semibold text-red-700 hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-red-700 disabled:opacity-50`}
+                              >
+                                <Trash2 className="size-4" aria-hidden="true" />
+                                {t("deleteStore")}
+                              </button>
+                            )}
+                          </div>
+                        )}
+                      </div>
                     </div>
-                  )}
-                </li>
-              ))}
+                  </li>
+                )
+              })}
             </ul>
           </div>
         ) : (
