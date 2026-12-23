@@ -553,8 +553,7 @@ const en: Dictionary = {
       pin: "Reset PIN",
       newPassword: "New password",
       confirmPassword: "Confirm new password",
-      requirements:
-        "Use 12–256 characters with uppercase, lowercase, a number and a symbol, with no spaces.",
+      requirements: "Use 8–256 characters.",
       mismatch: "Passwords must match.",
       invalid:
         "Invalid or expired reset PIN. Use the latest reset email or request another PIN.",
@@ -612,9 +611,8 @@ const en: Dictionary = {
       email: "Email",
       emailPlaceholder: "you@email.com",
       password: "Password",
-      passwordPlaceholder: "At least 12 characters",
-      passwordPolicy:
-        "Use at least 12 characters, including uppercase and lowercase letters, a number, and a symbol (for example, ! or @).",
+      passwordPlaceholder: "At least 8 characters",
+      passwordPolicy: "Use at least 8 characters.",
       submit: "Create my account",
       success: "Account created. Check your email for your confirmation PIN.",
       alreadyMember: "Already a member?",

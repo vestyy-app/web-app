@@ -141,7 +141,7 @@ function ResetPasswordForm() {
             name="newPassword"
             autoComplete="new-password"
             required
-            minLength={12}
+            minLength={8}
             maxLength={256}
             value={password}
             onChange={(event) => setPassword(event.target.value)}
@@ -157,7 +157,7 @@ function ResetPasswordForm() {
             name="confirmPassword"
             autoComplete="new-password"
             required
-            minLength={12}
+            minLength={8}
             maxLength={256}
             value={confirmation}
             onChange={(event) => setConfirmation(event.target.value)}
