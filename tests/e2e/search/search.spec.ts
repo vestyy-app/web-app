@@ -74,17 +74,13 @@ test("searches from the desktop header and applies filters to the same query", a
   )
 })
 
-test("searches from the mobile menu with a city", async ({ page }) => {
+test("searches from the mobile header with a selected city", async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 390, height: 844 })
-  await page.goto("/welcome")
-  await page.getByRole("button", { name: "Ouvrir le menu" }).click()
+  await page.goto("/search?cityIds=2")
   await page
-    .locator("header")
-    .getByRole("button", { name: "Toutes les villes" })
-    .click()
-  await page
-    .locator("header")
-    .getByRole("button", { name: "Rabat", exact: true })
+    .getByRole("button", { name: "Rechercher des articles", exact: true })
     .click()
   await page.locator("header").getByRole("searchbox").fill("hoodie")
   const preview = page.locator("header").getByRole("search")
@@ -330,13 +326,21 @@ for (const mobile of [false, true]) {
   })`, async ({ page }) => {
     if (mobile) await page.setViewportSize({ width: 390, height: 844 })
     await page.goto("/search?cityIds=1,2&conditions=GOOD,VERY_GOOD")
-    if (mobile)
-      await page.getByRole("button", { name: "Ouvrir le menu" }).click()
     const header = page.locator("header")
-    await header
-      .getByRole("button", { name: "Casablanca", exact: true })
-      .click()
-    await header.getByRole("button", { name: "Rabat", exact: true }).click()
+    if (mobile) {
+      const filters = page.locator("aside")
+      await setMulti(filters, "cityIds", "1", false)
+      await filters.locator('details[open] button[type="submit"]').click()
+      await expect.poll(() => selected(page.url(), "cityIds")).toEqual(["2"])
+      await header
+        .getByRole("button", { name: "Rechercher des articles", exact: true })
+        .click()
+    } else {
+      await header
+        .getByRole("button", { name: "Casablanca", exact: true })
+        .click()
+      await header.getByRole("button", { name: "Rabat", exact: true }).click()
+    }
     const search = page.locator("header").getByRole("searchbox")
     await search.fill("hoodie")
     await expect(
@@ -612,11 +616,11 @@ test("only welcome uses photo overlays for listing cards", async ({ page }) => {
     )
   }
   await setupAuthenticatedSession(page)
-  await page.goto("/")
+  await page.goto("/welcome")
   const homeCard = page.locator("main article").first()
   await expect(homeCard).toBeVisible()
   await expect(homeCard.locator("h3").locator("..")).toHaveCSS(
     "position",
-    "static",
+    "absolute",
   )
 })

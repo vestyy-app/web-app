@@ -133,30 +133,27 @@ test("mobile avatar menu exposes upgrade and a failed upgrade can be retried", a
 }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await session(page, request, { upgradeFailNext: true })
-  await page.goto("/")
+  await page.goto("/welcome")
   await page.locator("#header-mobile-toggle").click()
   const menu = page.locator("#header-mobile-menu")
   await menu
-    .getByRole("button", { name: en.userMenu.account, exact: true })
-    .click()
-  await menu
     .getByRole("link", { name: en.userMenu.upgradeToPro, exact: true })
     .click()
-  await expect(page).toHaveURL("/pro/upgrade?returnTo=%2F")
+  await expect(page).toHaveURL("/pro/upgrade?returnTo=%2Fwelcome")
   await page
     .getByRole("button", { name: en.proUpgrade.action, exact: true })
     .click()
   await expect(
     page.getByRole("alert").filter({ hasText: en.proUpgrade.error }),
   ).toBeVisible()
-  await expect(page).toHaveURL("/pro/upgrade?returnTo=%2F")
+  await expect(page).toHaveURL("/pro/upgrade?returnTo=%2Fwelcome")
   await page
     .getByRole("button", { name: en.proUpgrade.action, exact: true })
     .click()
   await expect(
     page.getByRole("heading", { name: en.proUpgrade.successTitle }),
   ).toBeVisible()
-  await expect(page).toHaveURL("/")
+  await expect(page).toHaveURL("/welcome")
   await page.goto("/stores")
   await expect(
     page.getByRole("link", { name: en.proOnboarding.createStore, exact: true }),
@@ -205,5 +202,5 @@ test("unsafe upgrade return destinations fall back to the home page", async ({
   await expect(
     page.getByRole("heading", { name: en.proUpgrade.successTitle }),
   ).toBeVisible()
-  await expect(page).toHaveURL("/")
+  await expect(page).toHaveURL("/welcome")
 })

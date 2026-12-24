@@ -80,6 +80,8 @@ A realtime event should be seeded into REST history before socket emission so th
 
 ## Assertions and troubleshooting
 
+- `/` redirects to `/welcome` for both guests and signed-in users. Assert the canonical URL after navigation; request `/welcome` directly for raw server HTML and single-read identity checks so the redirect does not mount a second layout. After switching accounts, wait for the new main-frame navigation; cookie writes can complete before the document changes.
+- Mobile account actions are directly inside `#header-mobile-menu`; there is no nested account dropdown. Mobile notifications open the full panel directly. Search and categories remain in the header outside that menu. Store profile editing and pictures use `/stores/[slug]/settings` and its tabs.
 - Use role/name locators and scope them to the current dialog, navigation, or visible page. Next.js can retain hidden page trees; raw CSS and text locators may match those too.
 - Offers, chats, and notification history open in panels. `/offers`, `/offers/sent`, `/offers/received`, `/chats`, and `/chats/:id` are removed page paths. Open the header trigger and use panel buttons instead.
 - Panels preserve the background URL and restore their state after reload. Assert the restored dialog before interacting; the modal blocks clicks on the background header.

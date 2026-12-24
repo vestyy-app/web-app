@@ -79,7 +79,7 @@ export default function MobileAccountMenu({
   return (
     <div className="w-full">
       {name && (
-        <div className="mb-4 flex items-center gap-3">
+        <div data-tour="account" className="mb-4 flex items-center gap-3">
           <ProfileAvatar
             src={
               activeStore

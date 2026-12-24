@@ -59,7 +59,7 @@ for (const [locale, messages] of Object.entries({ en, fr, ar })) {
     await page
       .getByRole("button", { name: messages.auth.login.submit, exact: true })
       .click()
-    await expect(page).toHaveURL("/")
+    await expect(page).toHaveURL("/welcome")
     await page.goto("/stores/new")
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(
       wizard.title,
@@ -225,7 +225,7 @@ for (const [locale, messages] of Object.entries({ en, fr, ar })) {
     await page
       .getByRole("button", { name: wizard.createStore, exact: true })
       .click()
-    await expect(page).toHaveURL("/")
+    await expect(page).toHaveURL("/welcome")
     let cookies = await page.context().cookies()
     expect(cookies.find((c) => c.name === "vestyy_store_id")?.httpOnly).toBe(
       true,
@@ -273,7 +273,7 @@ for (const [locale, messages] of Object.entries({ en, fr, ar })) {
       .getByRole("main")
       .getByRole("button", { name: /^Atelier Nora Studio/ })
       .click()
-    await expect(page).toHaveURL("/")
+    await expect(page).toHaveURL("/welcome")
 
     // A fresh login must select the persisted store, even when there is only one.
     await page.context().clearCookies()
@@ -291,7 +291,7 @@ for (const [locale, messages] of Object.entries({ en, fr, ar })) {
     await page
       .getByRole("button", { name: messages.auth.login.submit, exact: true })
       .click()
-    await expect(page).toHaveURL("/")
+    await expect(page).toHaveURL("/welcome")
     await page.goto("/stores")
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(
       wizard.selectTitle,
@@ -310,7 +310,7 @@ for (const [locale, messages] of Object.entries({ en, fr, ar })) {
         exact: true,
       })
       .click()
-    await expect(page).toHaveURL("/")
+    await expect(page).toHaveURL("/welcome")
     cookies = await page.context().cookies()
     expect(cookies.find((c) => c.name === "vestyy_store_id")?.value).toBe(
       selection,

@@ -231,6 +231,9 @@
 /* Collapsible sections: collapsed on mobile, always open on lg+.
    The content div is always rendered; CSS overrides the UA hiding. */
 @media (min-width: 1024px) {
+  details[data-collapsible]::details-content {
+    content-visibility: visible;
+  }
   details[data-collapsible] > :not(summary) {
     display: block !important;
   }

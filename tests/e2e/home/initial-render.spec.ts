@@ -6,7 +6,7 @@ for (const authenticated of [false, true]) {
     authenticated ? "home" : "welcome"
   } listings are real server-rendered HTML`, async ({ page }) => {
     if (authenticated) await setupAuthenticatedSession(page)
-    const response = await page.request.get(authenticated ? "/" : "/welcome")
+    const response = await page.request.get("/welcome")
     expect(response.ok()).toBe(true)
     const html = await response.text()
     if (!authenticated) {
@@ -126,7 +126,7 @@ for (const width of [1440, 390]) {
       await route.continue()
     })
     try {
-      await page.goto("/")
+      await page.goto("/welcome")
       await expect(page.locator("main article").first()).toBeVisible()
       await expect(
         page.locator("header [data-header-user-loading]:visible").first(),
@@ -246,7 +246,7 @@ test("account identity errors retry in the header without hiding listings", asyn
       })
     else await route.continue()
   })
-  await page.goto("/")
+  await page.goto("/welcome")
   await expect(page.locator("main article").first()).toBeVisible()
   await page
     .locator("header:visible")
@@ -291,7 +291,7 @@ test("an old account identity response cannot replace the current session", asyn
     })
   })
   try {
-    await page.goto("/")
+    await page.goto("/welcome")
     await expect.poll(() => reads).toBe(1)
     await page.evaluate(() =>
       window.dispatchEvent(new Event("vestio:auth-changed")),

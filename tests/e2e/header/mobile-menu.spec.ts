@@ -13,7 +13,7 @@ test.beforeEach(async ({ context }) => {
 test("mobile navigation fills the viewport and restores the page when dismissed", async ({
   page,
 }) => {
-  await page.goto("/")
+  await page.goto("/welcome")
   const toggle = page.locator("#header-mobile-toggle").filter({ visible: true })
   await toggle.click()
   const menu = page.locator("#header-mobile-menu")
@@ -34,10 +34,12 @@ test("mobile navigation fills the viewport and restores the page when dismissed"
   await expect
     .poll(() => page.evaluate(() => document.body.style.overflow))
     .toBe("hidden")
-  await expect(menu.locator('input[type="search"]')).toBeVisible()
-  const category = menu.locator("details").first()
-  await category.locator("summary").click()
-  await expect(category.locator("a").first()).toBeVisible()
+  // Search is now a separate overlay opened via the button in the nav bar.
+  await expect(
+    page
+      .locator("header nav")
+      .getByRole("button", { name: en.header.searchAria, exact: true }),
+  ).toBeVisible()
   await page.keyboard.press("Escape")
   await expect(menu).toHaveCount(0)
   await expect(toggle).toBeFocused()
@@ -45,12 +47,10 @@ test("mobile navigation fills the viewport and restores the page when dismissed"
     .poll(() => page.evaluate(() => document.body.style.overflow))
     .not.toBe("hidden")
   await toggle.click()
-  await menu
-    .getByRole("link", { name: en.header.allCategories, exact: true })
-    .click()
-  await expect(page).toHaveURL(/\/latest$/)
+  await menu.getByRole("link", { name: en.header.buy, exact: true }).click()
+  await expect(page).toHaveURL(/\/search$/)
   await expect(
-    page.getByRole("heading", { name: "Latest listings", exact: true }),
+    page.getByRole("heading", { name: "Search results", exact: true }),
   ).toBeVisible()
   await expect(menu).toHaveCount(0)
   await toggle.click()
@@ -67,67 +67,45 @@ for (const { action, trigger, panel } of [
     panel: "notifications-panel",
   },
 ]) {
-  test(`authenticated mobile navigation opens ${action} after expanding account`, async ({
+  test(`authenticated mobile navigation opens ${action} from the account menu`, async ({
     page,
   }) => {
     await setupAuthenticatedSession(page)
-    await page.goto("/")
+    await page.goto("/welcome")
     await page
       .locator("#header-mobile-toggle")
       .filter({ visible: true })
       .click()
     const menu = page.locator("#header-mobile-menu")
     await expect(menu.locator('a[href="/listings/new"]')).toBeVisible()
-    const account = menu.getByRole("button", {
-      name: "My account",
-      exact: true,
-    })
-    await account.click()
-    await expect(menu.locator('a[href="/profile"]')).toBeVisible()
-    await expect(menu.locator('a[href="/favorites"]')).toBeVisible()
     await menu.locator(trigger).click()
     await expect(menu).toHaveCount(0)
     await expect(page.locator(`dialog.${panel}`)).toBeVisible()
   })
 }
 
-for (const submit of ["button", "Enter"] as const) {
-  test(`mobile search submits before closing the menu (${submit})`, async ({
-    page,
-  }) => {
-    await page.goto("/search?cityIds=1&conditions=GOOD,VERY_GOOD")
-    await page
-      .locator("#header-mobile-toggle")
-      .filter({ visible: true })
-      .click()
-    const menu = page.locator("#header-mobile-menu")
-    await menu.getByRole("button", { name: "Casablanca", exact: true }).click()
-    await menu.getByRole("button", { name: "Rabat", exact: true }).click()
-    const search = menu.getByRole("searchbox")
-    await search.fill("hoodie")
-    await expect(
-      menu.getByText("Hoodie gris essentiel", { exact: true }),
-    ).toBeVisible()
-    if (submit === "Enter") await search.press("Enter")
-    else
-      await menu
-        .getByRole("button", { name: "View all results", exact: true })
-        .click()
-    await expect
-      .poll(() => new URL(page.url()).searchParams.get("query"))
-      .toBe("hoodie")
-    const params = new URL(page.url()).searchParams
-    expect(params.get("cityIds")).toBe("2")
-    expect(params.get("conditions")).toBe("GOOD,VERY_GOOD")
-    await expect(menu).toHaveCount(0)
-    await expect(
-      page.getByRole("heading", { name: "Hoodie gris essentiel" }),
-    ).toBeVisible()
-    await expect
-      .poll(() => page.evaluate(() => document.body.style.overflow))
-      .not.toBe("hidden")
-  })
-}
+test("mobile search opens an overlay and submits the query", async ({
+  page,
+}) => {
+  await page.goto("/search?conditions=GOOD,VERY_GOOD")
+  const searchButton = page
+    .locator("header nav")
+    .getByRole("button", { name: en.header.searchAria, exact: true })
+  await searchButton.click()
+  const search = page.getByRole("searchbox", { name: en.header.searchAria })
+  await expect(search).toBeVisible()
+  await search.fill("hoodie")
+  await expect(
+    page.getByText("Hoodie gris essentiel", { exact: true }),
+  ).toBeVisible()
+  await search.press("Enter")
+  await expect
+    .poll(() => new URL(page.url()).searchParams.get("query"))
+    .toBe("hoodie")
+  await expect(
+    page.getByRole("heading", { name: "Hoodie gris essentiel" }),
+  ).toBeVisible()
+})
 
 test("guests can start selling from the header without opening the menu", async ({
   page,

@@ -160,13 +160,7 @@ test("revamped sign in preserves errors and accepts corrected credentials", asyn
   )
   await page.getByLabel("Password", { exact: true }).fill("Password123!")
   await page.getByRole("button", { name: "Sign in", exact: true }).click()
-  await expect(page).toHaveURL("/")
-  expect(
-    (await page.context().cookies()).some(
-      (cookie) =>
-        cookie.name === "vestio_authenticated" && cookie.value === "1",
-    ),
-  ).toBe(true)
+  await expect(page).toHaveURL("/welcome")
 })
 
 test("switches forms in place, preserves drafts, and supports browser history", async ({

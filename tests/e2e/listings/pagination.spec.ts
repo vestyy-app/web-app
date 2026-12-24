@@ -162,14 +162,15 @@ test("signed-in home and profile expose all pages and profile filters by owner",
   })
   try {
     await session(page)
-    await page.goto("/")
+    await page.goto("/welcome")
     const pagination = page.getByRole("navigation", {
       name: "Pagination",
       exact: true,
     })
     await pagination
-      .getByRole("button", { name: "Next page", exact: true })
+      .getByRole("link", { name: "Next page", exact: true })
       .click()
+    await expect(page).toHaveURL("/latest?page=1")
     await expect(
       page.getByRole("img", { name: items[44].title, exact: true }),
     ).toBeVisible()
@@ -262,28 +263,31 @@ test("standard cards stay uniform and welcome photos vary on narrow screens", as
       await expect(cards.nth(4)).toBeVisible()
       for (const width of [390, 768, 1280, 1536]) {
         await page.setViewportSize({ width, height: 844 })
-        const boxes = await cards.evaluateAll((nodes) =>
-          nodes.map((node) => node.getBoundingClientRect().toJSON()),
-        )
-        const heights = new Set(boxes.map((box) => Math.round(box.height))).size
-        if (path === "/welcome") {
-          expect(heights).toBeGreaterThan(1)
-          const bottoms = await page
-            .locator("main #shop [data-masonry-gallery]:visible > div")
-            .evaluateAll((columns) =>
-              columns.map(
-                (column) =>
-                  column.lastElementChild!.getBoundingClientRect().bottom,
-              ),
-            )
-          expect(Math.max(...bottoms) - Math.min(...bottoms)).toBeLessThan(2)
-        } else expect(heights).toBe(1)
-        expect(
-          new Set(boxes.map((box) => Math.round(box.left))).size,
-        ).toBeGreaterThanOrEqual(width >= 1280 ? 3 : 2)
-        expect(
-          await page.evaluate(() => document.documentElement.scrollWidth),
-        ).toBeLessThanOrEqual(width)
+        await expect(async () => {
+          const boxes = await cards.evaluateAll((nodes) =>
+            nodes.map((node) => node.getBoundingClientRect().toJSON()),
+          )
+          const heights = new Set(boxes.map((box) => Math.round(box.height)))
+            .size
+          if (path === "/welcome") {
+            expect(heights).toBeGreaterThan(1)
+            const bottoms = await page
+              .locator("main #shop [data-masonry-gallery]:visible > div")
+              .evaluateAll((columns) =>
+                columns.map(
+                  (column) =>
+                    column.lastElementChild!.getBoundingClientRect().bottom,
+                ),
+              )
+            expect(Math.max(...bottoms) - Math.min(...bottoms)).toBeLessThan(2)
+          } else expect(heights).toBe(1)
+          expect(
+            new Set(boxes.map((box) => Math.round(box.left))).size,
+          ).toBeGreaterThanOrEqual(width >= 1280 ? 3 : 2)
+          expect(
+            await page.evaluate(() => document.documentElement.scrollWidth),
+          ).toBeLessThanOrEqual(width)
+        }).toPass({ timeout: 5_000 })
       }
     }
     const cards = page.locator("main article")
@@ -307,6 +311,11 @@ test("welcome pagination opens the matching latest-listings page", async ({
       ])
     await page.goto("/welcome")
     await expect(page.locator("main #shop article")).toHaveCount(40)
+    // The server renders two masonry columns; wait for the desktop layout to
+    // hydrate before clicking navigation below a grid that moves on hydration.
+    await expect(
+      page.locator("main #shop [data-masonry-gallery] > div"),
+    ).toHaveCount(4)
     await expect(
       page.getByRole("button", { name: "Load more", exact: true }),
     ).toHaveCount(0)

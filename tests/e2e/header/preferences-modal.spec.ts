@@ -19,11 +19,15 @@ for (const [locale, dictionary] of Object.entries({ fr, en, ar })) {
         },
       ])
       await setupAuthenticatedSession(page)
-      await page.goto("/")
+      await page.goto("/welcome")
       if (width < 1024) await page.locator("#header-mobile-toggle").click()
-      await page
-        .getByRole("button", { name: dictionary.userMenu.account, exact: true })
-        .click()
+      if (width >= 1024)
+        await page
+          .getByRole("button", {
+            name: dictionary.userMenu.account,
+            exact: true,
+          })
+          .click()
       await page
         .getByRole("button", {
           name: dictionary.userMenu.preferences,

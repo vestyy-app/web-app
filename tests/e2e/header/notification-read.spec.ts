@@ -43,15 +43,36 @@ for (const width of [1280, 390]) {
       },
       { name: "vestio_token", value: token, domain: "localhost", path: "/" },
     ])
-    await page.goto("/")
+    await page.goto("/welcome")
     const bell = page
       .locator("[data-notifications-trigger]")
       .filter({ visible: true })
       .first()
-    await expect(bell).toHaveAttribute("aria-label", "Notifications, 25 unread")
+    const drawer = page.getByRole("dialog", {
+      name: "Notifications",
+      exact: true,
+    })
+    const openMobile = async () => {
+      await page.locator("#header-mobile-toggle").click()
+      await page
+        .locator("#header-mobile-menu")
+        .getByRole("button", { name: "Notifications", exact: true })
+        .click()
+      await expect(drawer).toBeVisible()
+    }
     expect(await unread()).toBe(25)
-    await bell.click()
-    await expect(bell).toHaveAttribute("aria-label", "Notifications, 0 unread")
+    if (width < 1024) await openMobile()
+    else {
+      await expect(bell).toHaveAttribute(
+        "aria-label",
+        "Notifications, 25 unread",
+      )
+      await bell.click()
+      await expect(bell).toHaveAttribute(
+        "aria-label",
+        "Notifications, 0 unread",
+      )
+    }
     await expect.poll(unread).toBe(0)
     const preview = page.getByRole("region", {
       name: "Notifications",
@@ -74,16 +95,23 @@ for (const width of [1280, 390]) {
       },
     ])
     await page.reload()
-    await expect(bell).toHaveAttribute("aria-label", "Notifications, 1 unread")
-    await bell.click()
-    await expect(bell).toHaveAttribute("aria-label", "Notifications, 0 unread")
-    await page
-      .getByRole("button", { name: "View notifications", exact: true })
-      .click()
-    const drawer = page.getByRole("dialog", {
-      name: "Notifications",
-      exact: true,
-    })
+    if (width < 1024) {
+      // The panel is restored after reload; reopening it reads the new arrival.
+      await expect(drawer).toBeVisible()
+    } else {
+      await expect(bell).toHaveAttribute(
+        "aria-label",
+        "Notifications, 1 unread",
+      )
+      await bell.click()
+      await expect(bell).toHaveAttribute(
+        "aria-label",
+        "Notifications, 0 unread",
+      )
+      await page
+        .getByRole("button", { name: "View notifications", exact: true })
+        .click()
+    }
     await expect(drawer).toBeVisible()
     await expect.poll(unread).toBe(0)
     await expect(
@@ -99,7 +127,11 @@ for (const width of [1280, 390]) {
       .click()
     await expect(drawer).toBeHidden()
     await page.reload()
-    await expect(bell).toHaveAttribute("aria-label", "Notifications, 0 unread")
+    if (width >= 1024)
+      await expect(bell).toHaveAttribute(
+        "aria-label",
+        "Notifications, 0 unread",
+      )
     expect(await unread()).toBe(0)
   })
 }

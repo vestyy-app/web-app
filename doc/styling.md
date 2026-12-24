@@ -47,6 +47,8 @@ Primary and secondary buttons generally use rounded-full shapes, bold labels, an
 
 ## Responsive behavior and RTL
 
+Responsive `details[data-collapsible]` sections use native disclosure behavior on mobile and stay expanded at desktop widths. The desktop CSS overrides both child display and `::details-content` content visibility so current browsers expose the contents while the summary is disabled.
+
 Build mobile first. The header changes at `lg`; chat list/conversation visibility uses its own responsive layout. Check the relevant component instead of assuming every feature shares one breakpoint. Test at approximately 390×844 and a desktop viewport, with long translated labels and content.
 
 Use logical utilities such as `ms-*`, `me-*`, `ps-*`, `pe-*`, `start-*`, `end-*`, and `text-start`. Use `rtl:` only when a directional exception is required. The stylesheet mirrors `[data-icon='arrow']` via `scale`; avoid applying another reversal to an already mirrored icon. Locale changes update both `lang` and `dir`.

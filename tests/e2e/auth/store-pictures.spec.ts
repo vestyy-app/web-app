@@ -41,7 +41,7 @@ test("store Bio, phone and address are optional, and both optional pictures pers
   await page
     .getByRole("button", { name: en.auth.login.submit, exact: true })
     .click()
-  await expect(page).toHaveURL("/")
+  await expect(page).toHaveURL("/welcome")
   await page.goto("/stores/new")
   await page
     .getByLabel(t.fields.shopName, { exact: true })
@@ -89,7 +89,7 @@ test("store Bio, phone and address are optional, and both optional pictures pers
     page.getByRole("button", { name: t.skipPictures, exact: true }),
   ).toBeVisible()
   await page.getByRole("button", { name: t.retryPictures, exact: true }).click()
-  await expect(page).toHaveURL("/")
+  await expect(page).toHaveURL("/welcome")
   expect(await stores()).toHaveLength(1)
   expect((await stores())[0].id).toBe(partiallyCreated.id)
   let [store] = await stores()
@@ -115,7 +115,9 @@ test("store Bio, phone and address are optional, and both optional pictures pers
   ).toBeVisible()
   await expect(page.locator("main details")).toHaveCount(0)
   await expect(page.getByLabel(t.coverPicture, { exact: true })).toBeVisible()
-  await expect(page.getByLabel(t.profilePicture, { exact: true })).toBeVisible()
+  await expect(
+    page.getByRole("tabpanel").getByLabel(t.profilePicture, { exact: true }),
+  ).toBeVisible()
   await page.getByLabel(t.coverPicture, { exact: true }).setInputFiles({
     name: "fake.txt",
     mimeType: "text/plain",
@@ -139,7 +141,10 @@ test("store Bio, phone and address are optional, and both optional pictures pers
     1,
   )
   const previousProfile = store.profileImageKey
-  await page.getByLabel(t.profilePicture, { exact: true }).setInputFiles(photo)
+  await page
+    .getByRole("tabpanel")
+    .getByLabel(t.profilePicture, { exact: true })
+    .setInputFiles(photo)
   await expect
     .poll(async () => (await stores())[0].profileImageKey)
     .not.toBe(previousProfile)
