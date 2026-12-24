@@ -253,6 +253,19 @@ test("members can be added and removed from the store settings page", async ({
   })
   await expect(remove).toBeVisible()
   await remove.click()
+  const confirmation = page.getByRole("dialog", {
+    name: en.proOnboarding.removeMemberTitle,
+    exact: true,
+  })
+  await expect(confirmation).toContainText("will lose access")
+  await confirmation
+    .getByRole("button", { name: en.common.cancel, exact: true })
+    .click()
+  await expect(remove).toBeVisible()
+  await remove.click()
+  await confirmation
+    .getByRole("button", { name: en.proOnboarding.removeManager, exact: true })
+    .click()
   await expect(remove).toHaveCount(0)
 })
 

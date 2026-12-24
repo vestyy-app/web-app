@@ -2,7 +2,7 @@
 
 import Spinner from "@/components/shared/Spinner"
 import Button from "@/components/shared/Button"
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { useTranslations } from "next-intl"
 import { useRealtimeNotifications } from "@/components/shared/RealtimeProvider"
 import { useApiQuery } from "@/hooks/use-api-query"
@@ -15,9 +15,11 @@ import {
 import ProfileAvatar from "@/components/shared/ProfileAvatar"
 import { getProfileImageUrl } from "@/lib/profile-images"
 import { callApi } from "@/lib/api/call"
+import Modal from "@/components/shared/Modal"
 
 export default function StoreMembers({ storeId }: { storeId: string }) {
   const t = useTranslations("proOnboarding")
+  const common = useTranslations("common")
   const { notifications } = useRealtimeNotifications()
   const revision = notifications
     .filter(
@@ -30,6 +32,11 @@ export default function StoreMembers({ storeId }: { storeId: string }) {
   const [email, setEmail] = useState("")
   const [pending, setPending] = useState(false)
   const [error, setError] = useState(false)
+  const [removing, setRemoving] = useState<{
+    userId: string
+    name: string
+  } | null>(null)
+  const inFlight = useRef(false)
   const team = useApiQuery(() => getStoreMembersAction(storeId), {
     loading: false,
     deps: [storeId, revision],
@@ -51,16 +58,25 @@ export default function StoreMembers({ storeId }: { storeId: string }) {
     }
   }, [team.refetch, invitations.refetch])
   async function mutate(
-    action: ReturnType<typeof inviteStoreMemberAction> | ReturnType<typeof removeStoreManagerAction>,
+    action: () => ReturnType<typeof inviteStoreMemberAction> | ReturnType<typeof removeStoreManagerAction>,
   ) {
+    if (inFlight.current) return
+    inFlight.current = true
     setPending(true)
     setError(false)
-    const result = await callApi(action, { onError: () => setError(true) })
-    if (result.success) {
-      setEmail("")
-      await Promise.all([team.refetch(), invitations.refetch()])
+    try {
+      const result = await callApi(action(), { onError: () => setError(true) })
+      if (result.success) {
+        setEmail("")
+        setRemoving(null)
+        await Promise.all([team.refetch(), invitations.refetch()])
+      }
+    } catch {
+      setError(true)
+    } finally {
+      inFlight.current = false
+      setPending(false)
     }
-    setPending(false)
   }
   return (
     <section className="space-y-4 rounded-2xl border border-primary/10 bg-white/60 p-5 sm:p-6">
@@ -94,9 +110,11 @@ export default function StoreMembers({ storeId }: { storeId: string }) {
             {member.role !== "OWNER" && (
               <button
                 disabled={pending}
-                onClick={() =>
-                  void mutate(removeStoreManagerAction(storeId, member.userId))
-                }
+                aria-haspopup="dialog"
+                onClick={() => {
+                  setError(false)
+                  setRemoving({ userId: member.userId, name: member.name })
+                }}
                 className="text-sm font-bold text-red-700 disabled:opacity-50"
               >
                 {t("removeManager")}
@@ -109,7 +127,7 @@ export default function StoreMembers({ storeId }: { storeId: string }) {
         className="flex flex-wrap gap-2"
         onSubmit={(event) => {
           event.preventDefault()
-          void mutate(inviteStoreMemberAction(storeId, email, "MANAGER"))
+          void mutate(() => inviteStoreMemberAction(storeId, email, "MANAGER"))
         }}
       >
         <label className="w-full">
@@ -171,6 +189,44 @@ export default function StoreMembers({ storeId }: { storeId: string }) {
           </ul>
         )}
       </div>
+      {removing && (
+        <Modal
+          title={t("removeMemberTitle")}
+          description={t("removeMemberDescription", { name: removing.name })}
+          onClose={() => {
+            if (!pending) setRemoving(null)
+          }}
+          dismissDisabled={pending}
+        >
+          {error && (
+            <p role="alert" className="mb-4 text-sm text-red-700">
+              {t("teamError")}
+            </p>
+          )}
+          <div className="form-actions">
+            <button
+              type="button"
+              autoFocus
+              disabled={pending}
+              onClick={() => setRemoving(null)}
+              className="form-submit border border-primary/15"
+            >
+              {common("cancel")}
+            </button>
+            <Button
+              loading={pending}
+              onClick={() =>
+                void mutate(() =>
+                  removeStoreManagerAction(storeId, removing.userId),
+                )
+              }
+              className="form-submit bg-red-700 text-white"
+            >
+              {t("removeManager")}
+            </Button>
+          </div>
+        </Modal>
+      )}
     </section>
   )
 }

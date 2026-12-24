@@ -317,6 +317,9 @@ const ar: Dictionary = {
     },
   },
   offers: {
+    refuseTitle: "رفض هذا العرض؟",
+    refuseDescription:
+      "هل تريد رفض العرض على «{title}»؟ لا يمكن للمشتري إرسال رسائل إلا بعد قبول العرض. إذا رفضت، سيحتاج المشتري إلى إرسال عرض جديد.",
     badge: "العروض، {count} جديدة",
     close: "إغلاق العروض",
     accept: "قبول العرض",
@@ -389,7 +392,7 @@ const ar: Dictionary = {
     offerNote: "رسالة إلى البائع (اختيارية)",
     offerSubmit: "إرسال العرض",
     offerSent: "تم إرسال العرض",
-    offerDuplicate: "لقد أرسلت عرضًا لهذا الإعلان بالفعل.",
+    offerDuplicate: "لديك بالفعل عرض قيد الانتظار أو مقبول على هذا الإعلان.",
     offerOwnListing: "لا يمكنك تقديم عرض على إعلانك الخاص.",
     offerDeliveryRequired: "اختر طريقة تسليم واحدة على الأقل.",
     offerDeliveryChanged: "تغيّرت طرق التسليم. حدّث صفحة الإعلان.",
@@ -765,6 +768,9 @@ const ar: Dictionary = {
   proOnboarding: {
     permissionType: "الدور",
     teamError: "تعذر تحديث فريق المتجر. حاول مرة أخرى.",
+    removeMemberTitle: "إزالة هذا العضو؟",
+    removeMemberDescription:
+      "سيفقد {name} صلاحية الوصول إلى هذا المتجر وإعلاناته وعروضه ومحادثاته. وسيتم إشعاره بذلك.",
     removeManager: "إزالة",
     addManager: "إضافة عضو",
     managerEmail: "البريد الإلكتروني للعضو",
@@ -1054,6 +1060,10 @@ const ar: Dictionary = {
     logout: "تسجيل الخروج",
   },
   notifications: {
+    storeMemberRemoved:
+      "تمت إزالتك من {store}. لم يعد بإمكانك إدارة هذا المتجر.",
+    offerRefused:
+      "رفض {owner} عرضك بقيمة {amount} للمنتج «{title}». يمكنك إرسال عرض جديد إذا كنت لا تزال ترغب في القطعة. المراسلة متاحة فقط بعد قبول العرض.",
     storeInvitation: "دعاك {name} للانضمام إلى {store}.",
     storeInvitationAccepted: "قبل {name} دعوة الانضمام إلى {store}.",
     storeInvitationDeclined: "رفض {name} دعوة الانضمام إلى {store}.",

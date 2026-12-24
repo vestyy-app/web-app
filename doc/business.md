@@ -44,11 +44,11 @@ Favorites are persisted through authenticated API operations and remain saved af
 
 ## Offers
 
-A buyer submits an amount and supported contact/delivery choices for a listing, with an optional message. The offers panel separates received and sent offers. A seller can accept or refuse a pending received offer. A buyer can edit or cancel a pending sent offer. Completed offers do not retain pending-action controls.
+A buyer submits an amount and supported contact/delivery choices for a listing, with an optional message. The offers panel separates received and sent offers. A seller can accept or refuse a pending received offer. Refusal requires confirmation explaining that buyers can message only after acceptance and must send a new offer after refusal. A buyer can edit or cancel a pending sent offer. Completed offers do not retain pending-action controls. Refused offers remain in history, and the buyer can submit a new offer for the same listing. A pending or accepted offer blocks another active offer for that buyer/listing. Cancellation continues deleting a pending offer.
 
 Mutations disable duplicate submissions while a request is in flight. A recoverable request failure leaves actions available for retry. A backend `ERR_OFFER_NOT_PENDING` response means the displayed state is stale; refresh persisted state instead of applying another decision locally.
 
-Acceptance enables a conversation between buyer and owner. `offer-sent` and `offer-accepted` notifications carry structured display data. Render amounts, names and listing titles through the shared resolvers and locale-aware formatters. Invalid or unsupported event payloads use a generic fallback without an unsafe action.
+Acceptance enables a conversation between buyer and owner. `offer-sent`, `offer-accepted`, and `offer-refused` notifications carry structured display data. Refusal notifies the buyer who sent the offer and opens Sent offers; it creates no conversation. Render amounts, names and listing titles through the shared resolvers and locale-aware formatters. Invalid or unsupported event payloads use a generic fallback without an unsafe action.
 
 ## Panels and chat
 
@@ -85,8 +85,9 @@ and the team; only owners edit store details/pictures or delete the store. Exist
 Editor memberships and invitations are migrated to Manager. Adding someone creates
 a pending invitation, including for an email with no account. `/stores/invitations`
 lets the verified recipient accept or decline. No access is granted before acceptance,
-and acceptance notifies only the original inviter. There is no invitation expiry or
-cancellation state.
+and both acceptance and refusal notify the original inviter, including Manager
+inviters. Acceptance notifies only that inviter; refusal also retains recipient
+confirmation. There is no invitation expiry or cancellation state.
 
 The selected store is held in an HttpOnly cookie and forwarded as `X-Store-Id`;
 omitting it means personal identity. Login/logout clear selection, refresh preserves
@@ -168,3 +169,9 @@ store context and bypass shared caching. Cards and detail use this inline flag a
 update locally after save/unsave, without a separate favorite-status request. The
 Favorites page retains its paginated summary read. Deploy backend before web; this
 describes local source.
+
+Removing a store member requires a confirmation naming the person and explaining
+the loss of access. Successful removal sends that user a localized
+`store-member-removed` notification, whose action opens their accessible stores.
+Cancellation sends no removal request. Listing deletion retains its confirmation,
+with cancellation preserving the listing and a pending spinner during deletion.

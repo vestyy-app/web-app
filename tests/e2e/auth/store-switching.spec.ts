@@ -184,6 +184,13 @@ test("owners add and remove regular users from the store team", async ({
   await page
     .getByRole("button", { name: en.proOnboarding.removeManager, exact: true })
     .click()
+  await page
+    .getByRole("dialog", {
+      name: en.proOnboarding.removeMemberTitle,
+      exact: true,
+    })
+    .getByRole("button", { name: en.proOnboarding.removeManager, exact: true })
+    .click()
   await expect(
     page.getByRole("button", {
       name: en.proOnboarding.removeManager,
@@ -264,6 +271,35 @@ test("managers see listing controls for all store listings", async ({
   await expect(
     page.getByText(en.listingDetail.editUnavailable, { exact: true }),
   ).toHaveCount(0)
+  await page.goto(`/listings/${own.id}`)
+  await page
+    .getByRole("button", { name: en.listingDetail.manage, exact: true })
+    .click()
+  await page
+    .getByRole("button", { name: en.listingDetail.delete, exact: true })
+    .click()
+  const confirmation = page.getByRole("dialog", {
+    name: en.listingDetail.deleteTitle,
+    exact: true,
+  })
+  await expect(confirmation).toContainText(own.title)
+  await confirmation
+    .getByRole("button", { name: en.common.cancel, exact: true })
+    .click()
+  expect((await request.get(`${api}/api/listings/${own.id}`)).ok()).toBe(true)
+  await page
+    .getByRole("button", { name: en.listingDetail.manage, exact: true })
+    .click()
+  await page
+    .getByRole("button", { name: en.listingDetail.delete, exact: true })
+    .click()
+  await confirmation
+    .getByRole("button", { name: en.listingDetail.delete, exact: true })
+    .click()
+  await expect(page).toHaveURL("/profile")
+  expect((await request.get(`${api}/api/listings/${own.id}`)).status()).toBe(
+    404,
+  )
   await page.goto("/stores")
   await expect(
     page.getByRole("main").getByRole("button", { name: /Edited store/ }),
@@ -432,6 +468,13 @@ test("store team members with identity-provider UUID variants can be listed and 
   await page
     .getByRole("button", { name: en.proOnboarding.removeManager, exact: true })
     .click()
+  await page
+    .getByRole("dialog", {
+      name: en.proOnboarding.removeMemberTitle,
+      exact: true,
+    })
+    .getByRole("button", { name: en.proOnboarding.removeManager, exact: true })
+    .click()
   await expect(page.getByText("Variant member", { exact: false })).toHaveCount(
     0,
   )
@@ -550,4 +593,107 @@ test("store cards stack settings and owner deletion behind confirmation", async 
       (cookie) => cookie.name === "vestyy_store_id",
     ),
   ).toBe(false)
+})
+
+test("a buyer can submit a new offer after refusal while only one offer remains active", async ({
+  page,
+  request,
+}) => {
+  const token = `notification-test-offer-history-${randomUUID()}`
+  const headers = { Authorization: `Bearer ${token}` }
+  const listing = await (
+    await request.post(`${api}/api/listings`, {
+      data: {
+        title: `Offer history ${randomUUID()}`,
+        price: 100,
+        contactTypes: ["MEETUP"],
+        categoryId: "a8b9fced-0ff9-4a0e-b309-e7c456754e02",
+      },
+    })
+  ).json()
+  await request.put(`${api}/api/listings/${listing.id}`, {
+    data: { userId: randomUUID() },
+  })
+  await page.context().addCookies([
+    { name: "vestio_token", value: token, domain: "localhost", path: "/" },
+    {
+      name: "vestio_authenticated",
+      value: "1",
+      domain: "localhost",
+      path: "/",
+    },
+    { name: "vestio_locale", value: "en", domain: "localhost", path: "/" },
+  ])
+  const details = {
+    price: 90,
+    deliveryTypes: ["MEETUP"],
+    message: "Interested",
+  }
+  const submit = async () => {
+    await page
+      .getByRole("button", { name: en.listingDetail.sendOffer, exact: true })
+      .click()
+    const dialog = page.getByRole("dialog", {
+      name: en.listingDetail.sendOffer,
+      exact: true,
+    })
+    await dialog
+      .getByLabel(
+        en.listingDetail.offerAmount.replace("{currency}", en.common.currency),
+        { exact: true },
+      )
+      .fill("90")
+    await dialog.getByRole("checkbox").first().check()
+    await dialog
+      .getByRole("button", { name: en.listingDetail.offerSubmit, exact: true })
+      .click()
+    await expect(dialog).toHaveCount(0)
+    await expect(
+      page.getByRole("button", {
+        name: en.listingDetail.offerSent,
+        exact: true,
+      }),
+    ).toHaveAttribute("aria-disabled", "true")
+  }
+  try {
+    await page.goto(`/listings/${listing.id}`)
+    await submit()
+    expect(
+      (
+        await request.post(`${api}/api/listings/${listing.id}/offers`, {
+          headers,
+          data: details,
+        })
+      ).status(),
+    ).toBe(409)
+    const state = await (
+      await request.get(`${api}/__test/offers`, { headers })
+    ).json()
+    state.items[0].offer.status = "REFUSED"
+    await request.post(`${api}/__test/offers`, {
+      headers,
+      data: { items: state.items },
+    })
+    await page.reload()
+    await submit()
+    const history = await (
+      await request.get(`${api}/__test/offers`, { headers })
+    ).json()
+    expect(
+      history.items.map(
+        (item: { offer: { status: string } }) => item.offer.status,
+      ),
+    ).toEqual(["REFUSED", "PENDING"])
+    expect(history.items[0].offer.id).not.toBe(history.items[1].offer.id)
+    expect(
+      (
+        await request.post(`${api}/api/listings/${listing.id}/offers`, {
+          headers,
+          data: details,
+        })
+      ).status(),
+    ).toBe(409)
+  } finally {
+    await request.delete(`${api}/api/listings/${listing.id}`)
+  }
 })

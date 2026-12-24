@@ -5,6 +5,8 @@ import { useEffect, useId, useRef, useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import Modal from "@/components/shared/Modal"
+import Button from "@/components/shared/Button"
+import { useRealtimeNotifications } from "@/components/shared/RealtimeProvider"
 import { ChevronIcon } from "@/components/shared/Icons"
 import { getHeaderIdentityAction } from "@/lib/actions/auth"
 import { getProfileAction } from "@/lib/actions/profile"
@@ -31,6 +33,16 @@ export function ListingDetailOffer({
   const t = useTranslations()
   const [isOpen, setIsOpen] = useState(false)
   const [sent, setSent] = useState(false)
+  const { notifications } = useRealtimeNotifications()
+  const refusalRevision = notifications
+    .filter(
+      (item) => item.type === "offer-refused" && item.listingId === listingId,
+    )
+    .map((item) => item.id)
+    .join(",")
+  useEffect(() => {
+    if (refusalRevision) setSent(false)
+  }, [listingId, refusalRevision])
 
   return (
     <>
@@ -314,6 +326,7 @@ function ListingDetailManage({ listing }: { listing: Listing }) {
           <div className="flex flex-wrap justify-end gap-3">
             <button
               type="button"
+              autoFocus
               disabled={deleting}
               onClick={() => {
                 setConfirming(false)
@@ -323,14 +336,14 @@ function ListingDetailManage({ listing }: { listing: Listing }) {
             >
               {common("cancel")}
             </button>
-            <button
+            <Button
               type="button"
-              disabled={deleting}
+              loading={deleting}
               onClick={() => void remove()}
               className="rounded-full bg-red-700 px-5 py-3 text-sm font-bold text-white disabled:opacity-50"
             >
-              {t(deleting ? "deleting" : "delete")}
-            </button>
+              {t("delete")}
+            </Button>
           </div>
         </Modal>
       )}

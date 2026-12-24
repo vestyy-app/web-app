@@ -9,7 +9,9 @@ import { z } from "zod"
 import { useFormatter, useTranslations } from "next-intl"
 import {
   StoreInvitationNotificationPayloadSchema,
+  StoreMemberRemovedNotificationPayloadSchema,
   OfferAcceptedNotificationPayloadSchema,
+  OfferRefusedNotificationPayloadSchema,
   OfferSentNotificationPayloadSchema,
   type Notification,
 } from "@/lib/realtime-events"
@@ -24,6 +26,20 @@ export function useNotificationResolver() {
   const format = useFormatter()
 
   return (item: Notification): ResolvedNotification => {
+    if (item.type === "store-member-removed") {
+      const removed = StoreMemberRemovedNotificationPayloadSchema.safeParse(
+        item.payload,
+      )
+      if (removed.success)
+        return {
+          content: (
+            <span>
+              {t("storeMemberRemoved", { store: removed.data.storeName })}
+            </span>
+          ),
+          action: { href: "/stores", label: t("viewStores") },
+        }
+    }
     if (
       item.type === "store-invitation-sent" ||
       item.type === "store-invitation-responded"
@@ -72,6 +88,11 @@ export function useNotificationResolver() {
     const acceptedOffer = acceptedResult?.success
       ? acceptedResult.data
       : undefined
+    const refusedResult =
+      item.type === "offer-refused"
+        ? OfferRefusedNotificationPayloadSchema.safeParse(item.payload)
+        : undefined
+    const refusedOffer = refusedResult?.success ? refusedResult.data : undefined
     let text = t("newActivity")
     let target: ActionTarget | undefined
     let linkLabel: "viewChat" | "viewOffer" | "viewReadyListing" | "viewListing" =
@@ -88,6 +109,17 @@ export function useNotificationResolver() {
       })
       target = { panel: { type: "chat", chatId: acceptedOffer.chatId } }
       linkLabel = "viewChat"
+    } else if (refusedOffer) {
+      text = t("offerRefused", {
+        amount: format.number(refusedOffer.amount, {
+          style: "currency",
+          currency: refusedOffer.currency,
+          currencyDisplay: "code",
+        }),
+        owner: refusedOffer.ownerName.trim() || t("unknownSender"),
+        title: refusedOffer.listingTitle,
+      })
+      target = { panel: { type: "offers", direction: "sent" } }
     } else if (offer) {
       text = t("offerReceived", {
         amount: format.number(offer.amount, {

@@ -67,10 +67,13 @@ export default function OffersList({
       document.removeEventListener("visibilitychange", readVisible)
     }
   }, [direction, loading, error, data, unreadOffers, saving, markOffersRead])
-  const relevantType =
-    direction === "received" ? "offer-sent" : "offer-accepted"
   const offerNotifications = notifications
-    .filter((notification) => notification.type === relevantType)
+    .filter((notification) =>
+      direction === "received"
+        ? notification.type === "offer-sent"
+        : notification.type === "offer-accepted" ||
+          notification.type === "offer-refused",
+    )
     .map((notification) => notification.id)
     .join(",")
   useEffect(() => {

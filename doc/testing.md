@@ -114,3 +114,15 @@ category skeletons on mobile/desktop, one shared identity GET and local retry.
 Pagination, account switching and Regular/Pro tour suites cover the related flows.
 When inspecting streamed pages, scope locators to visible header/page trees;
 Next.js can retain hidden trees during transitions.
+
+The notification suite covers localized `offer-refused` and store invitation
+acceptance/refusal replies in EN/FR/AR, including Arabic mobile layout, invalid
+payload fallback, persisted read state and the Sent offers action. Backend offer
+and store invitation tests verify actual emission, recipients and idempotency.
+
+Store switching/settings tests cover cancel/confirm behavior for member and store
+listing removal, and offer resubmission after refusal without a second active
+offer. The HTTP mock preserves refused offer history and emits invitation replies
+and member-removal notifications to matching account sessions. Seller decision
+coverage verifies refusal confirmation copy, cancellation without a write,
+duplicate-submit protection and stale-decision recovery inside the offers panel.

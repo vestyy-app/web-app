@@ -61,3 +61,7 @@ Use `src/components/shared/Spinner.tsx` for loading indicators and the shared `B
   profile/current-store reads run in parallel and remain backend-authorized.
   Keep identity only in the mounted provider, clear it on auth/store changes and
   ignore stale replies. Server memoization is request-scoped, never cross-user.
+
+- Offer refusals use `offer-refused` with the shared typed payload, localized FR/EN/AR text and a Sent offers panel action. Sent offers refresh for acceptance/refusal events. Invitation acceptance/refusal identify the responding user and store for the original inviter.
+
+- Store member removal uses a confirmation naming the member and a `store-member-removed` notification for the removed account. Seller refusal requires confirmation explaining acceptance-gated chat and resubmission. Refused offer history permits a new offer; pending/accepted offers remain unique per buyer/listing. Keep FR/EN/AR copy, private notification channels and HTTP mocks aligned.

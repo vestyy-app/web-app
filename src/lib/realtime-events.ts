@@ -33,6 +33,19 @@ export const OfferAcceptedNotificationPayloadSchema = z.object({
   listingTitle: z.string(),
 })
 
+export const OfferRefusedNotificationPayloadSchema = z.object({
+  offerId: z.uuid(),
+  amount: z.number().finite().positive(),
+  currency: z.string().regex(/^[A-Z]{3}$/),
+  ownerName: z.string(),
+  listingTitle: z.string(),
+})
+
+export const StoreMemberRemovedNotificationPayloadSchema = z.object({
+  storeId: z.uuid(),
+  storeName: z.string(),
+})
+
 // The backend page uses the shared contract; the UI combines it with /unread-count.
 export const NotificationPageSchema = paginatedResponseSchema(
   NotificationSchema,

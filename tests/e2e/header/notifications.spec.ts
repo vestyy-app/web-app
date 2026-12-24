@@ -2,6 +2,9 @@ import { test, expect, type WebSocketRoute } from "@playwright/test"
 import { readFileSync } from "node:fs"
 import { randomUUID } from "node:crypto"
 import { setupAuthenticatedSession } from "../../helpers/api-mock"
+import en from "../../../src/i18n/dictionaries/en"
+import fr from "../../../src/i18n/dictionaries/fr"
+import ar from "../../../src/i18n/dictionaries/ar"
 
 const api = process.env.MOCK_API_URL || "http://localhost:8081"
 
@@ -615,12 +618,42 @@ for (const locale of ["fr", "ar"] as const) {
       await row(title)
         .getByRole("button", { name: action, exact: true })
         .click()
-      await expect(
-        row(title).getByRole("button", { name: labels.accept, exact: true }),
-      ).toBeDisabled()
-      await expect(
-        row(title).getByRole("button", { name: labels.refuse, exact: true }),
-      ).toBeDisabled()
+      if (action === labels.refuse) {
+        const messages = locale === "fr" ? fr : ar
+        const confirmation = page.getByRole("dialog", {
+          name: messages.offers.refuseTitle,
+          exact: true,
+        })
+        await expect(confirmation).toContainText(
+          messages.offers.refuseDescription.replace("{title}", title),
+        )
+        expect(
+          (
+            await (
+              await request.get(`${api}/__test/offers`, { headers })
+            ).json()
+          ).calls,
+        ).toHaveLength(1)
+        await confirmation
+          .getByRole("button", { name: messages.common.cancel, exact: true })
+          .click()
+        await row(title)
+          .getByRole("button", { name: action, exact: true })
+          .click()
+        const confirm = confirmation.getByRole("button", {
+          name: labels.refuse,
+          exact: true,
+        })
+        await confirm.click()
+        await expect(confirm).toBeDisabled()
+      } else {
+        await expect(
+          row(title).getByRole("button", { name: labels.accept, exact: true }),
+        ).toBeDisabled()
+        await expect(
+          row(title).getByRole("button", { name: labels.refuse, exact: true }),
+        ).toBeDisabled()
+      }
       await expect(
         row(title).getByText(finalStatus, { exact: true }),
       ).toBeVisible()
@@ -732,6 +765,10 @@ test("owner actions recover from a failed request and refresh stale decisions", 
   await expect(page.locator("dialog[data-offers-panel]")).toBeVisible()
   await page
     .getByRole("button", { name: "Refuser l’offre", exact: true })
+    .click()
+  await page
+    .getByRole("dialog", { name: fr.offers.refuseTitle, exact: true })
+    .getByRole("button", { name: fr.offers.refuse, exact: true })
     .click()
   await expect(page.getByText("Acceptée", { exact: true })).toBeVisible()
   await expect(
@@ -1971,5 +2008,203 @@ for (const locale of ["fr", "ar"] as const) {
       "drawer-background",
     )
     await expect(page).toHaveURL(backgroundUrl)
+  })
+}
+
+for (const [locale, dictionary] of Object.entries({ en, fr, ar })) {
+  test(`offer refusal and invitation replies identify the decision and open sent offers (${locale})`, async ({
+    page,
+    request,
+  }) => {
+    const token = `notification-test-${randomUUID()}`
+    const headers = { Authorization: `Bearer ${token}` }
+    const userId = randomUUID()
+    const base = {
+      userId,
+      createdAt: new Date().toISOString(),
+      readAt: null,
+      listingId: null,
+    }
+    const refused = {
+      ...base,
+      id: randomUUID(),
+      type: "offer-refused",
+      listingId: randomUUID(),
+      payload: {
+        offerId: randomUUID(),
+        amount: 125.5,
+        currency: "MAD",
+        ownerName: "Sage Studio",
+        listingTitle: "Linen shirt",
+      },
+    }
+    const invitation = {
+      invitationId: randomUUID(),
+      storeId: randomUUID(),
+      storeName: "Original Store",
+      storeSlug: "original-store",
+      inviterName: "Original Inviter",
+      recipientName: "Invited Person",
+      role: "MANAGER",
+    }
+    const history = [
+      {
+        ...base,
+        id: randomUUID(),
+        type: "store-member-removed",
+        payload: { storeId: randomUUID(), storeName: "Former Store" },
+      },
+      refused,
+      {
+        ...refused,
+        id: randomUUID(),
+        payload: { ...refused.payload, currency: "INVALID" },
+      },
+      ...["ACCEPTED", "DECLINED"].map((status) => ({
+        ...base,
+        id: randomUUID(),
+        type: "store-invitation-responded",
+        payload: { ...invitation, status },
+      })),
+    ]
+    expect(
+      (
+        await request.post(`${api}/__test/notifications`, {
+          headers,
+          data: history,
+        })
+      ).ok(),
+    ).toBe(true)
+    expect(
+      (
+        await request.post(`${api}/__test/offers`, {
+          headers,
+          data: {
+            items: [
+              {
+                direction: "sent",
+                listingTitle: refused.payload.listingTitle,
+                listingStatus: "AVAILABLE",
+                listingDeliveryTypes: ["MEETUP"],
+                offer: {
+                  id: refused.payload.offerId,
+                  listingId: refused.listingId,
+                  price: refused.payload.amount,
+                  status: "REFUSED",
+                  deliveryTypes: ["MEETUP"],
+                  message: "Can we meet?",
+                  createdAt: refused.createdAt,
+                },
+              },
+            ],
+          },
+        })
+      ).ok(),
+    ).toBe(true)
+    await setupAuthenticatedSession(page, token)
+    await page.context().addCookies([
+      {
+        name: "vestio_locale",
+        value: locale,
+        domain: "localhost",
+        path: "/",
+      },
+    ])
+    await page.route("**/api/auth/realtime", (route) =>
+      route.fulfill({ status: 401 }),
+    )
+    if (locale === "ar") await page.setViewportSize({ width: 390, height: 844 })
+    await page.goto("/welcome")
+    if (locale === "ar") {
+      await page
+        .getByRole("button", { name: dictionary.header.openMenu, exact: true })
+        .click()
+      await page
+        .locator("#header-mobile-menu")
+        .getByRole("button", {
+          name: dictionary.notifications.title,
+          exact: true,
+        })
+        .click()
+    } else await page.locator("[data-notifications-trigger]:visible").click()
+    const feed =
+      locale === "ar"
+        ? page.getByRole("dialog", {
+            name: dictionary.notifications.title,
+            exact: true,
+          })
+        : page.getByRole("region", {
+            name: dictionary.notifications.title,
+            exact: true,
+          })
+    await expect(
+      feed.getByText(
+        dictionary.notifications.storeMemberRemoved.replace(
+          "{store}",
+          "Former Store",
+        ),
+        { exact: true },
+      ),
+    ).toBeVisible()
+    const amount = new Intl.NumberFormat(locale, {
+      style: "currency",
+      currency: "MAD",
+      currencyDisplay: "code",
+    }).format(125.5)
+    const refusalText = dictionary.notifications.offerRefused
+      .replace("{amount}", amount)
+      .replace("{owner}", "Sage Studio")
+      .replace("{title}", "Linen shirt")
+    const row = feed.getByRole("listitem").filter({ hasText: refusalText })
+    await expect(row).toHaveCount(1)
+    for (const message of [
+      dictionary.notifications.storeInvitationAccepted,
+      dictionary.notifications.storeInvitationDeclined,
+    ]) {
+      await expect(
+        feed.getByText(
+          message
+            .replace("{name}", "Invited Person")
+            .replace("{store}", "Original Store"),
+          { exact: true },
+        ),
+      ).toBeVisible()
+    }
+    const malformed = feed
+      .getByRole("listitem")
+      .filter({ hasText: dictionary.notifications.newActivity })
+    await expect(malformed).toHaveCount(1)
+    await expect(malformed.getByRole("button")).toHaveCount(0)
+    await row
+      .getByRole("button", {
+        name: dictionary.notifications.viewOffer,
+        exact: true,
+      })
+      .click()
+    const offers = page.getByRole("dialog", {
+      name: dictionary.offers.title,
+      exact: true,
+    })
+    await expect(offers).toBeVisible()
+    await expect(
+      offers.getByRole("button", { name: dictionary.offers.sent, exact: true }),
+    ).toHaveAttribute("aria-current", "page")
+    await expect(
+      offers.getByRole("heading", { name: "Linen shirt", exact: true }),
+    ).toBeVisible()
+    await expect(
+      offers.getByText(dictionary.offers.status.REFUSED, { exact: true }),
+    ).toBeVisible()
+    await expect(page).toHaveURL("/welcome")
+    await expect
+      .poll(async () => {
+        const data = await (
+          await request.get(`${api}/api/notifications?size=100`, { headers })
+        ).json()
+        return data.items.every(
+          (item: { readAt: string | null }) => item.readAt !== null,
+        )
+      })
+      .toBe(true)
   })
 }

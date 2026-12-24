@@ -322,6 +322,9 @@ const en: Dictionary = {
     },
   },
   offers: {
+    refuseTitle: "Decline this offer?",
+    refuseDescription:
+      "Decline the offer for “{title}”? Buyers can send messages only after an offer is accepted. If you decline, this buyer will need to send a new offer.",
     badge: "Offers, {count} new",
     close: "Close offers",
     accept: "Accept offer",
@@ -395,7 +398,8 @@ const en: Dictionary = {
     offerNote: "Message to the seller (optional)",
     offerSubmit: "Send offer",
     offerSent: "Offer sent",
-    offerDuplicate: "You’ve already made an offer on this listing.",
+    offerDuplicate:
+      "You already have a pending or accepted offer on this listing.",
     offerOwnListing: "You can’t make an offer on your own listing.",
     offerDeliveryRequired: "Choose at least one handover method.",
     offerDeliveryChanged:
@@ -775,6 +779,9 @@ const en: Dictionary = {
   proOnboarding: {
     permissionType: "Role",
     teamError: "Could not update the store team. Please try again.",
+    removeMemberTitle: "Remove this member?",
+    removeMemberDescription:
+      "{name} will lose access to this store, its listings, offers and conversations. They will be notified.",
     removeManager: "Remove",
     addManager: "Add member",
     managerEmail: "Member email",
@@ -1077,6 +1084,10 @@ const en: Dictionary = {
     logout: "Sign out",
   },
   notifications: {
+    storeMemberRemoved:
+      "You have been removed from {store}. You no longer have access to manage this store.",
+    offerRefused:
+      "Your offer of {amount} for “{title}” was declined by {owner}. Send a new offer if you still want the item. Messaging is available only after an offer is accepted.",
     storeInvitation: "{name} invited you to join {store}.",
     storeInvitationAccepted: "{name} accepted the invitation to {store}.",
     storeInvitationDeclined: "{name} declined the invitation to {store}.",

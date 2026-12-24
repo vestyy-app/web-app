@@ -336,6 +336,25 @@ function findListing(id) {
 
 const tourStates = new Map()
 const proSessions = new Map()
+function notifyStoreUser(userId, type, payload) {
+  const notification = {
+    id: randomUUID(),
+    userId,
+    type,
+    payload,
+    listingId: null,
+    readAt: null,
+    createdAt: new Date().toISOString(),
+  }
+  for (const [token, account] of proSessions) {
+    if (account.id === userId)
+      notificationInboxes.set(token, [
+        ...(notificationInboxes.get(token) || []),
+        notification,
+      ])
+  }
+}
+
 const proStores = new Map()
 const storeInvitations = new Map()
 const storeImageFailures = new Map()
@@ -500,6 +519,29 @@ async function handle(req, res, pathname, query) {
     if (invitation.status === "PENDING") {
       invitation.status = body.status
       invitation.respondedAt = new Date().toISOString()
+      const responsePayload = {
+        invitationId: invitation.id,
+        storeId: invitation.storeId,
+        storeName: invitation.storeName,
+        storeSlug: invitation.storeSlug,
+        inviterName: invitation.inviterName,
+        recipientName:
+          `${invitationUser.firstName || ""} ${invitationUser.lastName || ""}`.trim(),
+        role: invitation.role,
+        status: body.status,
+      }
+      notifyStoreUser(
+        invitation.inviterId,
+        "store-invitation-responded",
+        responsePayload,
+      )
+      if (body.status === "DECLINED")
+        notifyStoreUser(
+          invitationUser.id,
+          "store-invitation-responded",
+          responsePayload,
+        )
+
       if (body.status === "ACCEPTED") {
         const store = [...proStores.values()]
           .flat()
@@ -726,7 +768,31 @@ async function handle(req, res, pathname, query) {
     ]
     if (req.method === "GET") return json(res, 200, store.members)
     if (req.method === "DELETE") {
+      const removed = store.members.find(
+        (member) => member.userId === memberRoute[2],
+      )
+      if (removed?.role === "OWNER")
+        return apiError(
+          res,
+          409,
+          "CONFLICT",
+          "The owner cannot be removed",
+          pathname,
+        )
       store.members = store.members.filter((m) => m.userId !== memberRoute[2])
+      if (removed) {
+        for (const [userId, accessible] of proStores) {
+          if (userId === removed.userId)
+            proStores.set(
+              userId,
+              accessible.filter((entry) => entry.id !== store.id),
+            )
+        }
+        notifyStoreUser(removed.userId, "store-member-removed", {
+          storeId: store.id,
+          storeName: store.shopName,
+        })
+      }
       res.writeHead(204)
       return res.end()
     }
@@ -896,6 +962,71 @@ async function handle(req, res, pathname, query) {
       state.messages.push(message)
       return json(res, 201, message)
     }
+  }
+
+  const newOfferRoute = pathname.match(/^\/api\/listings\/([^/]+)\/offers$/)
+  if (newOfferRoute && req.method === "POST") {
+    const token = req.headers.authorization
+    if (!token)
+      return apiError(
+        res,
+        401,
+        "ERR_UNAUTHORIZED",
+        "Authentication required",
+        pathname,
+      )
+    const listing = findListing(newOfferRoute[1])
+    if (!listing)
+      return apiError(
+        res,
+        404,
+        "ERR_RESOURCE_NOT_FOUND",
+        "Listing not found",
+        pathname,
+      )
+    const buyer = proSessions.get(token) || profile
+    if (listing.userId === buyer.id)
+      return apiError(
+        res,
+        400,
+        "ERR_CANNOT_OFFER_ON_OWN_LISTING",
+        "Cannot offer on your own listing",
+        pathname,
+      )
+    const state = offerInboxes.get(token) || { items: [], calls: [] }
+    if (
+      state.items.some(
+        (item) =>
+          item.direction === "sent" &&
+          item.offer.listingId === listing.id &&
+          ["PENDING", "ACCEPTED"].includes(item.offer.status),
+      )
+    )
+      return apiError(
+        res,
+        409,
+        "ERR_OFFER_ALREADY_EXISTS",
+        "An active offer already exists",
+        pathname,
+      )
+    const offer = {
+      id: randomUUID(),
+      listingId: listing.id,
+      price: Number(body.price),
+      deliveryTypes: body.deliveryTypes,
+      message: body.message || "",
+      status: "PENDING",
+      createdAt: new Date().toISOString(),
+    }
+    state.items.push({
+      direction: "sent",
+      listingTitle: listing.title,
+      listingStatus: listing.status,
+      listingDeliveryTypes: listing.contactTypes,
+      offer,
+    })
+    offerInboxes.set(token, state)
+    return json(res, 201, offer)
   }
 
   const decisionMatch = pathname.match(

@@ -325,6 +325,9 @@ const fr = {
     },
   },
   offers: {
+    refuseTitle: "Refuser cette offre ?",
+    refuseDescription:
+      "Refuser l’offre pour « {title} » ? L’acheteur ne peut envoyer des messages qu’après l’acceptation d’une offre. Si vous refusez, il devra envoyer une nouvelle offre.",
     badge: "Offres, {count} nouvelles",
     close: "Fermer les offres",
     accept: "Accepter l’offre",
@@ -401,7 +404,8 @@ const fr = {
     offerNote: "Message au vendeur (facultatif)",
     offerSubmit: "Envoyer l’offre",
     offerSent: "Offre envoyée",
-    offerDuplicate: "Vous avez déjà fait une offre pour cette annonce.",
+    offerDuplicate:
+      "Vous avez déjà une offre en attente ou acceptée pour cette annonce.",
     offerOwnListing:
       "Vous ne pouvez pas faire d’offre sur votre propre annonce.",
     offerDeliveryRequired: "Choisissez au moins un mode de remise.",
@@ -796,6 +800,9 @@ const fr = {
   proOnboarding: {
     permissionType: "Rôle",
     teamError: "Impossible de modifier l’équipe. Réessayez.",
+    removeMemberTitle: "Retirer ce membre ?",
+    removeMemberDescription:
+      "{name} perdra l’accès à cette boutique, ses annonces, offres et conversations. Cette personne sera notifiée.",
     removeManager: "Retirer",
     addManager: "Ajouter un membre",
     managerEmail: "E-mail du membre",
@@ -1101,6 +1108,10 @@ const fr = {
     logout: "Se déconnecter",
   },
   notifications: {
+    storeMemberRemoved:
+      "Vous avez été retiré de {store}. Vous ne pouvez plus gérer cette boutique.",
+    offerRefused:
+      "Votre offre de {amount} pour « {title} » a été refusée par {owner}. Envoyez une nouvelle offre si cet article vous intéresse toujours. La messagerie est disponible uniquement après l’acceptation d’une offre.",
     storeInvitation: "{name} vous invite à rejoindre {store}.",
     storeInvitationAccepted: "{name} a accepté l’invitation à {store}.",
     storeInvitationDeclined: "{name} a refusé l’invitation à {store}.",
