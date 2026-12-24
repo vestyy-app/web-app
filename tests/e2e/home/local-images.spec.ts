@@ -46,7 +46,7 @@ test("local images render on home and category pages", async ({
   }
 
   await page.goto("/welcome")
-  await expectLoaded(page.getByRole("main").locator("img").first())
+  await expectLoaded(page.getByRole("main").locator("img:visible").first())
 
   await page.goto("/categories/femme")
   await expect(page).toHaveURL("/categories/women")

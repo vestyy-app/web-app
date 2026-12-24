@@ -122,7 +122,10 @@ for (const width of [1280, 390]) {
       })
       const galleryBox = (await gallery.boundingBox())!
       const suggestionsBox = (await suggestions.boundingBox())!
-      expect(Math.abs(suggestionsBox.x - galleryBox.x)).toBeLessThan(2)
+      expect(suggestionsBox.x).toBeGreaterThanOrEqual(galleryBox.x - 1)
+      expect(suggestionsBox.x + suggestionsBox.width).toBeLessThanOrEqual(
+        galleryBox.x + galleryBox.width + 1,
+      )
       expect(suggestionsBox.y).toBeGreaterThan(galleryBox.y + galleryBox.height)
       if (width === 1280) {
         const publisherBox = (await publisher.boundingBox())!

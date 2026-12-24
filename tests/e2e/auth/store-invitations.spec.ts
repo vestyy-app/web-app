@@ -130,7 +130,7 @@ test("existing users stay pending with avatars until accepting after login", asy
   await recipient
     .getByRole("button", { name: en.auth.login.submit, exact: true })
     .click()
-  await expect(recipient).toHaveURL("/")
+  await expect(recipient).toHaveURL("/welcome")
   const invitation = recipient.getByRole("dialog", {
     name: en.storeInvitations.title,
     exact: true,
@@ -213,7 +213,7 @@ test("users already browsing discover new invitations on focus and can review a 
     data: { token, email, firstName: "Live", stores: [] },
   })
   await session(page, token)
-  await page.goto("/")
+  await page.goto("/welcome")
   await expect(
     page.getByRole("dialog", { name: en.storeInvitations.title, exact: true }),
   ).toHaveCount(0)

@@ -47,7 +47,8 @@ Use `src/components/shared/Spinner.tsx` for loading indicators and the shared `B
   Keep the server snapshot empty for hydration consistency.
   See `doc/api/API_LAYER.md`; never persist account/store data in this cache.
 
-- Welcome and signed-in home initial listings are streamed from Server Components;
+- `/` redirects to `/welcome`, shared by guests and signed-in users. Welcome listing and giveaway controls receive the current session state; first-visit tours recognize this canonical entry page and the mobile identity summary.
+- Welcome initial listings are streamed from Server Components;
   welcome popular-category links also exist in server HTML. ProductGrid consumes
   initial results without a page-one mount refetch. Keep public SEO markup and
   existing pagination/liked contracts intact.

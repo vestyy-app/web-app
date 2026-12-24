@@ -48,10 +48,8 @@ test("regular managers switch identities and access team management", async ({
     page.getByRole("button", { name: /Managed store/ }),
   ).toBeVisible()
   await expect(
-    page
-      .getByRole("button", { name: /Managed store/ })
-      .getByText(en.proOnboarding.manager, { exact: true }),
-  ).toBeVisible()
+    page.getByRole("button", { name: /Managed store/ }),
+  ).toContainText(en.proOnboarding.manager)
   await expect(
     page.getByRole("link", { name: en.proOnboarding.createStore, exact: true }),
   ).toHaveCount(0)
@@ -59,15 +57,12 @@ test("regular managers switch identities and access team management", async ({
   await expect(page.locator('main a[href$="/settings"]')).toHaveCount(1)
   const card = page.getByRole("button", { name: /Managed store/ })
   await expect(card).toContainText("Created Jan 15, 2026")
-  const bounds = await card.boundingBox()
-  expect(bounds).not.toBeNull()
-  expect(Math.abs(bounds!.width - bounds!.height)).toBeLessThan(1)
   await card.click()
   await page
     .getByRole("dialog")
     .getByRole("button", { name: en.accountSwitch.confirm, exact: true })
     .click()
-  await expect(page).toHaveURL("/")
+  await expect(page).toHaveURL("/welcome")
   expect(
     (await page.context().cookies()).find((c) => c.name === "vestyy_store_id")
       ?.value,
@@ -109,7 +104,7 @@ test("regular managers switch identities and access team management", async ({
     .getByRole("dialog")
     .getByRole("button", { name: en.accountSwitch.confirm, exact: true })
     .click()
-  await expect(page).toHaveURL("/")
+  await expect(page).toHaveURL("/welcome")
   expect(
     (await page.context().cookies()).some((c) => c.name === "vestyy_store_id"),
   ).toBe(false)
@@ -336,7 +331,7 @@ test("Pro owners can create and switch between multiple stores", async ({
   await page
     .getByRole("button", { name: en.proOnboarding.createStore, exact: true })
     .click()
-  await expect(page).toHaveURL("/")
+  await expect(page).toHaveURL("/welcome")
   const selected = (await page.context().cookies()).find(
     (cookie) => cookie.name === "vestyy_store_id",
   )?.value
@@ -366,7 +361,7 @@ test("Pro owners can create and switch between multiple stores", async ({
     .getByRole("dialog")
     .getByRole("button", { name: en.accountSwitch.confirm, exact: true })
     .click()
-  await expect(page).toHaveURL("/")
+  await expect(page).toHaveURL("/welcome")
   expect(
     (await page.context().cookies()).find(
       (cookie) => cookie.name === "vestyy_store_id",

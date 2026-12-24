@@ -52,7 +52,13 @@ const targets = {
     '[data-tour="stores"]',
   ],
 } as const
-const entryPages = new Set(["/", "/profile", "/stores", "/stores/new"])
+const entryPages = new Set([
+  "/",
+  "/welcome",
+  "/profile",
+  "/stores",
+  "/stores/new",
+])
 function storageKey(id: string, type: TourType) {
   return `vestyy:welcome-tour:v1:${id}:${type}`
 }

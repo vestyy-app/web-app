@@ -14,8 +14,12 @@ const png = Buffer.from(
   "base64",
 )
 const photo = { name: "store.png", mimeType: "image/png", buffer: png }
-const edit = (field: string) =>
-  en.storeProfile.editField.replace("{field}", field)
+test.beforeEach(async ({ page }) => {
+  await page.route("**/users/**", (route) =>
+    route.fulfill({ contentType: "image/png", body: png }),
+  )
+})
+
 async function setup(request: APIRequestContext, role = "OWNER") {
   const ownerId = randomUUID()
   const userId = role === "OWNER" ? ownerId : randomUUID()
@@ -145,104 +149,60 @@ for (const role of ["OWNER", "MANAGER"]) {
     const { store, token, headers } = await setup(request, role)
     await session(page, token)
     await page.goto(`/stores/${store.slug}`)
-    const pencil = page.getByRole("button", {
-      name: edit(en.proOnboarding.fields.shopName),
+    await page
+      .getByRole("link", { name: en.storeProfile.manageStore, exact: true })
+      .click()
+    await expect(page).toHaveURL(`/stores/${store.slug}/settings`)
+    const name = page.getByLabel(en.proOnboarding.fields.shopName, {
       exact: true,
     })
     if (role === "MANAGER") {
-      await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-        store.shopName,
-      )
+      await expect(name).toBeDisabled()
       await expect(
-        page.getByText(en.proOnboarding.manager, { exact: true }),
-      ).toBeVisible()
-      await expect(
-        page.locator("main").getByRole("button", { name: /^Edit / }),
+        page.getByRole("button", { name: en.storeSettings.save, exact: true }),
       ).toHaveCount(0)
       const denied = await request.put(
         `${api}/api/account/stores/${store.id}`,
-        { headers, data: { ...store, shopName: "Forbidden" } },
+        {
+          headers,
+          data: { ...store, shopName: "Forbidden" },
+        },
       )
       expect(denied.status()).toBe(403)
       return
     }
-    await expect(pencil).toBeVisible()
-    if (role === "OWNER") {
-      await page.screenshot({
-        path: "/tmp/vestyy-store-profile-owner.png",
-        fullPage: true,
-      })
-    }
-    await pencil.click()
-    const dialog = page.getByRole("dialog", {
-      name: edit(en.proOnboarding.fields.shopName),
-      exact: true,
-    })
-    await dialog
-      .getByLabel(en.proOnboarding.fields.shopName, { exact: true })
-      .fill("Sage Atelier")
-    await dialog
-      .getByRole("button", { name: en.storeProfile.save, exact: true })
+    await name.fill("Sage Atelier")
+    await page
+      .getByRole("button", { name: en.storeSettings.save, exact: true })
       .click()
-    await expect(dialog).toHaveCount(0)
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-      "Sage Atelier",
-    )
+    await expect(
+      page.getByText(en.storeSettings.saved, { exact: true }),
+    ).toBeVisible()
     expect(
       (await (await request.get(`${api}/api/stores/${store.slug}`)).json())
         .shopName,
     ).toBe("Sage Atelier")
+    await page.goto(`/stores/${store.slug}`)
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+      "Sage Atelier",
+    )
   })
 }
 
-test("individual edits preserve fresh unrelated values and support location and opening hours", async ({
+test("store settings persist biography, location and opening hours", async ({
   page,
   request,
 }) => {
-  const { store, token, headers } = await setup(request)
+  const { store, token } = await setup(request)
   await session(page, token)
-  await page.goto(`/stores/${store.slug}`)
+  await page.goto(`/stores/${store.slug}/settings`)
   await page
-    .getByRole("button", {
-      name: edit(en.proOnboarding.fields.description),
-      exact: true,
-    })
-    .click()
-  let dialog = page.getByRole("dialog")
-  await dialog
     .getByLabel(en.proOnboarding.fields.description, { exact: true })
     .fill("A new store biography")
-  await request.put(`${api}/api/account/stores/${store.id}`, {
-    headers,
-    data: { ...store, phone: "+212611111111" },
-  })
-  await dialog
-    .getByRole("button", { name: en.storeProfile.save, exact: true })
-    .click()
-  await expect(dialog).toHaveCount(0)
-  await expect(
-    page.getByText("A new store biography", { exact: true }),
-  ).toBeVisible()
-  await expect(page.getByText("+212611111111", { exact: true })).toBeVisible()
   await page
-    .getByRole("button", { name: edit(en.storeProfile.location), exact: true })
-    .click()
-  dialog = page.getByRole("dialog")
-  await dialog
     .getByLabel(en.proOnboarding.fields.city, { exact: true })
     .fill("Tangier")
-  await dialog
-    .getByRole("button", { name: en.storeProfile.save, exact: true })
-    .click()
-  await expect(dialog).toHaveCount(0)
-  await expect(
-    page.getByText("12 Market Street, Tangier, 10000", { exact: true }),
-  ).toBeVisible()
   await page
-    .getByRole("button", { name: edit(en.storeProfile.hours), exact: true })
-    .click()
-  dialog = page.getByRole("dialog")
-  await dialog
     .getByLabel(
       en.proOnboarding.hours.opensAt.replace(
         "{day}",
@@ -251,14 +211,35 @@ test("individual edits preserve fresh unrelated values and support location and 
       { exact: true },
     )
     .fill("10:00")
-  await dialog
-    .getByRole("button", { name: en.storeProfile.save, exact: true })
+  await page
+    .getByRole("button", { name: en.storeSettings.save, exact: true })
     .click()
-  await expect(dialog).toHaveCount(0)
-  await expect(page.getByText("10:00 – 18:00", { exact: true })).toBeVisible()
+  await expect(
+    page.getByText(en.storeSettings.saved, { exact: true }),
+  ).toBeVisible()
+  const updated = await (
+    await request.get(`${api}/api/stores/${store.slug}`)
+  ).json()
+  expect(updated).toMatchObject({
+    description: "A new store biography",
+    city: "Tangier",
+    phone: store.phone,
+  })
+  expect(updated.openingHours.monday.opensAt).toMatch(/^10:00/)
+  await page.goto(`/stores/${store.slug}`)
+  const profile = page.getByRole("main")
+  await expect(
+    profile.getByText("A new store biography", { exact: true }),
+  ).toBeVisible()
+  await expect(
+    profile.getByText("12 Market Street, Tangier, 10000", { exact: true }),
+  ).toBeVisible()
+  await expect(
+    profile.getByText("10:00 – 18:00", { exact: true }),
+  ).toBeVisible()
 })
 
-test("avatar and cover pencils upload their own images and update the profile", async ({
+test("avatar and cover links open picture settings and uploads update the public profile", async ({
   page,
   request,
 }) => {
@@ -268,41 +249,44 @@ test("avatar and cover pencils upload their own images and update the profile", 
     route.fulfill({ contentType: "image/png", body: png }),
   )
   await page.goto(`/stores/${store.slug}`)
+  await expect(
+    page.getByRole("link", { name: en.storeProfile.coverPicture, exact: true }),
+  ).toHaveAttribute("href", `/stores/${store.slug}/settings?tab=pictures`)
   await page
-    .getByRole("button", {
-      name: edit(en.storeProfile.profilePicture),
-      exact: true,
-    })
+    .getByRole("link", { name: en.storeProfile.profilePicture, exact: true })
     .click()
-  let dialog = page.getByRole("dialog")
-  await dialog
+  const pictures = page.getByRole("tabpanel", {
+    name: en.proOnboarding.picturesTitle,
+    exact: true,
+  })
+  await expect(pictures).toBeVisible()
+  await pictures
     .getByLabel(en.proOnboarding.profilePicture, { exact: true })
     .setInputFiles(photo)
-  await dialog
-    .getByRole("button", { name: en.storeProfile.save, exact: true })
-    .click()
-  await expect(dialog).toHaveCount(0)
-  await expect(
-    page.getByRole("img", { name: store.shopName, exact: true }).locator("img"),
-  ).toBeVisible()
-  await page
-    .getByRole("button", {
-      name: edit(en.storeProfile.coverPicture),
-      exact: true,
-    })
-    .click()
-  dialog = page.getByRole("dialog")
-  await dialog
+  await expect
+    .poll(
+      async () =>
+        (await (await request.get(`${api}/api/stores/${store.slug}`)).json())
+          .profileImageKey,
+    )
+    .toBeTruthy()
+  await pictures
     .getByLabel(en.proOnboarding.coverPicture, { exact: true })
     .setInputFiles(photo)
-  await dialog
-    .getByRole("button", { name: en.storeProfile.save, exact: true })
-    .click()
-  await expect(dialog).toHaveCount(0)
+  await expect
+    .poll(
+      async () =>
+        (await (await request.get(`${api}/api/stores/${store.slug}`)).json())
+          .coverImageKey,
+    )
+    .not.toBe(store.coverImageKey)
   const updated = await (
     await request.get(`${api}/api/stores/${store.slug}`)
   ).json()
-  expect(updated.coverImageKey).not.toBe(store.coverImageKey)
+  await page.goto(`/stores/${store.slug}`)
+  await expect(
+    page.getByRole("img", { name: store.shopName, exact: true }).locator("img"),
+  ).toHaveAttribute("src", new RegExp(`${updated.profileImageKey}$`))
   await expect(
     page.getByRole("img", {
       name: en.storeProfile.coverAlt.replace("{name}", store.shopName),
@@ -353,8 +337,18 @@ test("public store profile fits Arabic mobile and unknown stores return not foun
     store.shopName,
   )
   await expect(
-    page.getByRole("heading", { name: ar.storeProfile.about, exact: true }),
+    page.getByRole("heading", { name: ar.storeProfile.hours, exact: true }),
   ).toBeVisible()
+  const hours = page
+    .getByRole("main")
+    .getByText("09:00 – 18:00", { exact: true })
+  await expect(hours).toBeHidden()
+  await page
+    .getByRole("main")
+    .locator("summary")
+    .filter({ hasText: ar.storeProfile.hours })
+    .click()
+  await expect(hours).toBeVisible()
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= innerWidth,

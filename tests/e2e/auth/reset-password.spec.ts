@@ -147,7 +147,7 @@ for (const [locale, messages] of Object.entries({ en, fr, ar })) {
     await page
       .getByRole("button", { name: messages.auth.login.submit, exact: true })
       .click()
-    await expect(page).toHaveURL("/")
+    await expect(page).toHaveURL("/welcome")
   })
 }
 

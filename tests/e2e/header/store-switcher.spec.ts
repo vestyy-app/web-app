@@ -82,7 +82,7 @@ test("regular managers switch between stores and personal mode directly in the h
       ),
     }),
   )
-  await page.goto("/")
+  await page.goto("/welcome")
   const trigger = page
     .locator("header")
     .getByRole("button", { name: en.header.switchStore, exact: true })
@@ -91,7 +91,7 @@ test("regular managers switch between stores and personal mode directly in the h
     exact: true,
   })
   await trigger.click()
-  await expect(page).toHaveURL("/")
+  await expect(page).toHaveURL("/welcome")
   await expect(
     panel.getByRole("button", { name: "Personal User" }),
   ).toHaveAttribute("aria-pressed", "true")
@@ -263,7 +263,7 @@ test("store dropdown supports keyboard dismissal and management links", async ({
 }) => {
   await page.setViewportSize({ width: 1440, height: 1000 })
   await session(page, request, true)
-  await page.goto("/")
+  await page.goto("/welcome")
   const trigger = page
     .locator("header")
     .getByRole("button", { name: en.header.switchStore, exact: true })
@@ -295,8 +295,8 @@ test("mobile store selection expands within the navigation drawer", async ({
 }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   const { stores } = await session(page, request)
-  await page.goto("/")
-  await page.locator("#header-mobile-toggle").click()
+  await page.goto("/welcome")
+  await page.locator("#header-mobile-toggle:visible").click()
   const menu = page.locator("#header-mobile-menu")
   await menu
     .getByRole("button", { name: en.header.switchStore, exact: true })
@@ -307,10 +307,18 @@ test("mobile store selection expands within the navigation drawer", async ({
   })
   await expect(panel.getByRole("button", { name: /Sage Studio/ })).toBeVisible()
   await panel.getByRole("button", { name: /Sage Studio/ }).click()
-  await page
-    .getByRole("dialog", { name: en.accountSwitch.title, exact: true })
-    .getByRole("button", { name: en.accountSwitch.confirm, exact: true })
-    .click()
+  await Promise.all([
+    page.waitForEvent(
+      "framenavigated",
+      (frame) =>
+        frame === page.mainFrame() &&
+        new URL(frame.url()).pathname === "/welcome",
+    ),
+    page
+      .getByRole("dialog", { name: en.accountSwitch.title, exact: true })
+      .getByRole("button", { name: en.accountSwitch.confirm, exact: true })
+      .click(),
+  ])
   await expect
     .poll(
       async () =>
@@ -320,17 +328,20 @@ test("mobile store selection expands within the navigation drawer", async ({
     )
     .toBe(stores[0].id)
   await expect(menu).not.toBeVisible()
-  await page.locator("#header-mobile-toggle").click()
+  await expect(
+    page
+      .locator("#header-mobile-toggle:visible")
+      .getByRole("img", { name: en.storeProfile.profilePicture, exact: true }),
+  ).toBeVisible()
+  await page.locator("#header-mobile-toggle:visible").click()
   const account = menu.locator('[data-tour="account"]')
-  await expect(account).toHaveAttribute("aria-label", "Sage Studio")
-  await account.click()
+  await expect(account).toContainText("Sage Studio")
   await expect(
     menu.getByRole("link", { name: en.storeSettings.viewProfile, exact: true }),
   ).toHaveAttribute("href", `/stores/${stores[0].slug}`)
   await expect(
     menu.getByRole("link", { name: en.storeSettings.title, exact: true }),
   ).toHaveAttribute("href", `/stores/${stores[0].slug}/settings`)
-  await account.click()
   await menu
     .getByRole("button", { name: en.header.switchStore, exact: true })
     .click()
@@ -353,7 +364,7 @@ test("revoked store access keeps the current identity and shows an error", async
 }) => {
   await page.setViewportSize({ width: 1440, height: 1000 })
   const { token } = await session(page, request)
-  await page.goto("/")
+  await page.goto("/welcome")
   await page
     .locator("header")
     .getByRole("button", { name: en.header.switchStore, exact: true })
@@ -379,7 +390,7 @@ test("revoked store access keeps the current identity and shows an error", async
   expect(
     (await page.context().cookies()).some((c) => c.name === "vestyy_store_id"),
   ).toBe(false)
-  await expect(page).toHaveURL("/")
+  await expect(page).toHaveURL("/welcome")
 })
 
 test("the footer stays at the bottom while store setup loads", async ({
@@ -436,19 +447,20 @@ for (const { locale, dictionary, mobile } of [
         httpOnly: true,
       },
     ])
-    await page.goto("/")
+    await page.goto("/welcome")
     await expect(page.locator("html")).toHaveAttribute(
       "dir",
       locale === "ar" ? "rtl" : "ltr",
     )
-    if (mobile) await page.locator("#header-mobile-toggle").click()
+    if (mobile) await page.locator("#header-mobile-toggle:visible").click()
     const root = mobile
       ? page.locator("#header-mobile-menu")
       : page.locator("header")
     const account = root.locator('[data-tour="account"]:visible')
-    await expect(account).toHaveAttribute("aria-label", stores[1].shopName)
+    if (mobile) await expect(account).toContainText(stores[1].shopName)
+    else await expect(account).toHaveAttribute("aria-label", stores[1].shopName)
     await expect(page.locator('header a[href="/favorites"]')).toHaveCount(0)
-    await account.click()
+    if (!mobile) await account.click()
     await expect(
       root.getByRole("link", {
         name: dictionary.storeSettings.viewProfile,
@@ -466,7 +478,7 @@ for (const { locale, dictionary, mobile } of [
         () => document.documentElement.scrollWidth <= window.innerWidth,
       ),
     ).toBe(true)
-    await account.click()
+    if (!mobile) await account.click()
     await root
       .getByRole("button", { name: dictionary.header.switchStore, exact: true })
       .click()
@@ -486,16 +498,25 @@ for (const { locale, dictionary, mobile } of [
         ? "إلى أن تبدّل الحساب مجدداً"
         : "jusqu’au prochain changement de compte",
     )
-    await page
-      .getByRole("dialog", {
-        name: dictionary.accountSwitch.title,
-        exact: true,
-      })
-      .getByRole("button", {
-        name: dictionary.accountSwitch.confirm,
-        exact: true,
-      })
-      .click()
+    await Promise.all([
+      page.waitForEvent(
+        "framenavigated",
+        (frame) =>
+          frame === page.mainFrame() &&
+          new URL(frame.url()).pathname === "/welcome",
+      ),
+      page
+        .getByRole("dialog", {
+          name: dictionary.accountSwitch.title,
+          exact: true,
+        })
+        .getByRole("button", {
+          name: dictionary.accountSwitch.confirm,
+          exact: true,
+        })
+        .click(),
+    ])
+    await expect(page).toHaveURL("/welcome")
     await expect
       .poll(async () =>
         (await page.context().cookies()).some(
@@ -505,16 +526,18 @@ for (const { locale, dictionary, mobile } of [
       .toBe(false)
     if (mobile) {
       await expect(page.locator("#header-mobile-menu")).not.toBeVisible()
-      await page.locator("#header-mobile-toggle").click()
+      await page.locator("#header-mobile-toggle:visible").click()
     }
-    await expect(account).toHaveAttribute(
-      "aria-label",
-      dictionary.userMenu.account,
-    )
+    if (mobile) await expect(account).toContainText("Personal User")
+    else
+      await expect(account).toHaveAttribute(
+        "aria-label",
+        dictionary.userMenu.account,
+      )
     await expect(account.locator('[data-slot="avatar-fallback"]')).toHaveText(
       "PU",
     )
-    await account.click()
+    if (!mobile) await account.click()
     await expect(
       root.getByRole("link", {
         name: dictionary.userMenu.profile,

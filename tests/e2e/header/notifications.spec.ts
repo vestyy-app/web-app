@@ -92,7 +92,7 @@ test("saved history, automatic reading, pagination, and AppSync reconnect stay s
     .addCookies([
       { name: "vestio_token", value: token, domain: "localhost", path: "/" },
     ])
-  await page.goto("/")
+  await page.goto("/welcome")
   const bell = (count: number) =>
     page
       .locator(
@@ -308,7 +308,10 @@ test("saved history, automatic reading, pagination, and AppSync reconnect stay s
     .click()
   await page.setViewportSize({ width: 390, height: 844 })
   await page.locator("#header-mobile-toggle").click()
-  await page.locator("#header-mobile-menu").getByRole("button", { name: "Notifications", exact: true }).click()
+  await page
+    .locator("#header-mobile-menu")
+    .getByRole("button", { name: "Notifications", exact: true })
+    .click()
   await expect(drawer).toBeVisible()
   await expect(bell(0)).toBeVisible()
   await page.screenshot({ path: "/tmp/vestio-notification-history.png" })
@@ -354,7 +357,7 @@ for (const timeZone of ["America/Toronto", "Asia/Tokyo"]) {
         { name: "vestio_token", value: token, domain: "localhost", path: "/" },
         { name: "vestio_locale", value: "fr", domain: "localhost", path: "/" },
       ])
-      await page.goto("/")
+      await page.goto("/welcome")
       const bell = page
         .getByRole("button", { name: "Notifications, 3 non lues", exact: true })
         .filter({ visible: true })
@@ -464,7 +467,7 @@ for (const locale of ["fr", "ar"] as const) {
       { name: "vestio_token", value: token, domain: "localhost", path: "/" },
       { name: "vestio_locale", value: locale, domain: "localhost", path: "/" },
     ])
-    await page.goto("/")
+    await page.goto("/welcome")
     const bell = page
       .getByRole("button", {
         name: locale === "fr" ? /^Notifications,/ : /^الإشعارات،/,
@@ -509,7 +512,7 @@ for (const locale of ["fr", "ar"] as const) {
       }),
     ).toHaveCount(0)
     await link.click()
-    await expect(page).toHaveURL(/\/$/)
+    await expect(page).toHaveURL(/\/welcome$/)
     const chatDialog = page.getByRole("dialog", {
       name: locale === "fr" ? "Messages" : "الرسائل",
       exact: true,
@@ -583,7 +586,7 @@ for (const locale of ["fr", "ar"] as const) {
       { name: "vestio_token", value: token, domain: "localhost", path: "/" },
       { name: "vestio_locale", value: locale, domain: "localhost", path: "/" },
     ])
-    await page.goto("/")
+    await page.goto("/welcome")
     await page
       .locator("[data-offers-trigger]")
       .filter({ visible: true })
@@ -699,7 +702,7 @@ test("owner actions recover from a failed request and refresh stale decisions", 
     .addCookies([
       { name: "vestio_token", value: token, domain: "localhost", path: "/" },
     ])
-  await page.goto("/")
+  await page.goto("/welcome")
   await page.locator("[data-offers-trigger]").filter({ visible: true }).click()
   await page
     .getByRole("button", { name: "Accepter l’offre", exact: true })
@@ -868,7 +871,7 @@ for (const locale of ["fr", "ar"] as const) {
         body: '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="150"><rect width="120" height="150" fill="#c4cddd"/><path d="m38 35-20 22 16 18 8-9v65h38V66l8 9 16-18-20-22-14 9H52Z" fill="#3f6689"/></svg>',
       })
     })
-    await page.goto("/")
+    await page.goto("/welcome")
     const backgroundUrl = page.url()
     await page.locator("[data-chat-trigger]").filter({ visible: true }).click()
     await page
@@ -1193,7 +1196,7 @@ for (const locale of ["fr", "ar"] as const) {
       { name: "vestio_token", value: token, domain: "localhost", path: "/" },
       { name: "vestio_locale", value: locale, domain: "localhost", path: "/" },
     ])
-    await page.goto("/")
+    await page.goto("/welcome")
     await expect.poll(() => subscriptions.size).toBe(2)
     await expect(page.locator("[data-toast-kind]")).toHaveCount(0)
     await page.clock.install()
@@ -1410,7 +1413,7 @@ test("newest three unique alerts replace the oldest without resetting existing t
       path: "/",
     },
   ])
-  await page.goto("/")
+  await page.goto("/welcome")
   await page.locator("[data-chat-trigger]").filter({ visible: true }).click()
   await expect(
     page.getByRole("dialog", { name: "Messages", exact: true }),
@@ -1536,7 +1539,7 @@ for (const locale of ["fr", "ar"] as const) {
       { name: "vestio_token", value: token, domain: "localhost", path: "/" },
       { name: "vestio_locale", value: locale, domain: "localhost", path: "/" },
     ])
-    await page.goto("/")
+    await page.goto("/welcome")
     await page.locator("[data-chat-trigger]").filter({ visible: true }).click()
     await page
       .getByRole("navigation", {
@@ -1687,7 +1690,7 @@ test.describe("chat calendar-day labels", () => {
       ])
       const errors: string[] = []
       page.on("pageerror", (error) => errors.push(error.message))
-      await page.goto("/")
+      await page.goto("/welcome")
       await page
         .locator("[data-chat-trigger]")
         .filter({ visible: true })

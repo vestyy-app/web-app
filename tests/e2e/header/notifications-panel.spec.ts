@@ -113,8 +113,14 @@ for (const locale of ["en", "ar"] as const) {
     await page.goBack()
     await expect(dialog).toHaveCount(0)
     await page.setViewportSize({ width: 390, height: 844 })
-    await bell.click()
-    await preview.getByRole("button", { name: text.all, exact: true }).click()
+    await page.locator("#header-mobile-toggle").click()
+    await page
+      .locator("#header-mobile-menu")
+      .getByRole("button", {
+        name: locale === "en" ? "Notifications" : "الإشعارات",
+        exact: true,
+      })
+      .click()
     await expect(dialog).toHaveCSS("width", "390px")
     await expect(dialog.getByRole("listitem")).toHaveCount(5)
     await dialog
