@@ -6,7 +6,7 @@ import ar from "../../../src/i18n/dictionaries/ar"
 
 const backend = "http://localhost:8081"
 const oldPassword = "OldPassword123!"
-const newPassword = "NewPassword456!"
+const newPassword = "simple12"
 
 for (const [locale, messages] of Object.entries({ en, fr, ar })) {
   test(`reset password uses the latest PIN and new credentials (${locale})`, async ({
@@ -66,15 +66,31 @@ for (const [locale, messages] of Object.entries({ en, fr, ar })) {
     ).json()
     const pin = page.getByLabel(t.pin, { exact: true })
     await pin.fill("000000")
-    await page.getByLabel(t.newPassword, { exact: true }).fill(newPassword)
-    await page
-      .getByLabel(t.confirmPassword, { exact: true })
-      .fill("Mismatch12345!")
+    const newPasswordField = page.getByLabel(t.newPassword, { exact: true })
+    const confirmPasswordField = page.getByLabel(t.confirmPassword, {
+      exact: true,
+    })
+    await newPasswordField.fill("short77")
+    await confirmPasswordField.fill("short77")
+    expect(
+      await newPasswordField.evaluate(
+        (input: HTMLInputElement) => input.validity.tooShort,
+      ),
+    ).toBe(true)
+    expect(
+      await newPasswordField.evaluate((input: HTMLInputElement) =>
+        input.checkValidity(),
+      ),
+    ).toBe(false)
+    await page.getByRole("button", { name: t.submit, exact: true }).click()
+    await expect(page).toHaveURL(/\/reset-password\?email=/)
+    await newPasswordField.fill(newPassword)
+    await confirmPasswordField.fill("Mismatch12345!")
     await expect(page.getByText(t.mismatch, { exact: true })).toBeVisible()
     await expect(
       page.getByRole("button", { name: t.submit, exact: true }),
     ).toBeDisabled()
-    await page.getByLabel(t.confirmPassword, { exact: true }).fill(newPassword)
+    await confirmPasswordField.fill(newPassword)
     await page
       .getByRole("button", { name: messages.auth.showPassword, exact: true })
       .first()

@@ -577,12 +577,11 @@ const en: Dictionary = {
       pin: "Reset PIN",
       newPassword: "New password",
       confirmPassword: "Confirm new password",
-      requirements: "Use 8–256 characters.",
+      requirements: "At least 8 characters.",
       mismatch: "Passwords must match.",
       invalid:
         "Invalid or expired reset PIN. Use the latest reset email or request another PIN.",
-      policyError:
-        "Choose a password that meets the requirements and has not been used recently.",
+      policyError: "Use at least 8 characters you haven't used before.",
       submit: "Reset password",
       resend: "Send another PIN",
       success: "Password reset. Sign in with your new password.",

@@ -26,11 +26,7 @@ export const ForgotPasswordInputSchema = z.object({
 
 export const ResetPasswordInputSchema = ForgotPasswordInputSchema.extend({
   pin: z.string().regex(/^[0-9]{6}$/),
-  newPassword: z
-    .string()
-    .min(12)
-    .max(256)
-    .regex(/^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[^A-Za-z0-9\s])\S+$/),
+  newPassword: z.string().min(8).max(256),
   confirmPassword: z.string(),
 }).refine((input) => input.newPassword === input.confirmPassword, {
   path: ["confirmPassword"],
