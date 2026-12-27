@@ -163,6 +163,10 @@ test("signed-in home and profile expose all pages and profile filters by owner",
   try {
     await session(page)
     await page.goto("/welcome")
+    // Wait for the hydration-dependent masonry grid before clicking navigation.
+    await expect(
+      page.locator("main #shop [data-masonry-gallery] > div"),
+    ).toHaveCount(4)
     const pagination = page.getByRole("navigation", {
       name: "Pagination",
       exact: true,
