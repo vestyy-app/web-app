@@ -208,12 +208,25 @@ function ProfileContent() {
                     return
 
                   event.preventDefault()
-                  const nextTab =
+                  const rtl =
+                    getComputedStyle(event.currentTarget).direction === "rtl"
+                  const currentIndex = listingTabs.indexOf(activeTab)
+                  const nextIndex =
                     event.key === "Home"
-                      ? "articles"
-                      : event.key === "End" || activeTab === "articles"
-                        ? "pending"
-                        : "articles"
+                      ? 0
+                      : event.key === "End"
+                        ? listingTabs.length - 1
+                        : (currentIndex +
+                            (event.key === "ArrowRight"
+                              ? rtl
+                                ? -1
+                                : 1
+                              : rtl
+                                ? 1
+                                : -1) +
+                            listingTabs.length) %
+                          listingTabs.length
+                  const nextTab = listingTabs[nextIndex]
                   setActiveTab(nextTab)
                   event.currentTarget
                     .querySelector<HTMLButtonElement>(`#profile-${nextTab}-tab`)
