@@ -10,6 +10,7 @@ import { useFormatter, useTranslations } from "next-intl"
 import {
   StoreInvitationNotificationPayloadSchema,
   StoreMemberRemovedNotificationPayloadSchema,
+  ListingSoldNotificationPayloadSchema,
   OfferAcceptedNotificationPayloadSchema,
   OfferRefusedNotificationPayloadSchema,
   OfferSentNotificationPayloadSchema,
@@ -93,9 +94,14 @@ export function useNotificationResolver() {
         ? OfferRefusedNotificationPayloadSchema.safeParse(item.payload)
         : undefined
     const refusedOffer = refusedResult?.success ? refusedResult.data : undefined
+    const soldResult =
+      item.type === "listing-sold"
+        ? ListingSoldNotificationPayloadSchema.safeParse(item.payload)
+        : undefined
+    const soldListing = soldResult?.success ? soldResult.data : undefined
     let text = t("newActivity")
     let target: ActionTarget | undefined
-    let linkLabel: "viewChat" | "viewOffer" | "viewReadyListing" | "viewListing" =
+    let linkLabel: "viewChat" | "viewOffer" | "viewReadyListing" | "viewListing" | "viewSoldListing" =
       "viewOffer"
     if (acceptedOffer) {
       text = t("offerAccepted", {
@@ -131,6 +137,14 @@ export function useNotificationResolver() {
         title: offer.listingTitle,
       })
       target = { panel: { type: "offers", direction: "received" } }
+    } else if (soldListing) {
+      text = t("listingSold", { title: soldListing.listingTitle })
+      if (listingId) {
+        target = {
+          href: listingHref(listingId, soldListing.listingTitle),
+        }
+        linkLabel = "viewSoldListing"
+      }
     } else if (isPending || isReady) {
       text = t(isReady ? "listingReady" : "listingPending", {
         title:

@@ -1,8 +1,10 @@
-import { Fragment } from "react"
+import { cache, Fragment } from "react"
+import type { Metadata } from "next"
 import { cookies } from "next/headers"
 import Link from "next/link"
 import { notFound, permanentRedirect } from "next/navigation"
 import { listingHref, listingIdFromSegment } from "@/lib/listing-urls"
+import { isSoldListing } from "@/lib/listing-status"
 import { metadataLabel } from "@/i18n/metadata-labels"
 import { getFormatter, getTranslations, getLocale } from "next-intl/server"
 import Footer from "@/components/layout/Footer"
@@ -33,6 +35,21 @@ import {
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb"
 
+const getPageListing = cache((id: string) => getListingAction(id, true))
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ id: string }>
+}): Promise<Metadata> {
+  const { id: segment } = await params
+  const id = listingIdFromSegment(segment)
+  if (!id) return {}
+  const result = await getPageListing(id)
+  if (!result.success || !isSoldListing(result.data.status)) return {}
+  return { robots: { index: false } }
+}
+
 export default async function ListingPage({
   params,
 }: {
@@ -43,7 +60,7 @@ export default async function ListingPage({
   if (!id) notFound()
 
   const [result, t, format, cookieStore, categories] = await Promise.all([
-    getListingAction(id, true),
+    getPageListing(id),
     getTranslations(),
     getFormatter(),
     cookies(),
@@ -58,11 +75,8 @@ export default async function ListingPage({
   const locale = await getLocale()
   const label = (name: string) => metadataLabel(name, locale)
   const listing = result.data
-  if (
-    listing.status &&
-    listing.status !== "AVAILABLE" &&
-    listing.status !== "SOLD"
-  ) {
+  const sold = isSoldListing(listing.status)
+  if (listing.status && listing.status !== "AVAILABLE" && !sold) {
     notFound()
   }
 
@@ -167,25 +181,27 @@ export default async function ListingPage({
                 title={listing.title}
               />
             </div>
-            <div className="max-md:order-3">
-              <ListingRelatedSection
-                key={`suggestions-${listing.id}`}
-                listingId={listing.id}
-                kind="suggestions"
-                authenticated={authenticated}
-              />
-            </div>
+            {!sold && (
+              <div className="max-md:order-3">
+                <ListingRelatedSection
+                  key={`suggestions-${listing.id}`}
+                  listingId={listing.id}
+                  kind="suggestions"
+                  authenticated={authenticated}
+                />
+              </div>
+            )}
           </div>
 
           <div className="min-w-0 self-start max-md:order-2">
             <div className="min-w-0 self-start rounded-3xl border border-black/10 bg-white px-5 pt-4 pb-5 max-md:-mx-5 max-md:mt-0 max-md:rounded-none max-md:border-x-0 sm:px-6 sm:pb-6 lg:px-8 lg:pt-6 lg:pb-8">
-              <div className="mb-2 flex flex-wrap items-center gap-2 empty:hidden">
-                {listing.status === "SOLD" && (
+              {sold && (
+                <div className="mb-2 flex flex-wrap items-center gap-2">
                   <span className="rounded-full bg-primary px-3 py-1 text-sm font-bold text-white">
                     {t("listingDetail.sold")}
                   </span>
-                )}
-              </div>
+                </div>
+              )}
               <h1
                 id="listing-title"
                 className="break-words text-xl font-black tracking-tight lg:text-2xl"
@@ -284,12 +300,14 @@ export default async function ListingPage({
                 </dl>
               </section>
             </div>
-            <ListingRelatedSection
-              key={`publisher-${listing.id}`}
-              listingId={listing.id}
-              kind="publisher"
-              authenticated={authenticated}
-            />
+            {!sold && (
+              <ListingRelatedSection
+                key={`publisher-${listing.id}`}
+                listingId={listing.id}
+                kind="publisher"
+                authenticated={authenticated}
+              />
+            )}
           </div>
         </article>
       </main>

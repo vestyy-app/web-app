@@ -9,6 +9,7 @@ import ColorSwatch from "@/components/shared/ColorSwatch"
 import { Badge } from "@/components/ui/badge"
 import SellerHoverCard from "@/components/shared/SellerHoverCard"
 import type { Condition, ListingSummary } from "@/lib/api/schemas"
+import { isSoldListing } from "@/lib/listing-status"
 import { getListingImageUrls } from "@/lib/listing-images"
 import { uniqueListingColors } from "@/lib/listing-colors"
 import { getProfileImageUrl } from "@/lib/profile-images"
@@ -35,6 +36,8 @@ interface ProductCardProps {
   isSaved: boolean
   href?: string
   onToggleSave?: () => void
+  onRelist?: () => void
+  relistDisabled?: boolean
   saveDisabled?: boolean
   sparse?: boolean
   compactImage?: boolean
@@ -47,6 +50,8 @@ export default function ProductCard({
   isSaved,
   href,
   onToggleSave,
+  onRelist,
+  relistDisabled,
   saveDisabled,
   sparse = false,
   compactImage = false,
@@ -108,6 +113,7 @@ export default function ProductCard({
     [sellerFirstName, sellerLastName].filter(Boolean).join(" ") ||
     displaySeller
   const listing = "id" in product ? product : undefined
+  const sold = isSoldListing(listing?.status)
   const isRefused = listing?.status === "REJECTED_CONTENT"
   const pendingLabel = isRefused
     ? t("pendingListings.refusedBadge")
@@ -116,6 +122,12 @@ export default function ProductCard({
       : listing?.status === "PENDING"
         ? t("pendingListings.pendingBadge")
         : undefined
+  const statusLabel = sold ? t("listingDetail.sold") : pendingLabel
+  const statusBadgeClass = sold
+    ? "border-primary bg-primary text-white"
+    : isRefused
+      ? "border-red-200 bg-red-50 text-red-800"
+      : "border-primary/15 bg-sub-accent text-primary"
   const imageSource = listing
     ? {
         id: listing.id,
@@ -212,6 +224,16 @@ export default function ProductCard({
         >
           {cardImage}
         </div>
+        {statusLabel && (
+          <span
+            className={`pointer-events-none absolute start-3 top-3 z-[2] inline-flex max-w-[calc(100%-1.5rem)] items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-bold shadow-sm ${statusBadgeClass}`}
+          >
+            {!isRefused && !sold && (
+              <ClockIcon className="size-3.5 shrink-0" aria-hidden="true" />
+            )}
+            <span>{statusLabel}</span>
+          </span>
+        )}
         {onToggleSave && (
           <FavoriteButton
             title={product.title}
@@ -275,6 +297,13 @@ export default function ProductCard({
           </h3>
           <p className="mt-1 text-sm font-bold">{displayPrice}</p>
           <div className="mt-1 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+            {statusLabel && (
+              <span
+                className={`rounded-full border px-2 py-0.5 text-[10px] font-bold ${statusBadgeClass}`}
+              >
+                {statusLabel}
+              </span>
+            )}
             {conditionBadge}
             {displayCities && (
               <span className="min-w-0 truncate text-xs text-black/50">
@@ -304,18 +333,14 @@ export default function ProductCard({
         } overflow-hidden ${showFallback ? "bg-[#e9ecf0]" : "bg-[#e9e4d9]"}`}
       >
         {cardImage}
-        {pendingLabel && (
+        {statusLabel && (
           <span
-            className={`pointer-events-none absolute start-3 top-3 z-[2] inline-flex max-w-[calc(100%-1.5rem)] items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-bold shadow-sm ${
-              isRefused
-                ? "border-red-200 bg-red-50 text-red-800"
-                : "border-primary/15 bg-sub-accent text-primary"
-            }`}
+            className={`pointer-events-none absolute start-3 top-3 z-[2] inline-flex max-w-[calc(100%-1.5rem)] items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-bold shadow-sm ${statusBadgeClass}`}
           >
-            {!isRefused && (
+            {!isRefused && !sold && (
               <ClockIcon className="size-3.5 shrink-0" aria-hidden="true" />
             )}
-            <span>{pendingLabel}</span>
+            <span>{statusLabel}</span>
           </span>
         )}
         {onToggleSave && (
@@ -390,6 +415,16 @@ export default function ProductCard({
         >
           {displayPrice}
         </strong>
+        {sold && onRelist && (
+          <button
+            type="button"
+            disabled={relistDisabled}
+            onClick={onRelist}
+            className="relative z-10 mt-2 inline-flex w-fit items-center justify-center rounded-full border border-primary/20 bg-background px-3 py-1.5 text-xs font-bold transition hover:bg-primary/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-deep-accent disabled:opacity-60"
+          >
+            {t("listingDetail.relist")}
+          </button>
+        )}
         <div aria-hidden="true" className="min-h-4 flex-1" />
         <div className="grid shrink-0 grid-cols-2 items-center gap-2 border-t border-black/10 pt-3 text-[11px] text-black/55">
           {seller}

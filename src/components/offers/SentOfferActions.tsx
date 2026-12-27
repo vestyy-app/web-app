@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl"
 import Button from "@/components/shared/Button"
 import Modal from "@/components/shared/Modal"
 import OfferFormModal from "@/components/offers/OfferFormModal"
+import { useNotifications } from "@/components/shared/NotificationProvider"
 import { cancelOfferAction, updateOfferAction } from "@/lib/actions/listings"
 import type { OfferDetailsInput } from "@/lib/actions/listings"
 import type { ContactType } from "@/lib/api/schemas"
@@ -15,6 +16,7 @@ export default function SentOfferActions({
   offerId,
   deliveryTypes,
   initial,
+  sold = false,
   onChanged,
 }: {
   listingId: string
@@ -22,9 +24,11 @@ export default function SentOfferActions({
   offerId: string
   deliveryTypes: ContactType[]
   initial: OfferDetailsInput
+  sold?: boolean
   onChanged: () => void
 }) {
   const t = useTranslations()
+  const { notify } = useNotifications()
   const [modal, setModal] = useState<"edit" | "cancel" | null>(null)
   const cancelling = useRef(false)
   const [pending, setPending] = useState(false)
@@ -53,6 +57,9 @@ export default function SentOfferActions({
       } else if (result.error.error === "ERR_OFFER_NOT_PENDING") {
         setCancelError(t("offers.notPending"))
         setCannotCancel(true)
+      } else if (result.error.error === "ERR_LISTING_NOT_AVAILABLE") {
+        setCancelError(t("offers.listingUnavailable"))
+        onChanged()
       } else {
         setCancelError(t("offers.cancelFailed"))
       }
@@ -67,14 +74,21 @@ export default function SentOfferActions({
   return (
     <>
       <div className="mt-4 flex flex-wrap gap-2 border-t border-black/10 pt-4">
-        <button
-          type="button"
-          aria-haspopup="dialog"
-          onClick={() => setModal("edit")}
-          className="rounded-full border border-black/15 px-4 py-2 text-sm font-bold hover:bg-background"
-        >
-          {t("offers.edit")}
-        </button>
+        {sold && (
+          <p className="w-full text-sm text-primary/65">
+            {t("offers.soldEditHint")}
+          </p>
+        )}
+        {!sold && (
+          <button
+            type="button"
+            aria-haspopup="dialog"
+            onClick={() => setModal("edit")}
+            className="rounded-full border border-black/15 px-4 py-2 text-sm font-bold hover:bg-background"
+          >
+            {t("offers.edit")}
+          </button>
+        )}
         <button
           type="button"
           aria-haspopup="dialog"
@@ -98,6 +112,11 @@ export default function SentOfferActions({
           onClose={closeModal}
           onSubmit={(details) => updateOfferAction(listingId, offerId, details)}
           onSaved={finish}
+          onUnavailable={() => {
+            closeModal()
+            notify.error(t("listingDetail.offerUnavailable"))
+            onChanged()
+          }}
         />
       )}
       {modal === "cancel" && (

@@ -7,6 +7,7 @@ import { z } from "zod"
 
 import { runAction, type ApiResult } from "@/lib/api/action-result.ts"
 import { request } from "@/lib/api/request.ts"
+import { mergeListingPages } from "@/lib/listing-pages"
 import type {
   Listing,
   ListingInput,
@@ -196,13 +197,32 @@ export async function getMyListingsAction(
   page = 0,
   size = DEFAULT_PAGE_SIZE,
 ): Promise<ApiResult<PaginatedResponse<ListingSummary>>> {
-  return runAction(async () =>
-    paginatedResponseSchema(ListingSummarySchema).parse(
-      await request<unknown>(
-        `/api/listings/mine?page=${page}&size=${size}&status=AVAILABLE`,
-      ),
-    ),
-  )
+  return runAction(async () => {
+    const limit = Math.max(1, (page + 1) * size)
+    const fetchStatus = async (status: "AVAILABLE" | "SOLD") => {
+      const items: ListingSummary[] = []
+      let totalElements = 0
+      let statusPage = 0
+      const statusSize = Math.min(100, limit)
+      while (items.length < limit) {
+        const result = paginatedResponseSchema(ListingSummarySchema).parse(
+          await request<unknown>(
+            `/api/listings/mine?page=${statusPage}&size=${statusSize}&status=${status}`,
+          ),
+        )
+        items.push(...result.items)
+        totalElements = result.totalElements
+        statusPage++
+        if (statusPage >= result.totalPages || result.items.length === 0) break
+      }
+      return { items: items.slice(0, limit), totalElements }
+    }
+    const [available, sold] = await Promise.all([
+      fetchStatus("AVAILABLE"),
+      fetchStatus("SOLD"),
+    ])
+    return mergeListingPages(available, sold, page, size)
+  })
 }
 
 const FavoriteInputSchema = z.object({ id: z.uuid(), saved: z.boolean() })
@@ -255,6 +275,32 @@ export async function deleteListingAction(
 
     return null
   })
+}
+
+export async function markListingSoldAction(
+  id: string,
+): Promise<ApiResult<Listing>> {
+  return runAction(async () =>
+    normalizeListing(
+      await request<ListingResponse>(
+        `/api/listings/${encodeURIComponent(id)}/sold`,
+        { method: "POST" },
+      ),
+    ),
+  )
+}
+
+export async function relistListingAction(
+  id: string,
+): Promise<ApiResult<Listing>> {
+  return runAction(async () =>
+    normalizeListing(
+      await request<ListingResponse>(
+        `/api/listings/${encodeURIComponent(id)}/sold`,
+        { method: "DELETE" },
+      ),
+    ),
+  )
 }
 
 const OfferInputSchema = z.object({

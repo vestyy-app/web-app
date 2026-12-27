@@ -8,6 +8,8 @@ import {
   getListingsAction,
   getMyListingsAction,
   getPendingListingsAction,
+  markListingSoldAction,
+  relistListingAction,
   setFavoriteAction,
   updateListingAction,
 } from "@/lib/actions/listings"
@@ -65,6 +67,8 @@ export const listingsApi = {
   favorites: getFavoritesAction,
   pending: getPendingListingsAction,
   setFavorite: setFavoriteAction,
+  markSold: (id: string) => markListingSoldAction(id),
+  relist: (id: string) => relistListingAction(id),
   /** Create new listing */
   create: (listing: ListingInput) => createListingAction(listing),
   /** Update existing listing */

@@ -8,6 +8,7 @@ import {
 } from "@/components/ui/empty"
 import { OfferIcon } from "@/components/shared/Icons"
 import { listingHref } from "@/lib/listing-urls"
+import { canViewListing, isSoldListing } from "@/lib/listing-status"
 import { useEffect, useRef, useState } from "react"
 import { useRealtimeNotifications } from "@/components/shared/RealtimeProvider"
 import LocalTime from "@/components/shared/LocalTime"
@@ -68,11 +69,13 @@ export default function OffersList({
     }
   }, [direction, loading, error, data, unreadOffers, saving, markOffersRead])
   const offerNotifications = notifications
-    .filter((notification) =>
-      direction === "received"
-        ? notification.type === "offer-sent"
-        : notification.type === "offer-accepted" ||
-          notification.type === "offer-refused",
+    .filter(
+      (notification) =>
+        notification.type === "listing-sold" ||
+        (direction === "received"
+          ? notification.type === "offer-sent"
+          : notification.type === "offer-accepted" ||
+            notification.type === "offer-refused"),
     )
     .map((notification) => notification.id)
     .join(",")
@@ -80,7 +83,7 @@ export default function OffersList({
     if (offerNotifications) void refetch()
   }, [direction, offerNotifications, refetch])
 
-  if (loading) return <OffersSkeleton sent={direction === "sent"} />
+  if (loading && !data) return <OffersSkeleton sent={direction === "sent"} />
 
   if (error) {
     return (
@@ -141,8 +144,8 @@ export default function OffersList({
             senderName,
             senderProfileImageKey,
           }) => {
-            const canViewListing =
-              listingStatus === "AVAILABLE" || listingStatus === "SOLD"
+            const viewable = canViewListing(listingStatus)
+            const sold = isSoldListing(listingStatus)
             const delivery = offer.deliveryTypes.map((type) =>
               t(`sell.contactTypes.${type}`),
             )
@@ -168,7 +171,7 @@ export default function OffersList({
                         </p>
                       )}
                       <h2 className="text-lg font-bold break-words">
-                        {canViewListing ? (
+                        {viewable ? (
                           <Link
                             href={listingHref(offer.listingId, listingTitle)}
                             className="hover:underline"
@@ -186,6 +189,11 @@ export default function OffersList({
                     </div>
                   </div>
                   <div className="flex flex-wrap items-center gap-3">
+                    {sold && (
+                      <span className="rounded-full bg-primary px-3 py-1 text-sm font-semibold text-white">
+                        {t("offers.listingSold")}
+                      </span>
+                    )}
                     <span className="rounded-full bg-background px-3 py-1 text-sm font-semibold">
                       {t(`offers.status.${offer.status}`)}
                     </span>
@@ -209,6 +217,7 @@ export default function OffersList({
                     listingId={offer.listingId}
                     listingTitle={listingTitle}
                     offerId={offer.id}
+                    sold={sold}
                     onChanged={() => void refetch()}
                   />
                 )}
@@ -217,6 +226,7 @@ export default function OffersList({
                     listingId={offer.listingId}
                     listingTitle={listingTitle}
                     offerId={offer.id}
+                    sold={sold}
                     deliveryTypes={[
                       ...new Set(listingDeliveryTypes ?? offer.deliveryTypes),
                     ]}

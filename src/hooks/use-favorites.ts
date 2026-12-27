@@ -8,6 +8,7 @@ import { useNotifications } from "@/components/shared/NotificationProvider"
 import { useApiAction } from "@/hooks/use-api-action"
 import { useApiQuery } from "@/hooks/use-api-query"
 import { listingsApi, type Listing, type ListingSummary } from "@/lib/api"
+import { canAddFavorite } from "@/lib/listing-status"
 
 import { toListingSummary } from "@/lib/listing-summary"
 
@@ -63,6 +64,12 @@ export function useFavorites(
           notify.error(error.message)
         },
       },
+      ERR_LISTING_NOT_AVAILABLE: {
+        message: t("soldUnavailable"),
+        action: (error) => {
+          notify.error(error.message)
+        },
+      },
     },
   })
 
@@ -75,9 +82,14 @@ export function useFavorites(
     )
       return
 
+    const save = !savedIds.includes(listing.id)
+    if (save && !canAddFavorite(listing.status)) {
+      notify.error(t("soldUnavailable"))
+      return
+    }
+
     saving.current = true
     try {
-      const save = !savedIds.includes(listing.id)
       const result = await mutation.execute(listing.id, save)
       if (result.success) {
         setOverrides((current) => ({ ...current, [listing.id]: save }))

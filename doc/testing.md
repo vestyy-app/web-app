@@ -126,3 +126,13 @@ offer. The HTTP mock preserves refused offer history and emits invitation replie
 and member-removal notifications to matching account sessions. Seller decision
 coverage verifies refusal confirmation copy, cancellation without a write,
 duplicate-submit protection and stale-decision recovery inside the offers panel.
+
+`tests/e2e/listings/sold-status.spec.ts` covers personal and selected-store
+mark-sold/relist confirmations, sold badges on detail/profile/favorites, sold
+detail `noindex` and hidden offers/related sections, browse exclusion, favorite
+add guards with removal preserved, sold offer states with stale accept/edit
+recovery, and localized `listing-sold` notifications with the fixture at
+`tests/fixtures/listing-sold-event.json`. The mock implements both `/sold`
+endpoints, sold detail/browse/favorites/mine behavior, offer/favorite guards and
+`listing-sold` seeding. The unit suite at `tests/unit/sold-listing.spec.ts`
+uses the temporary-config pattern above.
