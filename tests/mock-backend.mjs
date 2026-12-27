@@ -365,6 +365,21 @@ const notificationInboxes = new Map()
 const offerInboxes = new Map()
 const chatInboxes = new Map()
 
+function mockActor(req) {
+  const token = req.headers.authorization
+  if (proSessions.has(token)) return proSessions.get(token)
+  if (
+    ["Bearer mock-access-token", "Bearer refreshed-access-token"].includes(
+      token,
+    ) ||
+    /^Bearer (notification-test-|profile-delete-test-|profile-city-test-)/.test(
+      token || "",
+    )
+  )
+    return profile
+  return null
+}
+
 async function handle(req, res, pathname, query) {
   pathname = pathname.replace(/^\/api\/account\/stores/, "/api/pro/stores")
   const route = `${req.method} ${pathname}`
@@ -985,6 +1000,14 @@ async function handle(req, res, pathname, query) {
         pathname,
       )
     const buyer = proSessions.get(token) || profile
+    if (listing.status !== "AVAILABLE")
+      return apiError(
+        res,
+        400,
+        "ERR_LISTING_NOT_AVAILABLE",
+        "Listing is not available",
+        pathname,
+      )
     if (listing.userId === buyer.id)
       return apiError(
         res,
@@ -1029,6 +1052,93 @@ async function handle(req, res, pathname, query) {
     return json(res, 201, offer)
   }
 
+  const offerUpdateRoute = pathname.match(
+    /^\/api\/listings\/([^/]+)\/offers\/([^/]+)$/,
+  )
+  if (offerUpdateRoute && req.method === "PUT") {
+    const token = req.headers.authorization
+    if (!token)
+      return apiError(
+        res,
+        401,
+        "ERR_UNAUTHORIZED",
+        "Authentication required",
+        pathname,
+      )
+    const [, listingId, offerId] = offerUpdateRoute
+    const state = offerInboxes.get(token) || { items: [], calls: [] }
+    const item = state.items.find(
+      (entry) =>
+        entry.offer.id === offerId && entry.offer.listingId === listingId,
+    )
+    if (!item)
+      return apiError(
+        res,
+        404,
+        "ERR_RESOURCE_NOT_FOUND",
+        "Offer not found",
+        pathname,
+      )
+    if (item.offer.status !== "PENDING")
+      return apiError(
+        res,
+        400,
+        "ERR_OFFER_NOT_PENDING",
+        "Offer already answered",
+        pathname,
+      )
+    const updatedListing = findListing(listingId)
+    if (updatedListing && updatedListing.status !== "AVAILABLE")
+      return apiError(
+        res,
+        400,
+        "ERR_LISTING_NOT_AVAILABLE",
+        "Listing is not available",
+        pathname,
+      )
+    item.offer.price = Number(body.price)
+    item.offer.deliveryTypes = body.deliveryTypes
+    item.offer.message = body.message || ""
+    return json(res, 200, item.offer)
+  }
+
+  if (offerUpdateRoute && req.method === "DELETE") {
+    const token = req.headers.authorization
+    if (!token)
+      return apiError(
+        res,
+        401,
+        "ERR_UNAUTHORIZED",
+        "Authentication required",
+        pathname,
+      )
+    const [, listingId, offerId] = offerUpdateRoute
+    const state = offerInboxes.get(token) || { items: [], calls: [] }
+    const index = state.items.findIndex(
+      (entry) =>
+        entry.offer.id === offerId && entry.offer.listingId === listingId,
+    )
+    if (index === -1)
+      return apiError(
+        res,
+        404,
+        "ERR_RESOURCE_NOT_FOUND",
+        "Offer not found",
+        pathname,
+      )
+    if (state.items[index].offer.status !== "PENDING")
+      return apiError(
+        res,
+        400,
+        "ERR_OFFER_NOT_PENDING",
+        "Offer already answered",
+        pathname,
+      )
+    state.items.splice(index, 1)
+    res.writeHead(204)
+    return res.end()
+  }
+
   const decisionMatch = pathname.match(
     /^\/api\/listings\/([^/]+)\/offers\/([^/]+)\/(accept|refuse)$/,
   )
@@ -1068,9 +1178,12 @@ async function handle(req, res, pathname, query) {
         res,
         200,
         paginated(
-          state.items.filter(
-            (item) => (item.direction || "received") === direction,
-          ),
+          state.items
+            .filter((item) => (item.direction || "received") === direction)
+            .map((item) => {
+              const listing = findListing(item.offer.listingId)
+              return listing ? { ...item, listingStatus: listing.status } : item
+            }),
           query,
         ),
       )
@@ -1089,6 +1202,17 @@ async function handle(req, res, pathname, query) {
           "Offer not found",
           pathname,
         )
+      if (action === "accept") {
+        const decisionListing = findListing(listingId)
+        if (decisionListing && decisionListing.status !== "AVAILABLE")
+          return apiError(
+            res,
+            400,
+            "ERR_LISTING_NOT_AVAILABLE",
+            "Listing is not available",
+            pathname,
+          )
+      }
       if (item.direction === "sent")
         return apiError(
           res,
@@ -1122,7 +1246,8 @@ async function handle(req, res, pathname, query) {
         )
       }
       const status = action === "accept" ? "ACCEPTED" : "REFUSED"
-      if (item.offer.status !== "PENDING" && item.offer.status !== status) {
+      if (item.offer.status === status) return json(res, 200, item.offer)
+      if (item.offer.status !== "PENDING") {
         return apiError(
           res,
           400,
@@ -1320,7 +1445,7 @@ async function handle(req, res, pathname, query) {
         .filter(
           (listing) =>
             listing &&
-            listing.status === "AVAILABLE" &&
+            ["AVAILABLE", "SOLD"].includes(listing.status) &&
             (!ids || ids.includes(listing.id)),
         )
       return json(
@@ -1336,8 +1461,18 @@ async function handle(req, res, pathname, query) {
     }
 
     const id = favoriteMatch[1]
-    if (!findListing(id)) {
+    const favoriteListing = findListing(id)
+    if (!favoriteListing) {
       return apiError(res, 404, "NOT_FOUND", "Listing not found", pathname)
+    }
+    if (req.method === "POST" && favoriteListing.status === "SOLD") {
+      return apiError(
+        res,
+        400,
+        "ERR_LISTING_NOT_AVAILABLE",
+        "Listing is not available",
+        pathname,
+      )
     }
 
     if (req.method === "POST") {
@@ -1894,6 +2029,8 @@ async function handle(req, res, pathname, query) {
           pathname,
         )
       const status = query.get("status")
+      const actor = mockActor(req) || profile
+      const selectedStoreId = req.headers["x-store-id"] || null
       return json(
         res,
         200,
@@ -1901,7 +2038,9 @@ async function handle(req, res, pathname, query) {
           listings
             .filter(
               (listing) =>
-                listing.userId === profile.id &&
+                (selectedStoreId
+                  ? listing.storeId === selectedStoreId
+                  : !listing.storeId && listing.userId === actor.id) &&
                 (!status || listing.status === status),
             )
             .map((listing) =>
@@ -2068,6 +2207,61 @@ async function handle(req, res, pathname, query) {
       size,
       totalElements: candidates.length,
       totalPages: Math.ceil(candidates.length / size),
+    })
+  }
+
+  const soldMatch = pathname.match(/^\/api\/listings\/([^/]+)\/sold$/)
+  if (soldMatch && ["POST", "DELETE"].includes(req.method)) {
+    const token = req.headers.authorization
+    if (!token)
+      return apiError(
+        res,
+        401,
+        "ERR_UNAUTHORIZED",
+        "Authentication required",
+        pathname,
+      )
+    const listing = findListing(decodeURIComponent(soldMatch[1]))
+    if (!listing)
+      return apiError(
+        res,
+        404,
+        "ERR_RESOURCE_NOT_FOUND",
+        "Listing not found",
+        pathname,
+      )
+    const actor = mockActor(req)
+    const selectedStoreId = req.headers["x-store-id"] || null
+    const owns = Boolean(
+      actor &&
+        (selectedStoreId
+          ? listing.storeId === selectedStoreId
+          : !listing.storeId && listing.userId === actor.id),
+    )
+    if (!owns)
+      return apiError(
+        res,
+        403,
+        "ERR_FORBIDDEN",
+        "Unauthorized listing action",
+        pathname,
+      )
+    const targetStatus = req.method === "POST" ? "SOLD" : "AVAILABLE"
+    const allowedStatus = req.method === "POST" ? "AVAILABLE" : "SOLD"
+    if (listing.status !== targetStatus) {
+      if (listing.status !== allowedStatus)
+        return apiError(
+          res,
+          400,
+          "ERR_LISTING_NOT_AVAILABLE",
+          "Listing is not available",
+          pathname,
+        )
+      listing.status = targetStatus
+    }
+    return json(res, 200, {
+      ...listing,
+      liked: isLiked(listing, token),
     })
   }
 

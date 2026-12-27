@@ -9,6 +9,7 @@ import {
   EmptyContent,
 } from "@/components/ui/empty"
 import { listingHref } from "@/lib/listing-urls"
+import { canViewListing } from "@/lib/listing-status"
 import ProductCard from "./ProductCard"
 import MasonryGrid from "./MasonryGrid"
 import type { ListingSummary } from "@/lib/api/schemas"
@@ -28,7 +29,9 @@ interface ListingGridProps {
   emptyMessage?: string
   savedIds?: string[]
   onToggleSave?: (listing: ListingSummary) => void
+  onRelist?: (listing: ListingSummary) => void
   saveDisabled?: boolean
+  relistDisabled?: boolean
   compactImages?: boolean
   compactText?: boolean
   layout?: "card" | "row" | "masonry"
@@ -41,7 +44,9 @@ export default function ListingGrid({
   emptyMessage,
   savedIds = [],
   onToggleSave,
+  onRelist,
   saveDisabled,
+  relistDisabled,
   compactImages = false,
   compactText = false,
   layout = "card",
@@ -105,14 +110,14 @@ export default function ListingGrid({
       compactText={compactText}
       layout={layout}
       href={
-        !listing.status ||
-        listing.status === "AVAILABLE" ||
-        listing.status === "SOLD"
+        canViewListing(listing.status)
           ? listingHref(listing.id, listing.title)
           : undefined
       }
       isSaved={savedIds.includes(listing.id)}
       onToggleSave={onToggleSave && (() => onToggleSave(listing))}
+      onRelist={onRelist && (() => onRelist(listing))}
+      relistDisabled={relistDisabled}
       saveDisabled={saveDisabled}
     />
   ))

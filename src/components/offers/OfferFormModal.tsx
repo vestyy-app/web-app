@@ -23,6 +23,7 @@ const offerErrors = {
   ERR_CANNOT_OFFER_ON_OWN_LISTING: "listingDetail.offerOwnListing",
   ERR_INVALID_OFFER_DELIVERY_TYPES: "listingDetail.offerDeliveryChanged",
   ERR_OFFER_NOT_PENDING: "offers.notPending",
+  ERR_LISTING_NOT_AVAILABLE: "listingDetail.offerUnavailable",
 } as const
 
 export default function OfferFormModal({
@@ -35,6 +36,7 @@ export default function OfferFormModal({
   onClose,
   onSubmit,
   onSaved,
+  onUnavailable,
 }: {
   listingTitle: string
   deliveryTypes: ContactType[]
@@ -45,6 +47,7 @@ export default function OfferFormModal({
   onClose: () => void
   onSubmit: (details: OfferDetailsInput) => Promise<ApiResult<null>>
   onSaved: () => void
+  onUnavailable?: () => void
 }) {
   const t = useTranslations()
   const submitting = useRef(false)
@@ -94,6 +97,7 @@ export default function OfferFormModal({
       const messageKey = Object.prototype.hasOwnProperty.call(offerErrors, code)
         ? offerErrors[(code as keyof typeof offerErrors)]
         : undefined
+      if (code === "ERR_LISTING_NOT_AVAILABLE") onUnavailable?.()
       setError(
         t(
           messageKey ??

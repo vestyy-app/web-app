@@ -334,6 +334,11 @@ const en: Dictionary = {
     refuseFailed: "Unable to decline the offer. Try again.",
     decisionNotPending:
       "This offer is no longer pending. The list has been updated.",
+    listingUnavailable:
+      "This listing is no longer available for this action. The list has been updated.",
+    listingSold: "Sold",
+    soldAcceptHint: "This item is sold. Relist it to accept this offer.",
+    soldEditHint: "This item is sold. Relist it to edit your offer.",
     title: "Offers",
     sent: "Sent offers",
     received: "Received offers",
@@ -361,6 +366,8 @@ const en: Dictionary = {
   },
   favorites: {
     ownListing: "You can’t add your own item to favorites.",
+    soldUnavailable:
+      "This item is sold and can no longer be added to favorites.",
     title: "Your favorites",
     empty: "You don’t have any favorite items yet.",
     browse: "Browse items",
@@ -383,6 +390,18 @@ const en: Dictionary = {
     deleteDescription: "“{title}” will be permanently deleted.",
     deleteError: "Unable to delete the listing. Try again.",
     deleting: "Deleting…",
+    markSold: "Mark as sold",
+    markSoldTitle: "Mark this listing as sold?",
+    markSoldDescription:
+      "“{title}” will be marked as sold and removed from browsing. You can relist it at any time.",
+    markSoldError: "Unable to mark this listing as sold. Try again.",
+    relist: "Relist listing",
+    relistTitle: "Relist this listing?",
+    relistDescription:
+      "“{title}” will be available again and visible in browsing. Pending offers can continue.",
+    relistError: "Unable to relist this listing. Try again.",
+    actionUnavailable:
+      "This listing changed. The latest state has been loaded.",
     saveChanges: "Save changes",
     editUnavailable:
       "This listing could not be loaded, or you do not have permission to edit it.",
@@ -407,6 +426,7 @@ const en: Dictionary = {
     offerSignIn: "Sign in to send an offer.",
     offerInvalidAmount: "Enter an amount greater than zero.",
     offerFailed: "Unable to send the offer. Try again.",
+    offerUnavailable: "This listing is no longer available for offers.",
     publisherListings: "More from this publisher",
     relatedViewMore: "View more",
     relatedLoading: "Loading…",
@@ -1113,7 +1133,9 @@ const en: Dictionary = {
     listingPending:
       "Your item “{title}” is pending. We’re preparing its photos.",
     listingReady: "Your item “{title}” is ready and live.",
+    listingSold: "The item “{title}” you were interested in is now sold.",
     viewReadyListing: "View my item",
+    viewSoldListing: "View item",
     newActivity: "New activity on your account.",
     viewListing: "View my processing listings",
     markAllRead: "Mark all as read",

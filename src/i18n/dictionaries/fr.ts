@@ -337,7 +337,13 @@ const fr = {
     refuseFailed: "Impossible de refuser l’offre. Réessayez.",
     decisionNotPending:
       "Cette offre n’est plus en attente. La liste a été actualisée.",
-
+    listingUnavailable:
+      "Cette annonce n’est plus disponible pour cette action. La liste a été actualisée.",
+    listingSold: "Vendu",
+    soldAcceptHint:
+      "Cet article est vendu. Remettez-le en ligne pour accepter cette offre.",
+    soldEditHint:
+      "Cet article est vendu. Remettez-le en ligne pour modifier votre offre.",
     title: "Offres",
     sent: "Offres envoyées",
     received: "Offres reçues",
@@ -366,6 +372,8 @@ const fr = {
   },
   favorites: {
     ownListing: "Vous ne pouvez pas ajouter votre propre article aux favoris.",
+    soldUnavailable:
+      "Cet article est vendu et ne peut plus être ajouté aux favoris.",
     title: "Vos favoris",
     empty: "Vous n’avez pas encore d’articles favoris.",
     browse: "Parcourir les articles",
@@ -389,6 +397,19 @@ const fr = {
     deleteDescription: "« {title} » sera supprimée définitivement.",
     deleteError: "Impossible de supprimer l’annonce. Réessayez.",
     deleting: "Suppression…",
+    markSold: "Marquer comme vendu",
+    markSoldTitle: "Marquer cette annonce comme vendue ?",
+    markSoldDescription:
+      "« {title} » sera marquée comme vendue et retirée de la navigation. Vous pourrez la remettre en ligne à tout moment.",
+    markSoldError:
+      "Impossible de marquer cette annonce comme vendue. Réessayez.",
+    relist: "Remettre en ligne",
+    relistTitle: "Remettre cette annonce en ligne ?",
+    relistDescription:
+      "« {title} » sera de nouveau disponible et visible dans la navigation. Les offres en attente pourront continuer.",
+    relistError: "Impossible de remettre cette annonce en ligne. Réessayez.",
+    actionUnavailable:
+      "Cette annonce a changé. Son état le plus récent a été chargé.",
     saveChanges: "Enregistrer les modifications",
     editUnavailable:
       "Cette annonce est indisponible ou vous n’avez pas l’autorisation de la modifier.",
@@ -414,6 +435,7 @@ const fr = {
     offerSignIn: "Connectez-vous pour envoyer une offre.",
     offerInvalidAmount: "Saisissez un montant supérieur à zéro.",
     offerFailed: "Impossible d’envoyer l’offre. Réessayez.",
+    offerUnavailable: "Cette annonce n’est plus disponible pour les offres.",
     publisherListings: "Autres annonces de ce vendeur",
     relatedViewMore: "Voir plus",
     relatedLoading: "Chargement…",
@@ -1139,7 +1161,10 @@ const fr = {
     listingPending:
       "Votre article « {title} » est en attente. Nous préparons ses photos.",
     listingReady: "Votre article « {title} » est prêt et en ligne.",
+    listingSold:
+      "L’article « {title} » qui vous intéressait est maintenant vendu.",
     viewReadyListing: "Voir mon article",
+    viewSoldListing: "Voir l’article",
     newActivity: "Nouvelle activité sur votre compte.",
     viewListing: "Voir mes annonces en préparation",
     markAllRead: "Tout marquer comme lu",

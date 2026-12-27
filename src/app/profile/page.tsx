@@ -15,12 +15,13 @@ import { getProfileImageUrl } from "@/lib/profile-images"
 import ProfileAvatar from "@/components/shared/ProfileAvatar"
 import ProfileImageUpload from "@/components/profile/ProfileImageUpload"
 import Modal from "@/components/shared/Modal"
+import Button from "@/components/shared/Button"
 import {
   ProfileContentSkeleton,
   profileListingColumns,
 } from "@/components/profile/ProfileSkeleton"
 import Skeleton from "@/components/shared/Skeleton"
-import { profileApi, listingsApi } from "@/lib/api"
+import { profileApi, listingsApi, type ListingSummary } from "@/lib/api"
 import { useApiQuery } from "@/hooks/use-api-query"
 import Pagination from "@/components/shared/Pagination"
 import ListingGrid from "@/components/shared/ListingGrid"
@@ -49,6 +50,9 @@ function ProfileContent() {
   const [imageModalOpen, setImageModalOpen] = useState(false)
   const [imageUploading, setImageUploading] = useState(false)
   const [uploadedImageKey, setUploadedImageKey] = useState<string | null>()
+  const [relistTarget, setRelistTarget] = useState<ListingSummary | null>(null)
+  const [relisting, setRelisting] = useState(false)
+  const [relistError, setRelistError] = useState<string>()
   const profileQuery = useApiQuery(profileApi.get, { loading: false })
   const listingsQuery = useApiQuery(
     () => listingsApi.mine(page, DEFAULT_PAGE_SIZE),
@@ -98,8 +102,79 @@ function ProfileContent() {
     )
   }
 
+  function openRelist(listing: ListingSummary) {
+    setRelistError(undefined)
+    setRelistTarget(listing)
+  }
+
+  function closeRelist() {
+    if (relisting) return
+    setRelistTarget(null)
+    setRelistError(undefined)
+  }
+
+  async function relist() {
+    if (!relistTarget || relisting) return
+    setRelisting(true)
+    setRelistError(undefined)
+    try {
+      const result = await listingsApi.relist(relistTarget.id)
+      if (!result.success) {
+        if (result.error.error === "ERR_LISTING_NOT_AVAILABLE") {
+          setRelistError(t("listingDetail.actionUnavailable"))
+          void listingsQuery.refetch()
+        } else {
+          setRelistError(t("listingDetail.relistError"))
+        }
+        return
+      }
+      setRelistTarget(null)
+      await listingsQuery.refetch()
+    } catch {
+      setRelistError(t("listingDetail.relistError"))
+    } finally {
+      setRelisting(false)
+    }
+  }
+
   return (
     <main className="main-container page-main pb-12">
+      {relistTarget && (
+        <Modal
+          title={t("listingDetail.relistTitle")}
+          description={t("listingDetail.relistDescription", {
+            title: relistTarget.title,
+          })}
+          onClose={closeRelist}
+          dismissDisabled={relisting}
+        >
+          {relistError && (
+            <p role="alert" className="mb-4 text-sm text-red-700">
+              {relistError}
+            </p>
+          )}
+          <div className="flex flex-wrap justify-end gap-3">
+            <button
+              type="button"
+              autoFocus
+              disabled={relisting}
+              onClick={closeRelist}
+              className="rounded-full border border-black/10 px-5 py-3 text-sm font-bold disabled:opacity-50"
+            >
+              {t("common.cancel")}
+            </button>
+            <Button
+              type="button"
+              loading={relisting}
+              disabled={relisting}
+              onClick={() => void relist()}
+              className="rounded-full bg-accent px-5 py-3 text-sm font-bold text-white disabled:opacity-50"
+            >
+              {t("listingDetail.relist")}
+            </Button>
+          </div>
+        </Modal>
+      )}
       {imageModalOpen && (
         <Modal
           title={t("settings.changeImage")}
@@ -195,6 +270,8 @@ function ProfileContent() {
               isLoading={listingsQuery.loading}
               columns={profileListingColumns}
               emptyMessage={t("profile.emptyListings")}
+              onRelist={openRelist}
+              relistDisabled={relisting}
             />
             {!listingsQuery.error && (
               <Pagination

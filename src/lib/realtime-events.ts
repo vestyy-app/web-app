@@ -46,6 +46,11 @@ export const StoreMemberRemovedNotificationPayloadSchema = z.object({
   storeName: z.string(),
 })
 
+// Shared keys from com.vestio.common.event.payload.ListingSoldNotificationPayload.
+export const ListingSoldNotificationPayloadSchema = z.object({
+  listingTitle: z.string(),
+})
+
 // The backend page uses the shared contract; the UI combines it with /unread-count.
 export const NotificationPageSchema = paginatedResponseSchema(
   NotificationSchema,

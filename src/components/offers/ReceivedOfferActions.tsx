@@ -10,11 +10,13 @@ export default function ReceivedOfferActions({
   listingId,
   listingTitle,
   offerId,
+  sold = false,
   onChanged,
 }: {
   listingId: string
   listingTitle: string
   offerId: string
+  sold?: boolean
   onChanged: () => void
 }) {
   const t = useTranslations("offers")
@@ -43,6 +45,10 @@ export default function ReceivedOfferActions({
         setFinished(true)
         setError(t("decisionNotPending"))
         onChanged()
+      } else if (result.error.error === "ERR_LISTING_NOT_AVAILABLE") {
+        setConfirmingRefusal(false)
+        setError(t("listingUnavailable"))
+        onChanged()
       } else {
         setError(t(action === "accept" ? "acceptFailed" : "refuseFailed"))
       }
@@ -62,14 +68,21 @@ export default function ReceivedOfferActions({
           aria-label={t("actionsFor", { title: listingTitle })}
           className="flex flex-wrap gap-2"
         >
-          <Button
-            onClick={() => void respond("accept")}
-            loading={pending === "accept"}
-            disabled={pending !== null}
-            className="rounded-full bg-deep-accent px-4 py-2 text-sm font-bold text-white enabled:hover:opacity-90 disabled:opacity-60"
-          >
-            {t("accept")}
-          </Button>
+          {sold && (
+            <p className="w-full text-sm text-primary/65">
+              {t("soldAcceptHint")}
+            </p>
+          )}
+          {!sold && (
+            <Button
+              onClick={() => void respond("accept")}
+              loading={pending === "accept"}
+              disabled={pending !== null}
+              className="rounded-full bg-deep-accent px-4 py-2 text-sm font-bold text-white enabled:hover:opacity-90 disabled:opacity-60"
+            >
+              {t("accept")}
+            </Button>
+          )}
           <Button
             aria-haspopup="dialog"
             onClick={() => {
